@@ -3,7 +3,7 @@ import {
   MessageType,
 } from "@/components/ui/message/message-context";
 import { ReactNode, useEffect } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, useColorScheme } from "react-native";
 import Animated, {
   withTiming,
   Easing,
@@ -18,31 +18,23 @@ type MessageProps = {
   onRemove: (id: string) => void;
 };
 
-const THEMES: Record<
-  MessageType,
-  { bg: string; text: string; icon: ReactNode }
-> = {
-  success: {
-    bg: "#fff",
-    text: "#2D3436",
-    icon: <Ionicons name="checkmark-circle" size={24} color={"#00B894"} />,
+const ICONS = {
+  success: <Ionicons name="checkmark-circle" size={24} color={"#00B894"} />,
+  error: <Entypo name="circle-with-cross" size={24} color={"#E17055"} />,
+  warning: <Ionicons name="warning" size={24} color={"#FDCB6E"} />,
+  info: <Ionicons name="information-circle" size={24} color={"#0984E3"} />,
+} as const;
+
+const COLORS = {
+  light: {
+    background: "#fff",
+    text: "#000",
   },
-  error: {
-    bg: "#fff",
-    text: "#2D3436",
-    icon: <Entypo name="circle-with-cross" size={24} color={"#E17055"} />,
+  dark: {
+    background: "#000",
+    text: "#fff",
   },
-  warning: {
-    bg: "#fff",
-    text: "#2D3436",
-    icon: <Ionicons name="warning" size={24} color={"#FDCB6E"} />,
-  },
-  info: {
-    bg: "#fff",
-    text: "#2D3436",
-    icon: <Ionicons name="information-circle" size={24} color={"#0984E3"} />,
-  },
-};
+} as const;
 
 const exiting = (values: any) => {
   "worklet";
@@ -71,7 +63,10 @@ const exiting = (values: any) => {
 const Message = ({ item, onRemove }: MessageProps) => {
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(-20);
-  const theme = THEMES[item.type];
+  const colorScheme = useColorScheme();
+
+  const icon = ICONS[item.type];
+  const colors = colorScheme === "dark" ? COLORS.dark : COLORS.light;
 
   useEffect(() => {
     opacity.value = withTiming(1, {
@@ -100,10 +95,14 @@ const Message = ({ item, onRemove }: MessageProps) => {
       <Animated.View
         layout={LinearTransition}
         exiting={exiting}
-        style={[styles.content, { backgroundColor: theme.bg }, animatedStyle]}
+        style={[
+          styles.content,
+          { backgroundColor: colors.background },
+          animatedStyle,
+        ]}
       >
-        <View style={styles.iconWrapper}>{theme.icon}</View>
-        <Text style={[styles.text, { color: theme.text }]}>{item.text}</Text>
+        <View style={styles.iconWrapper}>{icon}</View>
+        <Text style={[styles.text, { color: colors.text }]}>{item.text}</Text>
       </Animated.View>
     </View>
   );

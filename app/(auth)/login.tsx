@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   View,
+  useColorScheme,
 } from "react-native";
 import { supabase } from "@/utils/supabase";
 import { useRouter } from "expo-router";
@@ -21,15 +22,49 @@ type LoginPageState = {
   };
 };
 
+const COLORS = {
+  light: {
+    container: "#FFF8F3",
+    card: "#fff",
+    input: "#fff",
+    inputBorder: "#E1E8ED",
+    inputBorderError: "#FF6B6B",
+    title: "#2D3436",
+    subtitle: "#636E72",
+    text: "#2D3436",
+    error: "#FF6B6B",
+    button: "#FF6B6B",
+    buttonDisabled: "#FFB6B6",
+    switchText: "#4ECDC4",
+  },
+  dark: {
+    container: "#1A1A2E",
+    card: "#16213E",
+    input: "#0F3460",
+    inputBorder: "#4A5568",
+    inputBorderError: "#FF6B6B",
+    title: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    text: "#E8E8E8",
+    error: "#FF6B6B",
+    button: "#E94560",
+    buttonDisabled: "#8B3A3A",
+    switchText: "#4ECDC4",
+  },
+};
+
 const LoginPage = () => {
   const router = useRouter();
   const message = useMessage();
+  const colorScheme = useColorScheme();
   const [state, setState] = useState<LoginPageState>({
     email: "",
     password: "",
     isLoading: false,
     errors: {},
   });
+
+  const colors = colorScheme === "dark" ? COLORS.dark : COLORS.light;
 
   const validateField = (
     field: "email" | "password",
@@ -69,11 +104,10 @@ const LoginPage = () => {
 
   const getInputStyle = (field: "email" | "password") => ({
     ...styles.input,
-    borderColor: hasError(field) ? "#FF6B6B" : "#E1E8ED",
+    borderColor: hasError(field) ? colors.inputBorderError : colors.inputBorder,
   });
 
   const handleLogin = async () => {
-    // 最终表单验证
     const emailError = validateField("email", state.email);
     const passwordError = validateField("password", state.password);
 
@@ -85,7 +119,6 @@ const LoginPage = () => {
       return;
     }
 
-    // 设置loading状态
     setState((prev) => ({ ...prev, isLoading: true }));
 
     try {
@@ -110,26 +143,26 @@ const LoginPage = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>🐱 Mewiki</Text>
-        <Text style={styles.subtitle}>欢迎回来</Text>
+    <View style={[styles.container, { backgroundColor: colors.container }]}>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
+        <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+          欢迎回来
+        </Text>
 
-        <View
-          style={{
-            flexDirection: "column",
-            gap: 4,
-            height: 72,
-          }}
-        >
+        <View style={styles.inputContainer}>
           <TextInput
-            style={getInputStyle("email")}
+            style={[
+              getInputStyle("email"),
+              { backgroundColor: colors.input, color: colors.text },
+            ]}
             placeholder="邮箱地址"
             value={state.email}
             onChangeText={(text) => updateField("email", text)}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
+            placeholderTextColor={colors.subtitle}
           />
           <View
             style={
@@ -137,25 +170,25 @@ const LoginPage = () => {
             }
           >
             {getErrorText("email") && (
-              <Text style={styles.errorText}>{getErrorText("email")}</Text>
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {getErrorText("email")}
+              </Text>
             )}
           </View>
         </View>
 
-        <View
-          style={{
-            flexDirection: "column",
-            gap: 4,
-            height: 72,
-          }}
-        >
+        <View style={styles.inputContainer}>
           <TextInput
-            style={getInputStyle("password")}
+            style={[
+              getInputStyle("password"),
+              { backgroundColor: colors.input, color: colors.text },
+            ]}
             placeholder="密码"
             value={state.password}
             onChangeText={(text) => updateField("password", text)}
             secureTextEntry
             autoComplete="password"
+            placeholderTextColor={colors.subtitle}
           />
           <View
             style={
@@ -163,13 +196,19 @@ const LoginPage = () => {
             }
           >
             {getErrorText("password") && (
-              <Text style={styles.errorText}>{getErrorText("password")}</Text>
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {getErrorText("password")}
+              </Text>
             )}
           </View>
         </View>
 
         <TouchableOpacity
-          style={[styles.button, state.isLoading && styles.buttonDisabled]}
+          style={[
+            styles.button,
+            { backgroundColor: colors.button },
+            state.isLoading && { backgroundColor: colors.buttonDisabled },
+          ]}
           onPress={handleLogin}
           disabled={state.isLoading}
           activeOpacity={0.8}
@@ -185,7 +224,9 @@ const LoginPage = () => {
           style={styles.switchButton}
           onPress={() => router.replace("/(auth)/register")}
         >
-          <Text style={styles.switchText}>还没有账号？点击注册</Text>
+          <Text style={[styles.switchText, { color: colors.switchText }]}>
+            还没有账号？点击注册
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -195,12 +236,10 @@ const LoginPage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFF8F3",
     justifyContent: "center",
     paddingHorizontal: 20,
   },
   card: {
-    backgroundColor: "#fff",
     borderRadius: 16,
     padding: 24,
     shadowColor: "#000",
@@ -214,28 +253,28 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 8,
-    color: "#2D3436",
   },
   subtitle: {
     fontSize: 16,
     textAlign: "center",
     marginBottom: 24,
-    color: "#636E72",
   },
   input: {
     borderWidth: 1,
-    borderColor: "#E1E8ED",
     borderRadius: 12,
     height: 48,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
     textAlignVertical: "center",
-    backgroundColor: "#fff",
     includeFontPadding: false,
   },
+  inputContainer: {
+    flexDirection: "column",
+    gap: 4,
+    height: 72,
+  },
   button: {
-    backgroundColor: "#FF6B6B",
     borderRadius: 12,
     height: 48,
     paddingHorizontal: 16,
@@ -244,9 +283,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 16,
   },
-  buttonDisabled: {
-    backgroundColor: "#FFB6B6",
-  },
+  buttonDisabled: {},
   buttonText: {
     color: "#fff",
     fontSize: 16,
@@ -256,11 +293,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   switchText: {
-    color: "#4ECDC4",
     fontSize: 14,
   },
   errorText: {
-    color: "#FF6B6B",
     fontSize: 12,
   },
   errorContainer: {
