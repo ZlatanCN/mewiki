@@ -2,8 +2,16 @@ import {
   MessageItem,
   MessageType,
 } from "@/components/ui/message/message-context";
-import { useEffect, useRef } from "react";
-import { Animated, StyleSheet, View, Text } from "react-native";
+import { ReactNode, useEffect } from "react";
+import { StyleSheet, View, Text } from "react-native";
+import Animated, {
+  withTiming,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  LinearTransition,
+} from "react-native-reanimated";
+import { Entypo, Ionicons } from "@expo/vector-icons";
 
 type MessageProps = {
   item: MessageItem;
@@ -12,51 +20,92 @@ type MessageProps = {
 
 const THEMES: Record<
   MessageType,
-  {
-    bg: string;
-    text: string;
-    icon: string;
-  }
+  { bg: string; text: string; icon: ReactNode }
 > = {
-  success: { bg: "#00B894", text: "#fff", icon: "✓" },
-  error: { bg: "#E17055", text: "#fff", icon: "✗" },
-  warning: { bg: "#FDCB6E", text: "#2D3436", icon: "⚠" },
-  info: { bg: "#0984E3", text: "#fff", icon: "ℹ" },
+  success: {
+    bg: "#fff",
+    text: "#2D3436",
+    icon: <Ionicons name="checkmark-circle" size={24} color={"#00B894"} />,
+  },
+  error: {
+    bg: "#fff",
+    text: "#2D3436",
+    icon: <Entypo name="circle-with-cross" size={24} color={"#E17055"} />,
+  },
+  warning: {
+    bg: "#fff",
+    text: "#2D3436",
+    icon: <Ionicons name="warning" size={24} color={"#FDCB6E"} />,
+  },
+  info: {
+    bg: "#fff",
+    text: "#2D3436",
+    icon: <Ionicons name="information-circle" size={24} color={"#0984E3"} />,
+  },
+};
+
+const exiting = (values: any) => {
+  "worklet";
+  return {
+    initialValues: {
+      opacity: 1,
+      transform: [{ translateY: 0 }],
+    },
+    animations: {
+      opacity: withTiming(0, {
+        duration: 350,
+        easing: Easing.in(Easing.cubic),
+      }),
+      transform: [
+        {
+          translateY: withTiming(-20, {
+            duration: 350,
+            easing: Easing.in(Easing.cubic),
+          }),
+        },
+      ],
+    },
+  };
 };
 
 const Message = ({ item, onRemove }: MessageProps) => {
-  const opacity = useRef(new Animated.Value(0)).current;
+  const opacity = useSharedValue(0);
+  const translateY = useSharedValue(-20);
   const theme = THEMES[item.type];
 
   useEffect(() => {
-    // 进入动画：从透明到显示
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
+    opacity.value = withTiming(1, {
+      duration: 400,
+      easing: Easing.out(Easing.cubic),
+    });
+    translateY.value = withTiming(0, {
+      duration: 400,
+      easing: Easing.out(Easing.cubic),
+    });
 
-    // 3秒后执行退出动画并移除
     const timer = setTimeout(() => {
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }).start(() => {
-        onRemove(item.id); // 动画完成后移除
-      });
+      onRemove(item.id);
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [opacity, item.id, onRemove]);
+  }, [item.id, onRemove, opacity, translateY]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }],
+  }));
 
   return (
-    <Animated.View style={[styles.messageContainer, { opacity }]}>
-      <View style={[styles.content, { backgroundColor: theme.bg }]}>
-        <Text style={[styles.icon, { color: theme.text }]}>{theme.icon}</Text>
+    <View style={styles.messageContainer}>
+      <Animated.View
+        layout={LinearTransition}
+        exiting={exiting}
+        style={[styles.content, { backgroundColor: theme.bg }, animatedStyle]}
+      >
+        <View style={styles.iconWrapper}>{theme.icon}</View>
         <Text style={[styles.text, { color: theme.text }]}>{item.text}</Text>
-      </View>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 };
 
@@ -77,9 +126,8 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
-  icon: {
-    fontSize: 16,
-    marginRight: 8,
+  iconWrapper: {
+    marginRight: 12,
   },
   text: {
     fontSize: 14,

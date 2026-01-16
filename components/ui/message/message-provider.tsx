@@ -1,4 +1,4 @@
-import { ReactNode, useContext, useState } from "react";
+import { ReactNode, useContext, useState, useCallback } from "react";
 import {
   MessageContext,
   MessageItem,
@@ -15,7 +15,7 @@ const MessageProvider = ({ children }: MessageProviderProps) => {
 
   const addMessage = (type: MessageType, text: string) => {
     const now = Date.now();
-    const id = now.toString();
+    const id = `message-${type}-${now}`;
 
     setMessages((prevState) => [
       ...prevState,
@@ -30,13 +30,7 @@ const MessageProvider = ({ children }: MessageProviderProps) => {
   };
 
   return (
-    <MessageContext.Provider
-      value={{
-        messages,
-        addMessage,
-        removeMessage,
-      }}
-    >
+    <MessageContext.Provider value={{ messages, addMessage, removeMessage }}>
       {children}
       <MessageContainer messages={messages} removeMessage={removeMessage} />
     </MessageContext.Provider>
