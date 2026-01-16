@@ -46,3 +46,6 @@ app-example
 # IDE
 .vscode
 .idea
+
+# Agent
+CLAUDE.md
