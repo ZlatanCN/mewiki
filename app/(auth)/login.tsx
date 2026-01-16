@@ -1,63 +1,92 @@
-import { useReducer, useState } from "react";
+import { useState } from "react";
 import {
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   ActivityIndicator,
   View,
 } from "react-native";
 import { supabase } from "@/utils/supabase";
 import { useRouter } from "expo-router";
-import { initialState, loginReducer } from "@/app/(auth)/login.reducer";
 import { useMessage } from "@/components/ui/message";
+
+type LoginPageState = {
+  email: string;
+  password: string;
+  isLoading: boolean;
+  errors: {
+    email?: string;
+    password?: string;
+  };
+};
 
 const LoginPage = () => {
   const router = useRouter();
   const message = useMessage();
-  const [state, dispatch] = useReducer(loginReducer, initialState);
-
-  // 动态输入框样式：错误时边框变红变粗
-  const getInputStyle = (hasError: boolean) => ({
-    ...styles.input,
-    borderColor: hasError ? "#FF6B6B" : "#E1E8ED",
+  const [state, setState] = useState<LoginPageState>({
+    email: "",
+    password: "",
+    isLoading: false,
+    errors: {},
   });
 
-  const isLoading = state.status === "loading";
-  const hasEmailError =
-    state.status === "error" && state.error.type === "email";
-  const hasPasswordError =
-    state.status === "error" && state.error.type === "password";
-  const hasGeneralError =
-    state.status === "error" && state.error.type === "general";
+  const validateField = (
+    field: "email" | "password",
+    value: string,
+  ): string | undefined => {
+    if (field === "email") {
+      if (!value.trim()) return "请填写邮箱";
+      if (!/\S+@\S+\.\S+/.test(value)) return "请输入有效的邮箱地址";
+    }
+
+    if (field === "password") {
+      if (!value) return "请填写密码";
+      if (value.length < 8) return "密码至少需要8位";
+    }
+
+    return undefined;
+  };
+
+  const updateField = (field: "email" | "password", value: string) => {
+    setState((prev) => ({
+      ...prev,
+      [field]: value,
+      errors: {
+        ...prev.errors,
+        [field]: validateField(field, value),
+      },
+    }));
+  };
+
+  const hasError = (field: "email" | "password") => {
+    return !!state.errors[field];
+  };
+
+  const getErrorText = (field: "email" | "password") => {
+    return state.errors[field];
+  };
+
+  const getInputStyle = (field: "email" | "password") => ({
+    ...styles.input,
+    borderColor: hasError(field) ? "#FF6B6B" : "#E1E8ED",
+  });
 
   const handleLogin = async () => {
-    if (!state.email) {
-      dispatch({
-        type: "ERROR",
-        payload: { type: "email", message: "请填写邮箱" },
-      });
+    // 最终表单验证
+    const emailError = validateField("email", state.email);
+    const passwordError = validateField("password", state.password);
+
+    if (emailError || passwordError) {
+      setState((prev) => ({
+        ...prev,
+        errors: { email: emailError, password: passwordError },
+      }));
       return;
     }
 
-    if (!state.password) {
-      dispatch({
-        type: "ERROR",
-        payload: { type: "password", message: "请填写密码" },
-      });
-      return;
-    }
-
-    if (state.password.length < 6) {
-      dispatch({
-        type: "ERROR",
-        payload: { type: "password", message: "密码至少需要6位" },
-      });
-      return;
-    }
-
-    dispatch({ type: "SUBMIT" });
+    // 设置loading状态
+    setState((prev) => ({ ...prev, isLoading: true }));
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -66,26 +95,17 @@ const LoginPage = () => {
       });
 
       if (error) {
-        dispatch({
-          type: "ERROR",
-          payload: {
-            type: "general",
-            message: error.message.includes("credential")
-              ? "邮箱或密码错误"
-              : error.message,
-          },
-        });
-        message.error(
-          error.message.includes("credential")
-            ? "邮箱或密码错误"
-            : error.message,
-        );
+        const errorMessage = error.message.includes("credential")
+          ? "邮箱或密码错误"
+          : error.message;
+        message.error(errorMessage);
       } else {
-        dispatch({ type: "SUCCESS" });
+        message.success("登录成功！");
       }
-      // 登录成功后，路由会自动跳转（由 _layout.tsx 处理）
     } catch (error) {
-      Alert.alert("错误", "操作失败，请重试");
+      message.error("网络错误，请重试");
+    } finally {
+      setState((prev) => ({ ...prev, isLoading: false }));
     }
   };
 
@@ -99,25 +119,25 @@ const LoginPage = () => {
           style={{
             flexDirection: "column",
             gap: 4,
-            marginBottom: 8,
+            height: 72,
           }}
         >
           <TextInput
-            style={getInputStyle(hasEmailError || hasGeneralError)}
+            style={getInputStyle("email")}
             placeholder="邮箱地址"
             value={state.email}
-            onChangeText={(text) =>
-              dispatch({ type: "SET_EMAIL", payload: text })
-            }
+            onChangeText={(text) => updateField("email", text)}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
           />
           <View
-            style={hasEmailError ? styles.errorContainer : styles.errorSpacer}
+            style={
+              hasError("email") ? styles.errorContainer : styles.errorSpacer
+            }
           >
-            {hasEmailError && (
-              <Text style={styles.errorText}>{state.error.message}</Text>
+            {getErrorText("email") && (
+              <Text style={styles.errorText}>{getErrorText("email")}</Text>
             )}
           </View>
         </View>
@@ -126,36 +146,35 @@ const LoginPage = () => {
           style={{
             flexDirection: "column",
             gap: 4,
+            height: 72,
           }}
         >
           <TextInput
-            style={getInputStyle(hasPasswordError || hasGeneralError)}
+            style={getInputStyle("password")}
             placeholder="密码"
             value={state.password}
-            onChangeText={(text) =>
-              dispatch({ type: "SET_PASSWORD", payload: text })
-            }
+            onChangeText={(text) => updateField("password", text)}
             secureTextEntry
             autoComplete="password"
           />
           <View
             style={
-              hasPasswordError ? styles.errorContainer : styles.errorSpacer
+              hasError("password") ? styles.errorContainer : styles.errorSpacer
             }
           >
-            {hasPasswordError && (
-              <Text style={styles.errorText}>{state.error.message}</Text>
+            {getErrorText("password") && (
+              <Text style={styles.errorText}>{getErrorText("password")}</Text>
             )}
           </View>
         </View>
 
         <TouchableOpacity
-          style={[styles.button, isLoading && styles.buttonDisabled]}
+          style={[styles.button, state.isLoading && styles.buttonDisabled]}
           onPress={handleLogin}
-          disabled={isLoading}
+          disabled={state.isLoading}
           activeOpacity={0.8}
         >
-          {isLoading ? (
+          {state.isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.buttonText}>登录</Text>
@@ -207,15 +226,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E1E8ED",
     borderRadius: 12,
-    padding: 16,
+    height: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     fontSize: 16,
+    textAlignVertical: "center",
     backgroundColor: "#fff",
+    includeFontPadding: false,
   },
   button: {
     backgroundColor: "#FF6B6B",
     borderRadius: 12,
-    padding: 16,
+    height: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     alignItems: "center",
+    justifyContent: "center",
     marginBottom: 16,
   },
   buttonDisabled: {
@@ -223,7 +249,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: "#fff",
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "bold",
   },
   switchButton: {
