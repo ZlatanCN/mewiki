@@ -7,6 +7,8 @@ import {
   ActivityIndicator,
   View,
   useColorScheme,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { supabase } from "@/utils/supabase";
@@ -122,100 +124,104 @@ const LoginPage = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.container }]}>
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
-        <Text style={[styles.subtitle, { color: colors.subtitle }]}>
-          欢迎回来
-        </Text>
-
-        <View style={styles.inputContainer}>
-          <TextInput
-            autoCapitalize="none"
-            autoComplete="email"
-            enterKeyHint="next"
-            inputMode={"email"}
-            placeholder="邮箱地址"
-            placeholderTextColor={colors.subtitle}
-            returnKeyType="next"
-            style={[
-              getInputStyle("email"),
-              { backgroundColor: colors.input, color: colors.text },
-            ]}
-            value={state.email}
-            onChangeText={(text) => updateField("email", text)}
-            onSubmitEditing={() => passwordInputRef.current?.focus()}
-          />
-          <View
-            style={
-              hasError("email") ? styles.errorContainer : styles.errorSpacer
-            }
-          >
-            {getErrorText("email") && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {getErrorText("email")}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        <View style={styles.inputContainer}>
-          <TextInput
-            autoComplete="password"
-            enterKeyHint="done"
-            placeholder="密码"
-            placeholderTextColor={colors.subtitle}
-            ref={passwordInputRef}
-            returnKeyType="done"
-            secureTextEntry={true}
-            style={[
-              getInputStyle("password"),
-              { backgroundColor: colors.input, color: colors.text },
-            ]}
-            value={state.password}
-            onChangeText={(text) => updateField("password", text)}
-            onSubmitEditing={handleLogin}
-          />
-          <View
-            style={
-              hasError("password") ? styles.errorContainer : styles.errorSpacer
-            }
-          >
-            {getErrorText("password") && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {getErrorText("password")}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          disabled={state.isLoading}
-          style={[
-            styles.button,
-            { backgroundColor: colors.button },
-            state.isLoading && { backgroundColor: colors.buttonDisabled },
-          ]}
-          onPress={handleLogin}
-        >
-          {state.isLoading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>登录</Text>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.switchButton}
-          onPress={() => router.replace("/(auth)/register")}
-        >
-          <Text style={[styles.switchText, { color: colors.switchText }]}>
-            还没有账号？点击注册
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View style={[styles.container, { backgroundColor: colors.container }]}>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
+          <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+            欢迎回来
           </Text>
-        </TouchableOpacity>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              autoCapitalize="none"
+              autoComplete="email"
+              enterKeyHint="next"
+              inputMode={"email"}
+              placeholder="邮箱地址"
+              placeholderTextColor={colors.subtitle}
+              returnKeyType="next"
+              style={[
+                getInputStyle("email"),
+                { backgroundColor: colors.input, color: colors.text },
+              ]}
+              value={state.email}
+              onChangeText={(text) => updateField("email", text)}
+              onSubmitEditing={() => passwordInputRef.current?.focus()}
+            />
+            <View
+              style={
+                hasError("email") ? styles.errorContainer : styles.errorSpacer
+              }
+            >
+              {getErrorText("email") && (
+                <Text style={[styles.errorText, { color: colors.error }]}>
+                  {getErrorText("email")}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              autoComplete="password"
+              enterKeyHint="done"
+              placeholder="密码"
+              placeholderTextColor={colors.subtitle}
+              ref={passwordInputRef}
+              returnKeyType="done"
+              secureTextEntry={true}
+              style={[
+                getInputStyle("password"),
+                { backgroundColor: colors.input, color: colors.text },
+              ]}
+              value={state.password}
+              onChangeText={(text) => updateField("password", text)}
+              onSubmitEditing={handleLogin}
+            />
+            <View
+              style={
+                hasError("password")
+                  ? styles.errorContainer
+                  : styles.errorSpacer
+              }
+            >
+              {getErrorText("password") && (
+                <Text style={[styles.errorText, { color: colors.error }]}>
+                  {getErrorText("password")}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            disabled={state.isLoading}
+            style={[
+              styles.button,
+              { backgroundColor: colors.button },
+              state.isLoading && { backgroundColor: colors.buttonDisabled },
+            ]}
+            onPress={handleLogin}
+          >
+            {state.isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>登录</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.switchButton}
+            onPress={() => router.replace("/(auth)/register")}
+          >
+            <Text style={[styles.switchText, { color: colors.switchText }]}>
+              还没有账号？点击注册
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 

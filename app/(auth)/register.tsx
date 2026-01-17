@@ -7,6 +7,8 @@ import {
   ActivityIndicator,
   View,
   useColorScheme,
+  Keyboard,
+  TouchableWithoutFeedback,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { supabase } from "@/utils/supabase";
@@ -140,132 +142,136 @@ const RegisterPage = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.container }]}>
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
-        <Text style={[styles.subtitle, { color: colors.subtitle }]}>
-          加入猫咪保护社区
-        </Text>
-
-        <View style={styles.inputContainer}>
-          <TextInput
-            autoCapitalize="none"
-            autoComplete="email"
-            enterKeyHint="next"
-            inputMode={"email"}
-            placeholder="邮箱地址"
-            placeholderTextColor={colors.subtitle}
-            returnKeyType="next"
-            style={[
-              getInputStyle("email"),
-              { backgroundColor: colors.input, color: colors.text },
-            ]}
-            value={state.email}
-            onChangeText={(text) => updateField("email", text)}
-            onSubmitEditing={() => passwordInputRef.current?.focus()}
-          />
-          <View
-            style={
-              hasError("email") ? styles.errorContainer : styles.errorSpacer
-            }
-          >
-            {getErrorText("email") && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {getErrorText("email")}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        <View style={styles.inputContainer}>
-          <TextInput
-            autoComplete="password"
-            enterKeyHint="next"
-            placeholder="密码"
-            placeholderTextColor={colors.subtitle}
-            ref={passwordInputRef}
-            returnKeyType="next"
-            secureTextEntry={true}
-            style={[
-              getInputStyle("password"),
-              { backgroundColor: colors.input, color: colors.text },
-            ]}
-            value={state.password}
-            onChangeText={(text) => updateField("password", text)}
-            onSubmitEditing={() => confirmPasswordInputRef.current?.focus()}
-          />
-          <View
-            style={
-              hasError("password") ? styles.errorContainer : styles.errorSpacer
-            }
-          >
-            {getErrorText("password") && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {getErrorText("password")}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        <View style={styles.inputContainer}>
-          <TextInput
-            autoComplete="password"
-            enterKeyHint="done"
-            placeholder="确认密码"
-            placeholderTextColor={colors.subtitle}
-            ref={confirmPasswordInputRef}
-            returnKeyType="done"
-            secureTextEntry={true}
-            style={[
-              getInputStyle("confirmPassword"),
-              { backgroundColor: colors.input, color: colors.text },
-            ]}
-            value={state.confirmPassword}
-            onChangeText={(text) => updateField("confirmPassword", text)}
-            onSubmitEditing={handleRegister}
-          />
-          <View
-            style={
-              hasError("confirmPassword")
-                ? styles.errorContainer
-                : styles.errorSpacer
-            }
-          >
-            {getErrorText("confirmPassword") && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {getErrorText("confirmPassword")}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          disabled={state.isLoading}
-          style={[
-            styles.button,
-            { backgroundColor: colors.button },
-            state.isLoading && { backgroundColor: colors.buttonDisabled },
-          ]}
-          onPress={handleRegister}
-        >
-          {state.isLoading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>注册</Text>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.switchButton}
-          onPress={() => router.replace("/(auth)/login")}
-        >
-          <Text style={[styles.switchText, { color: colors.switchText }]}>
-            已有账号？点击登录
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View style={[styles.container, { backgroundColor: colors.container }]}>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
+          <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+            加入猫咪保护社区
           </Text>
-        </TouchableOpacity>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              autoCapitalize="none"
+              autoComplete="email"
+              enterKeyHint="next"
+              inputMode={"email"}
+              placeholder="邮箱地址"
+              placeholderTextColor={colors.subtitle}
+              returnKeyType="next"
+              style={[
+                getInputStyle("email"),
+                { backgroundColor: colors.input, color: colors.text },
+              ]}
+              value={state.email}
+              onChangeText={(text) => updateField("email", text)}
+              onSubmitEditing={() => passwordInputRef.current?.focus()}
+            />
+            <View
+              style={
+                hasError("email") ? styles.errorContainer : styles.errorSpacer
+              }
+            >
+              {getErrorText("email") && (
+                <Text style={[styles.errorText, { color: colors.error }]}>
+                  {getErrorText("email")}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              autoComplete="password"
+              enterKeyHint="next"
+              placeholder="密码"
+              placeholderTextColor={colors.subtitle}
+              ref={passwordInputRef}
+              returnKeyType="next"
+              secureTextEntry={true}
+              style={[
+                getInputStyle("password"),
+                { backgroundColor: colors.input, color: colors.text },
+              ]}
+              value={state.password}
+              onChangeText={(text) => updateField("password", text)}
+              onSubmitEditing={() => confirmPasswordInputRef.current?.focus()}
+            />
+            <View
+              style={
+                hasError("password")
+                  ? styles.errorContainer
+                  : styles.errorSpacer
+              }
+            >
+              {getErrorText("password") && (
+                <Text style={[styles.errorText, { color: colors.error }]}>
+                  {getErrorText("password")}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          <View style={styles.inputContainer}>
+            <TextInput
+              autoComplete="password"
+              enterKeyHint="done"
+              placeholder="确认密码"
+              placeholderTextColor={colors.subtitle}
+              ref={confirmPasswordInputRef}
+              returnKeyType="done"
+              secureTextEntry={true}
+              style={[
+                getInputStyle("confirmPassword"),
+                { backgroundColor: colors.input, color: colors.text },
+              ]}
+              value={state.confirmPassword}
+              onChangeText={(text) => updateField("confirmPassword", text)}
+              onSubmitEditing={handleRegister}
+            />
+            <View
+              style={
+                hasError("confirmPassword")
+                  ? styles.errorContainer
+                  : styles.errorSpacer
+              }
+            >
+              {getErrorText("confirmPassword") && (
+                <Text style={[styles.errorText, { color: colors.error }]}>
+                  {getErrorText("confirmPassword")}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            disabled={state.isLoading}
+            style={[
+              styles.button,
+              { backgroundColor: colors.button },
+              state.isLoading && { backgroundColor: colors.buttonDisabled },
+            ]}
+            onPress={handleRegister}
+          >
+            {state.isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>注册</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.switchButton}
+            onPress={() => router.replace("/(auth)/login")}
+          >
+            <Text style={[styles.switchText, { color: colors.switchText }]}>
+              已有账号？点击登录
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 };
 
