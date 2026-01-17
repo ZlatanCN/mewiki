@@ -1,4 +1,4 @@
-const LOGIN_THEME = {
+const AUTH_THEME = {
   light: {
     container: "#FFF8F3",
     card: "#fff",
@@ -29,4 +29,4 @@ const LOGIN_THEME = {
   },
 } as const;
 
-export { LOGIN_THEME };
+export { AUTH_THEME };

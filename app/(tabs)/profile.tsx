@@ -1,8 +1,11 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import { supabase } from "../../utils/supabase";
+import { useRouter } from "expo-router";
+import { supabase } from "@/utils/supabase";
 
 export default function ProfilePage() {
+  const router = useRouter();
+
   const handleLogout = async () => {
     Alert.alert("退出登录", "确定要退出登录吗？", [
       { text: "取消", style: "cancel" },
@@ -10,6 +13,7 @@ export default function ProfilePage() {
         text: "确定",
         onPress: async () => {
           await supabase.auth.signOut();
+          router.replace("/(auth)/login");
         },
       },
     ]);
@@ -18,28 +22,28 @@ export default function ProfilePage() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <MaterialIcons name="account-circle" size={64} color="#FF6B6B" />
+        <MaterialIcons color="#FF6B6B" name="account-circle" size={64} />
         <Text style={styles.username}>Mewiki 用户</Text>
       </View>
 
       <View style={styles.menu}>
         <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons name="edit" size={24} color="#636E72" />
+          <MaterialIcons color="#636E72" name="edit" size={24} />
           <Text style={styles.menuText}>编辑资料</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons name="favorite" size={24} color="#636E72" />
+          <MaterialIcons color="#636E72" name="favorite" size={24} />
           <Text style={styles.menuText}>我的收藏</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons name="history" size={24} color="#636E72" />
+          <MaterialIcons color="#636E72" name="history" size={24} />
           <Text style={styles.menuText}>历史记录</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons name="settings" size={24} color="#636E72" />
+          <MaterialIcons color="#636E72" name="settings" size={24} />
           <Text style={styles.menuText}>设置</Text>
         </TouchableOpacity>
 
@@ -47,7 +51,7 @@ export default function ProfilePage() {
           style={[styles.menuItem, styles.logoutItem]}
           onPress={handleLogout}
         >
-          <MaterialIcons name="logout" size={24} color="#E17055" />
+          <MaterialIcons color="#E17055" name="logout" size={24} />
           <Text style={[styles.menuText, styles.logoutText]}>退出登录</Text>
         </TouchableOpacity>
       </View>

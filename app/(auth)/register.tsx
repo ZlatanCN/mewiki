@@ -1,89 +1,255 @@
-import React, { useState } from "react";
+import { useRef, useState } from "react";
 import {
-  View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   ActivityIndicator,
+  View,
+  useColorScheme,
 } from "react-native";
-import { supabase } from "@/utils/supabase";
 import { useRouter } from "expo-router";
+import { supabase } from "@/utils/supabase";
+import { useMessage } from "@/components/ui/message";
+import { AUTH_THEME } from "@/utils/theme";
+
+type RegisterPageState = {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  isLoading: boolean;
+  errors: {
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+  };
+};
 
 const RegisterPage = () => {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const message = useMessage();
+  const colorScheme = useColorScheme();
+  const confirmPasswordInputRef = useRef<TextInput>(null);
+  const passwordInputRef = useRef<TextInput>(null);
+  const [state, setState] = useState<RegisterPageState>({
+    email: "",
+    password: "",
+    confirmPassword: "",
+    isLoading: false,
+    errors: {},
+  });
+
+  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+
+  const validateField = (
+    field: "email" | "password" | "confirmPassword",
+    value: string,
+  ): string | undefined => {
+    if (field === "email") {
+      if (!value.trim()) return "请填写邮箱";
+      if (!/\S+@\S+\.\S+/.test(value)) return "请输入有效的邮箱地址";
+    }
+
+    if (field === "password") {
+      if (!value) return "请填写密码";
+      if (value.length < 8) return "密码至少需要8位";
+    }
+
+    if (field === "confirmPassword") {
+      if (!value) return "请确认密码";
+      if (value !== state.password) return "两次输入的密码不一致";
+    }
+
+    return undefined;
+  };
+
+  const updateField = (
+    field: "email" | "password" | "confirmPassword",
+    value: string,
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      [field]: value,
+      errors: {
+        ...prev.errors,
+        [field]: validateField(field, value),
+      },
+    }));
+  };
+
+  const hasError = (field: "email" | "password" | "confirmPassword") => {
+    return !!state.errors[field];
+  };
+
+  const getErrorText = (field: "email" | "password" | "confirmPassword") => {
+    return state.errors[field];
+  };
+
+  const getInputStyle = (field: "email" | "password" | "confirmPassword") => ({
+    ...styles.input,
+    borderColor: hasError(field) ? colors.inputBorderError : colors.inputBorder,
+  });
 
   const handleRegister = async () => {
-    if (!email || !password) {
-      Alert.alert("错误", "请填写邮箱和密码");
+    const emailError = validateField("email", state.email);
+    const passwordError = validateField("password", state.password);
+    const confirmPasswordError = validateField(
+      "confirmPassword",
+      state.confirmPassword,
+    );
+
+    if (emailError || passwordError || confirmPasswordError) {
+      setState((prev) => ({
+        ...prev,
+        errors: {
+          email: emailError,
+          password: passwordError,
+          confirmPassword: confirmPasswordError,
+        },
+      }));
       return;
     }
 
-    if (password.length < 6) {
-      Alert.alert("错误", "密码至少需要6位");
-      return;
-    }
-
-    setLoading(true);
+    setState((prev) => ({ ...prev, isLoading: true }));
 
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
+      const { data, error } = await supabase.auth.signUp({
+        email: state.email,
+        password: state.password,
       });
 
       if (error) {
-        Alert.alert("注册失败", error.message);
+        let errorMessage = error.message;
+        if (error.message.includes("Network")) {
+          errorMessage = "网络错误，请重试";
+        }
+        message.error(errorMessage);
+      } else if (data.session == null) {
+        message.error("该邮箱已被注册");
       } else {
-        Alert.alert("注册成功", "账号创建成功！请返回登录页面", [
-          {
-            text: "确定",
-            onPress: () => router.replace("/(auth)/login"),
-          },
-        ]);
+        message.success("注册成功！请查看邮箱完成验证");
+        setTimeout(() => {
+          router.replace("/(auth)/login");
+        }, 1500);
       }
-    } catch (error) {
-      Alert.alert("错误", "操作失败，请重试");
+    } catch {
+      message.error("网络错误，请重试");
     } finally {
-      setLoading(false);
+      setState((prev) => ({ ...prev, isLoading: false }));
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>🐱 Mewiki</Text>
-        <Text style={styles.subtitle}>加入猫咪保护社区</Text>
+    <View style={[styles.container, { backgroundColor: colors.container }]}>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
+        <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+          加入猫咪保护社区
+        </Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="邮箱地址"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-        />
+        <View style={styles.inputContainer}>
+          <TextInput
+            autoCapitalize="none"
+            autoComplete="email"
+            enterKeyHint="next"
+            inputMode={"email"}
+            placeholder="邮箱地址"
+            placeholderTextColor={colors.subtitle}
+            returnKeyType="next"
+            style={[
+              getInputStyle("email"),
+              { backgroundColor: colors.input, color: colors.text },
+            ]}
+            value={state.email}
+            onChangeText={(text) => updateField("email", text)}
+            onSubmitEditing={() => passwordInputRef.current?.focus()}
+          />
+          <View
+            style={
+              hasError("email") ? styles.errorContainer : styles.errorSpacer
+            }
+          >
+            {getErrorText("email") && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {getErrorText("email")}
+              </Text>
+            )}
+          </View>
+        </View>
 
-        <TextInput
-          style={styles.input}
-          placeholder="密码 (至少6位)"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="password"
-        />
+        <View style={styles.inputContainer}>
+          <TextInput
+            autoComplete="password"
+            enterKeyHint="next"
+            placeholder="密码"
+            placeholderTextColor={colors.subtitle}
+            ref={passwordInputRef}
+            returnKeyType="next"
+            secureTextEntry={true}
+            style={[
+              getInputStyle("password"),
+              { backgroundColor: colors.input, color: colors.text },
+            ]}
+            value={state.password}
+            onChangeText={(text) => updateField("password", text)}
+            onSubmitEditing={() => confirmPasswordInputRef.current?.focus()}
+          />
+          <View
+            style={
+              hasError("password") ? styles.errorContainer : styles.errorSpacer
+            }
+          >
+            {getErrorText("password") && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {getErrorText("password")}
+              </Text>
+            )}
+          </View>
+        </View>
+
+        <View style={styles.inputContainer}>
+          <TextInput
+            autoComplete="password"
+            enterKeyHint="done"
+            placeholder="确认密码"
+            placeholderTextColor={colors.subtitle}
+            ref={confirmPasswordInputRef}
+            returnKeyType="done"
+            secureTextEntry={true}
+            style={[
+              getInputStyle("confirmPassword"),
+              { backgroundColor: colors.input, color: colors.text },
+            ]}
+            value={state.confirmPassword}
+            onChangeText={(text) => updateField("confirmPassword", text)}
+            onSubmitEditing={handleRegister}
+          />
+          <View
+            style={
+              hasError("confirmPassword")
+                ? styles.errorContainer
+                : styles.errorSpacer
+            }
+          >
+            {getErrorText("confirmPassword") && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {getErrorText("confirmPassword")}
+              </Text>
+            )}
+          </View>
+        </View>
 
         <TouchableOpacity
-          style={[styles.button, loading && styles.buttonDisabled]}
+          activeOpacity={0.8}
+          disabled={state.isLoading}
+          style={[
+            styles.button,
+            { backgroundColor: colors.button },
+            state.isLoading && { backgroundColor: colors.buttonDisabled },
+          ]}
           onPress={handleRegister}
-          disabled={loading}
         >
-          {loading ? (
+          {state.isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.buttonText}>注册</Text>
@@ -94,7 +260,9 @@ const RegisterPage = () => {
           style={styles.switchButton}
           onPress={() => router.replace("/(auth)/login")}
         >
-          <Text style={styles.switchText}>已有账号？点击登录</Text>
+          <Text style={[styles.switchText, { color: colors.switchText }]}>
+            已有账号？点击登录
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -104,52 +272,50 @@ const RegisterPage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFF8F3",
     justifyContent: "center",
     paddingHorizontal: 20,
   },
   card: {
-    backgroundColor: "#fff",
     borderRadius: 16,
     padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 8,
-    color: "#2D3436",
   },
   subtitle: {
     fontSize: 16,
     textAlign: "center",
     marginBottom: 24,
-    color: "#636E72",
   },
   input: {
     borderWidth: 1,
-    borderColor: "#E1E8ED",
     borderRadius: 12,
-    padding: 16,
+    height: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     fontSize: 16,
-    marginBottom: 16,
-    backgroundColor: "#fff",
+    textAlignVertical: "center",
+    includeFontPadding: false,
+  },
+  inputContainer: {
+    flexDirection: "column",
+    gap: 4,
+    height: 72,
   },
   button: {
-    backgroundColor: "#FF6B6B",
     borderRadius: 12,
-    padding: 16,
+    height: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     alignItems: "center",
+    justifyContent: "center",
     marginBottom: 16,
   },
-  buttonDisabled: {
-    backgroundColor: "#FFB6B6",
-  },
+  buttonDisabled: {},
   buttonText: {
     color: "#fff",
     fontSize: 16,
@@ -159,8 +325,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   switchText: {
-    color: "#4ECDC4",
     fontSize: 14,
+  },
+  errorText: {
+    fontSize: 12,
+  },
+  errorContainer: {
+    minHeight: 16,
+    marginBottom: 4,
+  },
+  errorSpacer: {
+    height: 16,
+    marginBottom: 4,
   },
 });
 
