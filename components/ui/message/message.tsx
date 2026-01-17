@@ -1,8 +1,4 @@
-import {
-  MessageItem,
-  MessageType,
-} from "@/components/ui/message/message-context";
-import { ReactNode, useEffect } from "react";
+import { useEffect } from "react";
 import { StyleSheet, View, Text, useColorScheme } from "react-native";
 import Animated, {
   withTiming,
@@ -12,6 +8,7 @@ import Animated, {
   LinearTransition,
 } from "react-native-reanimated";
 import { Entypo, Ionicons } from "@expo/vector-icons";
+import { MessageItem } from "@/components/ui/message/message-context";
 
 type MessageProps = {
   item: MessageItem;

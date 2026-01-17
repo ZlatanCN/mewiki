@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Text,
   TextInput,
@@ -8,9 +8,10 @@ import {
   View,
   useColorScheme,
 } from "react-native";
-import { supabase } from "@/utils/supabase";
 import { useRouter } from "expo-router";
+import { supabase } from "@/utils/supabase";
 import { useMessage } from "@/components/ui/message";
+import { LOGIN_THEME } from "@/utils/theme";
 
 type LoginPageState = {
   email: string;
@@ -22,41 +23,11 @@ type LoginPageState = {
   };
 };
 
-const COLORS = {
-  light: {
-    container: "#FFF8F3",
-    card: "#fff",
-    input: "#fff",
-    inputBorder: "#E1E8ED",
-    inputBorderError: "#FF6B6B",
-    title: "#2D3436",
-    subtitle: "#636E72",
-    text: "#2D3436",
-    error: "#FF6B6B",
-    button: "#FF6B6B",
-    buttonDisabled: "#FFB6B6",
-    switchText: "#4ECDC4",
-  },
-  dark: {
-    container: "#1A1A2E",
-    card: "#16213E",
-    input: "#0F3460",
-    inputBorder: "#4A5568",
-    inputBorderError: "#FF6B6B",
-    title: "#E8E8E8",
-    subtitle: "#A0A0A0",
-    text: "#E8E8E8",
-    error: "#FF6B6B",
-    button: "#E94560",
-    buttonDisabled: "#8B3A3A",
-    switchText: "#4ECDC4",
-  },
-};
-
 const LoginPage = () => {
   const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
+  const passwordInputRef = useRef<TextInput>(null);
   const [state, setState] = useState<LoginPageState>({
     email: "",
     password: "",
@@ -64,7 +35,7 @@ const LoginPage = () => {
     errors: {},
   });
 
-  const colors = colorScheme === "dark" ? COLORS.dark : COLORS.light;
+  const colors = colorScheme === "dark" ? LOGIN_THEME.dark : LOGIN_THEME.light;
 
   const validateField = (
     field: "email" | "password",
@@ -152,17 +123,20 @@ const LoginPage = () => {
 
         <View style={styles.inputContainer}>
           <TextInput
+            autoCapitalize="none"
+            autoComplete="email"
+            enterKeyHint="next"
+            inputMode={"email"}
+            placeholder="邮箱地址"
+            placeholderTextColor={colors.subtitle}
+            returnKeyType="next"
             style={[
               getInputStyle("email"),
               { backgroundColor: colors.input, color: colors.text },
             ]}
-            placeholder="邮箱地址"
             value={state.email}
             onChangeText={(text) => updateField("email", text)}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            placeholderTextColor={colors.subtitle}
+            onSubmitEditing={() => passwordInputRef.current?.focus()}
           />
           <View
             style={
@@ -179,16 +153,20 @@ const LoginPage = () => {
 
         <View style={styles.inputContainer}>
           <TextInput
+            autoComplete="password"
+            enterKeyHint="done"
+            placeholder="密码"
+            placeholderTextColor={colors.subtitle}
+            ref={passwordInputRef}
+            returnKeyType="done"
+            secureTextEntry={true}
             style={[
               getInputStyle("password"),
               { backgroundColor: colors.input, color: colors.text },
             ]}
-            placeholder="密码"
             value={state.password}
             onChangeText={(text) => updateField("password", text)}
-            secureTextEntry
-            autoComplete="password"
-            placeholderTextColor={colors.subtitle}
+            onSubmitEditing={handleLogin}
           />
           <View
             style={
@@ -204,14 +182,14 @@ const LoginPage = () => {
         </View>
 
         <TouchableOpacity
+          activeOpacity={0.8}
+          disabled={state.isLoading}
           style={[
             styles.button,
             { backgroundColor: colors.button },
             state.isLoading && { backgroundColor: colors.buttonDisabled },
           ]}
           onPress={handleLogin}
-          disabled={state.isLoading}
-          activeOpacity={0.8}
         >
           {state.isLoading ? (
             <ActivityIndicator color="#fff" />
@@ -242,11 +220,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 16,
     padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
   },
   title: {
     fontSize: 28,
