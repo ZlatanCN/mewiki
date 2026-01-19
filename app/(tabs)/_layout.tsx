@@ -3,13 +3,19 @@ import { MaterialIcons } from "@expo/vector-icons";
 
 const TabLayout = () => {
   return (
-    <Tabs>
+    <Tabs
+      screenOptions={{
+        tabBarShowLabel: false,
+        headerShown: false,
+        tabBarPosition: "bottom",
+      }}
+    >
       <Tabs.Screen
         name="home"
         options={{
           title: "发现",
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="explore" size={size} color={color} />
+            <MaterialIcons color={color} name="explore" size={size} />
           ),
         }}
       />
@@ -18,7 +24,7 @@ const TabLayout = () => {
         options={{
           title: "地图",
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="map" size={size} color={color} />
+            <MaterialIcons color={color} name="map" size={size} />
           ),
         }}
       />
@@ -27,7 +33,7 @@ const TabLayout = () => {
         options={{
           title: "消息",
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="message" size={size} color={color} />
+            <MaterialIcons color={color} name="message" size={size} />
           ),
         }}
       />
@@ -36,7 +42,7 @@ const TabLayout = () => {
         options={{
           title: "我的",
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="person" size={size} color={color} />
+            <MaterialIcons color={color} name="person" size={size} />
           ),
         }}
       />

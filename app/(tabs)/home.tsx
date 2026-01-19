@@ -4,6 +4,7 @@ import {
   StyleSheet,
   useColorScheme,
   RefreshControl,
+  StatusBar,
 } from "react-native";
 import {
   useInfiniteQuery,
@@ -11,6 +12,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { FlashList } from "@shopify/flash-list";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useMessage } from "@/components/ui/message";
 import { HOME_THEME } from "@/constants/theme";
 import { MOCK_CATS } from "@/data/mock";
@@ -35,7 +37,9 @@ const HomePage = () => {
     refetch,
   } = useInfiniteQuery({
     queryKey: ["cats"],
-    queryFn: ({ pageParam = 0 }) => catsService.getCats({ pageParam }),
+    queryFn: IS_MOCK
+      ? () => Promise.resolve(MOCK_CATS)
+      : ({ pageParam = 0 }) => catsService.getCats({ pageParam }),
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length === 20 ? allPages.length : undefined,
     initialPageParam: 0,
@@ -98,7 +102,12 @@ const HomePage = () => {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
+      <StatusBar
+        barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
+      />
       <FlashList
         contentContainerStyle={styles.listContent}
         data={cats}
@@ -106,28 +115,22 @@ const HomePage = () => {
         ListFooterComponent={
           hasNextPage ? <RefreshIndicator refreshing={isFetching} /> : null
         }
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <Text
-              style={[
-                styles.title,
-                { color: colorScheme === "dark" ? "#E8E8E8" : "#2D3436" },
-              ]}
-            >
-              发现猫咪
-            </Text>
-          </View>
-        }
+        // ListHeaderComponent={
+        //   <View style={styles.header}>
+        //     <Text
+        //       style={[
+        //         styles.title,
+        //         { color: colorScheme === "dark" ? "#E8E8E8" : "#2D3436" },
+        //       ]}
+        //     >
+        //       发现猫咪
+        //     </Text>
+        //   </View>
+        // }
         masonry={true}
         numColumns={2}
         refreshControl={
-          <RefreshControl
-            colors={["transparent"]}
-            progressBackgroundColor="transparent"
-            refreshing={isRefreshing}
-            tintColor="transparent"
-            onRefresh={refetch}
-          />
+          <RefreshControl refreshing={isRefreshing} onRefresh={refetch} />
         }
         renderItem={({ item }) => (
           <CatCard cat={item} onLike={(id) => likeMutation.mutate(id)} />
@@ -135,7 +138,7 @@ const HomePage = () => {
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
