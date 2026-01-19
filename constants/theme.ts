@@ -47,4 +47,46 @@ const CAT_CARD_THEME = {
   },
 } as const;
 
-export { AUTH_THEME, HOME_THEME, CAT_CARD_THEME };
+const TABS_THEME = {
+  light: {
+    active: "#FF6B6B",
+    inactive: "#999999",
+    background: "#FFF8F3",
+    border: "#E1E8ED",
+  },
+  dark: {
+    active: "#FF6B6B",
+    inactive: "#666666",
+    background: "#1A1A2E",
+    border: "#2D2D44",
+  },
+} as const;
+
+const STATUS_BADGE_THEME = {
+  light: {
+    campus: "#10B981",
+    reserved: "#8B5CF6",
+    graduated: "#F59E0B",
+    deceased: "#6B7280",
+  },
+  dark: {
+    campus: "#10B981",
+    reserved: "#A78BFA",
+    graduated: "#FBBF24",
+    deceased: "#9CA3AF",
+  },
+} as const;
+
+const LIKE_BUTTON_THEME = {
+  light: { inactive: "#636E72", heart: "#FF4757" },
+  dark: { inactive: "#E5E7EB", heart: "#FF6B6B" },
+} as const;
+
+export {
+  AUTH_THEME,
+  HOME_THEME,
+  CAT_CARD_THEME,
+  TABS_THEME,
+  STATUS_BADGE_THEME,
+  LIKE_BUTTON_THEME,
+};

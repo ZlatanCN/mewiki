@@ -22,9 +22,9 @@ type CatCardProps = {
 const CatCard = ({ cat, onLike }: CatCardProps) => {
   const router = useRouter();
   const colorScheme = useColorScheme();
+
   const theme =
     colorScheme === "dark" ? CAT_CARD_THEME.dark : CAT_CARD_THEME.light;
-
   const coverImage = cat.cover_images[0];
   const aspectRatio =
     coverImage && coverImage.width && coverImage.height
@@ -49,17 +49,19 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
           <Text style={[styles.name, { color: theme.name }]}>{cat.name}</Text>
           <StatusBadge status={cat.status} />
         </View>
-        <Text
-          numberOfLines={1}
-          style={[styles.location, { color: theme.location }]}
-        >
-          {cat.location_name}
-        </Text>
-        <LikeButton
-          count={cat.likes_count}
-          liked={cat.is_liked}
-          onToggle={() => onLike(cat.id)}
-        />
+        <View style={styles.locationRow}>
+          <Text
+            numberOfLines={1}
+            style={[styles.locationText, { color: theme.location }]}
+          >
+            {cat.location_name}
+          </Text>
+          <LikeButton
+            count={cat.likes_count}
+            liked={cat.is_liked}
+            onToggle={() => onLike(cat.id)}
+          />
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -84,12 +86,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   name: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "600",
   },
-  location: {
+  locationRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  locationText: {
+    flex: 1,
     fontSize: 12,
-    marginBottom: 8,
+    marginRight: 8,
   },
 });
 

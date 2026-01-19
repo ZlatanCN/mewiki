@@ -112,18 +112,6 @@ const HomePage = () => {
         ListFooterComponent={
           hasNextPage ? <RefreshIndicator refreshing={isFetching} /> : null
         }
-        // ListHeaderComponent={
-        //   <View style={styles.header}>
-        //     <Text
-        //       style={[
-        //         styles.title,
-        //         { color: colorScheme === "dark" ? "#E8E8E8" : "#2D3436" },
-        //       ]}
-        //     >
-        //       发现猫咪
-        //     </Text>
-        //   </View>
-        // }
         masonry={true}
         numColumns={2}
         refreshControl={
@@ -143,7 +131,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { padding: 20, paddingBottom: 16 },
   title: { fontSize: 24, fontWeight: "bold" },
-  listContent: { paddingHorizontal: 16, paddingBottom: 20 },
+  listContent: { padding: 8 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   errorContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   errorText: { color: "#FF4757" },

@@ -1,5 +1,12 @@
-import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  View,
+  useColorScheme,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LIKE_BUTTON_THEME } from "@/constants/theme";
 
 type LikeButtonProps = {
   liked: boolean;
@@ -8,13 +15,12 @@ type LikeButtonProps = {
   size?: number;
 };
 
-const COLORS = {
-  heart: "#FF4757",
-  inactive: "#636E72",
-  bg: "transparent",
-} as const;
+const LikeButton = ({ liked, count, onToggle, size = 16 }: LikeButtonProps) => {
+  const colorScheme = useColorScheme();
 
-const LikeButton = ({ liked, count, onToggle, size = 24 }: LikeButtonProps) => {
+  const theme =
+    colorScheme === "dark" ? LIKE_BUTTON_THEME.dark : LIKE_BUTTON_THEME.light;
+
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -23,7 +29,7 @@ const LikeButton = ({ liked, count, onToggle, size = 24 }: LikeButtonProps) => {
     >
       <View style={styles.iconContainer}>
         <Ionicons
-          color={liked ? COLORS.heart : COLORS.inactive}
+          color={liked ? theme.heart : theme.inactive}
           name={liked ? "heart" : "heart-outline"}
           size={size}
         />
@@ -33,7 +39,7 @@ const LikeButton = ({ liked, count, onToggle, size = 24 }: LikeButtonProps) => {
         style={[
           styles.countText,
           { fontSize: size * 0.75 },
-          liked && styles.likedText,
+          { color: liked ? theme.heart : theme.inactive },
         ]}
       >
         {count}
@@ -52,12 +58,8 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   countText: {
-    color: COLORS.inactive,
     fontWeight: "600",
     fontVariant: ["tabular-nums"],
-  },
-  likedText: {
-    color: COLORS.heart,
   },
 });
 
