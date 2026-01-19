@@ -1,0 +1,86 @@
+import { useRouter } from "expo-router";
+import { TouchableOpacity, StyleSheet, View, Text } from "react-native";
+import { Image } from "expo-image";
+import { StatusBadge } from "./status-badge";
+import type { Cat } from "@/types/cat";
+import { LikeButton } from "@/components/ui/like-button";
+
+const DEFAULT_IMAGE = require("@/assets/images/icon.png");
+
+type CatCardProps = {
+  cat: Cat;
+  onLike: (catId: string) => void;
+};
+
+const CatCard = ({ cat, onLike }: CatCardProps) => {
+  const router = useRouter();
+
+  const coverImage = cat.cover_images[0];
+  const aspectRatio =
+    coverImage && coverImage.width && coverImage.height
+      ? coverImage.width / coverImage.height
+      : 1;
+  const source = coverImage?.url ?? coverImage?.thumbnail_url ?? DEFAULT_IMAGE;
+
+  return (
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() => router.push("/(tabs)/home")}
+    >
+      <Image
+        contentFit={"cover"}
+        recyclingKey={cat.id}
+        source={source}
+        style={[styles.image, { aspectRatio }]}
+        transition={300}
+      />
+      <View style={styles.info}>
+        <View style={styles.nameRow}>
+          <Text style={styles.name}>{cat.name}</Text>
+          <StatusBadge status={cat.status} />
+        </View>
+        <Text numberOfLines={1} style={styles.location}>
+          {cat.location_name}
+        </Text>
+        <LikeButton
+          count={cat.likes_count}
+          liked={cat.is_liked}
+          onToggle={() => onLike(cat.id)}
+        />
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    margin: 4,
+    borderRadius: 16,
+    overflow: "hidden",
+    backgroundColor: "#fff",
+  },
+  image: {
+    width: "100%",
+  },
+  info: {
+    padding: 12,
+  },
+  nameRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  name: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#2D3436",
+  },
+  location: {
+    fontSize: 12,
+    color: "#636E72",
+    marginBottom: 8,
+  },
+});
+
+export { CatCard };

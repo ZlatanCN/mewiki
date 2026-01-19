@@ -1,21 +1,7 @@
-import { useRouter } from "expo-router";
-import { useEffect } from "react";
-import { supabase } from "@/lib/supabase";
+import { Redirect } from "expo-router";
 
 const IndexPage = () => {
-  const router = useRouter();
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        router.replace("/(tabs)/home");
-      } else {
-        router.replace("/login");
-      }
-    });
-  }, [router]);
-
-  return null;
+  return <Redirect href="/(tabs)/home" />;
 };
 
 export default IndexPage;

@@ -29,4 +29,9 @@ const AUTH_THEME = {
   },
 } as const;
 
-export { AUTH_THEME };
+const HOME_THEME = {
+  light: { background: "#FFF8F3" },
+  dark: { background: "#1A1A2E" },
+} as const;
+
+export { AUTH_THEME, HOME_THEME };

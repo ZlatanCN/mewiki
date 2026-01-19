@@ -1,109 +1,152 @@
-import { View, Text, StyleSheet } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";
-import { useState } from "react";
-import { LikeButton } from "@/components/ui/like-button";
+import {
+  View,
+  Text,
+  StyleSheet,
+  useColorScheme,
+  RefreshControl,
+} from "react-native";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { FlashList } from "@shopify/flash-list";
+import { useMessage } from "@/components/ui/message";
+import { HOME_THEME } from "@/constants/theme";
+import { MOCK_CATS } from "@/data/mock";
+import { catsService } from "@/services/cats";
+import { Cat } from "@/types/cat";
+import { CatCard } from "@/components/cat/cat-card";
+import { RefreshIndicator } from "@/components/ui/refresh-indicator";
 
-export default function HomePage() {
-  const [dbData, setDbData] = useState({ count: 10, liked: false });
+const IS_MOCK = process.env.NODE_ENV === "development";
 
-  const handleToggle = async (nextLiked: boolean) => {
-    // 模拟网络延迟，这样你能看清“乐观更新”和“真实更新”的过程
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+const HomePage = () => {
+  const queryClient = useQueryClient();
+  const message = useMessage();
+  const colorScheme = useColorScheme();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ["cats"],
+    queryFn: ({ pageParam = 0 }) => catsService.getCats({ pageParam }),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length === 20 ? allPages.length : undefined,
+    initialPageParam: 0,
+    initialData: IS_MOCK ? { pages: [MOCK_CATS], pageParams: [0] } : undefined,
+  });
+  const likeMutation = useMutation({
+    mutationFn: (catId: string) => catsService.toggleLike(catId),
+    onMutate: async (catId) => {
+      await queryClient.cancelQueries({ queryKey: ["cats"] });
+      const previousCats = queryClient.getQueryData(["cats"]);
 
-    // 3. 更新父组件的真实状态
-    setDbData((prevState) => {
-      if (prevState.liked === nextLiked) {
-        return prevState;
-      }
+      queryClient.setQueryData(["cats"], (old: any) => ({
+        ...old,
+        pages: old.pages.map((page: Cat[]) =>
+          page.map((cat) =>
+            cat.id === catId
+              ? {
+                  ...cat,
+                  is_liked: !cat.is_liked,
+                  likes_count: cat.is_liked
+                    ? cat.likes_count - 1
+                    : cat.likes_count + 1,
+                }
+              : cat,
+          ),
+        ),
+      }));
 
-      return {
-        liked: nextLiked,
-        count: nextLiked ? dbData.count + 1 : dbData.count - 1,
-      };
-    });
-  };
+      return { previousCats };
+    },
+    onError: (err, catId, context) => {
+      queryClient.setQueryData(["cats"], context?.previousCats);
+      message.error("点赞失败，请重试");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["cats"] });
+    },
+  });
+
+  const theme = colorScheme === "dark" ? HOME_THEME.dark : HOME_THEME.light;
+  const cats = data?.pages.flat() ?? [];
+  const isRefreshing = isFetching && !isLoading;
+
+  // 错误状态
+  if (isError) {
+    return (
+      <View style={styles.errorContainer}>
+        <Text style={styles.errorText}>加载失败</Text>
+      </View>
+    );
+  }
+
+  // 初始加载
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text>加载中...</Text>
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <MaterialIcons color="#FF6B6B" name="pets" size={32} />
-        <Text style={styles.title}>欢迎来到 Mewiki</Text>
-        <Text style={styles.subtitle}>开始记录校园猫咪的故事</Text>
-      </View>
-
-      <LikeButton
-        count={dbData.count}
-        liked={dbData.liked}
-        onToggle={handleToggle}
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <FlashList
+        contentContainerStyle={styles.listContent}
+        data={cats}
+        keyExtractor={(item) => item.id}
+        ListFooterComponent={
+          hasNextPage ? <RefreshIndicator refreshing={isFetching} /> : null
+        }
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text
+              style={[
+                styles.title,
+                { color: colorScheme === "dark" ? "#E8E8E8" : "#2D3436" },
+              ]}
+            >
+              发现猫咪
+            </Text>
+          </View>
+        }
+        masonry={true}
+        numColumns={2}
+        refreshControl={
+          <RefreshControl
+            colors={["transparent"]}
+            progressBackgroundColor="transparent"
+            refreshing={isRefreshing}
+            tintColor="transparent"
+            onRefresh={refetch}
+          />
+        }
+        renderItem={({ item }) => (
+          <CatCard cat={item} onLike={(id) => likeMutation.mutate(id)} />
+        )}
+        onEndReached={() => hasNextPage && fetchNextPage()}
+        onEndReachedThreshold={0.5}
       />
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>🐾 发现猫咪</Text>
-        <Text style={styles.cardDescription}>
-          记录校园里的每一只猫咪，建立属于你们的猫咪档案
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>📍 位置追踪</Text>
-        <Text style={styles.cardDescription}>
-          标记猫咪常出没的地点，让更多同学找到它们
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>💬 互动社区</Text>
-        <Text style={styles.cardDescription}>
-          分享猫咪照片，记录它们的日常生活
-        </Text>
-      </View>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFF8F3",
-    padding: 20,
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: 30,
-    paddingTop: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#2D3436",
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: "#636E72",
-    textAlign: "center",
-  },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#FF6B6B",
-    marginBottom: 8,
-  },
-  cardDescription: {
-    fontSize: 14,
-    color: "#636E72",
-    lineHeight: 20,
-  },
+  container: { flex: 1 },
+  header: { padding: 20, paddingBottom: 16 },
+  title: { fontSize: 24, fontWeight: "bold" },
+  listContent: { paddingHorizontal: 16, paddingBottom: 20 },
+  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  errorContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  errorText: { color: "#FF4757" },
 });
+
+export default HomePage;

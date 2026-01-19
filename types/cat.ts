@@ -10,21 +10,14 @@ type CatImage = {
   id: string;
   url: string;
   thumbnail_url: string;
+  width?: number;
+  height?: number;
 };
 
 type Tag = {
   id: string;
   name: string;
   color: string;
-};
-
-type CatComment = {
-  id: string;
-  content: string;
-  likes_count: number;
-  is_liked: boolean;
-  author: Author;
-  created_at: string;
 };
 
 type Cat = {
@@ -37,12 +30,15 @@ type Cat = {
   tags: Tag[];
   likes_count: number;
   is_liked: boolean;
-  comments_count: number;
-  recent_comments: CatComment[];
   last_active_at: string;
   created_by: Author;
   created_at: string;
   updated_at: string;
 };
 
-export { Cat, CatComment, CatImage, CatStatus, Tag, Author };
+type CatsPages = {
+  pages: Cat[][];
+  pageParams: number[];
+};
+
+export { Cat, CatImage, CatStatus, Tag, Author, CatsPages };
