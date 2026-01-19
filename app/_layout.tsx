@@ -1,23 +1,15 @@
 import { Stack } from "expo-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
+import { StatusBar, useColorScheme, useWindowDimensions } from "react-native";
 import { MessageProvider } from "@/components/ui/message";
 import { supabase } from "@/lib/supabase";
 import { queryClient } from "@/lib/react-query";
 
-const QUERY_CLIENT = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 分钟内不重新获取
-      gcTime: 1000 * 60 * 30, // 缓存 30 分钟
-      retry: 1, // 失败重试 1 次
-      refetchOnWindowFocus: true, // 窗口聚焦时刷新
-    },
-  },
-});
-
 const RootLayout = () => {
   const [state, setState] = useState({ isAuthenticated: false });
+  const colorScheme = useColorScheme();
+  const { width } = useWindowDimensions();
 
   // 初始化检查 session
   supabase.auth.getSession().then(({ data: { session } }) => {
@@ -38,6 +30,10 @@ const RootLayout = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <MessageProvider>
+        <StatusBar
+          barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
+          hidden={width >= 600}
+        />
         <Stack>
           {/* 未登录时只能访问 (auth) 组 */}
           <Stack.Protected guard={!state.isAuthenticated}>

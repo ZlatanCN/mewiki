@@ -4,7 +4,6 @@ import {
   StyleSheet,
   useColorScheme,
   RefreshControl,
-  StatusBar,
 } from "react-native";
 import {
   useInfiniteQuery,
@@ -103,11 +102,9 @@ const HomePage = () => {
 
   return (
     <SafeAreaView
+      edges={["top"]}
       style={[styles.container, { backgroundColor: theme.background }]}
     >
-      <StatusBar
-        barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
-      />
       <FlashList
         contentContainerStyle={styles.listContent}
         data={cats}
