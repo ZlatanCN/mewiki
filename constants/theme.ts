@@ -34,4 +34,17 @@ const HOME_THEME = {
   dark: { background: "#1A1A2E" },
 } as const;
 
-export { AUTH_THEME, HOME_THEME };
+const CAT_CARD_THEME = {
+  light: {
+    card: "#fff",
+    name: "#2D3436",
+    location: "#636E72",
+  },
+  dark: {
+    card: "#1E1E2E",
+    name: "#E8E8E8",
+    location: "#A0A0A0",
+  },
+} as const;
+
+export { AUTH_THEME, HOME_THEME, CAT_CARD_THEME };

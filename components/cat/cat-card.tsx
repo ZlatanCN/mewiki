@@ -1,9 +1,16 @@
 import { useRouter } from "expo-router";
-import { TouchableOpacity, StyleSheet, View, Text } from "react-native";
+import {
+  TouchableOpacity,
+  StyleSheet,
+  View,
+  Text,
+  useColorScheme,
+} from "react-native";
 import { Image } from "expo-image";
 import { StatusBadge } from "./status-badge";
 import type { Cat } from "@/types/cat";
 import { LikeButton } from "@/components/ui/like-button";
+import { CAT_CARD_THEME } from "@/constants/theme";
 
 const DEFAULT_IMAGE = require("@/assets/images/icon.png");
 
@@ -14,6 +21,9 @@ type CatCardProps = {
 
 const CatCard = ({ cat, onLike }: CatCardProps) => {
   const router = useRouter();
+  const colorScheme = useColorScheme();
+  const theme =
+    colorScheme === "dark" ? CAT_CARD_THEME.dark : CAT_CARD_THEME.light;
 
   const coverImage = cat.cover_images[0];
   const aspectRatio =
@@ -24,7 +34,7 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
 
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, { backgroundColor: theme.card }]}
       onPress={() => router.push("/(tabs)/home")}
     >
       <Image
@@ -36,10 +46,13 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
       />
       <View style={styles.info}>
         <View style={styles.nameRow}>
-          <Text style={styles.name}>{cat.name}</Text>
+          <Text style={[styles.name, { color: theme.name }]}>{cat.name}</Text>
           <StatusBadge status={cat.status} />
         </View>
-        <Text numberOfLines={1} style={styles.location}>
+        <Text
+          numberOfLines={1}
+          style={[styles.location, { color: theme.location }]}
+        >
           {cat.location_name}
         </Text>
         <LikeButton
@@ -57,7 +70,6 @@ const styles = StyleSheet.create({
     margin: 4,
     borderRadius: 16,
     overflow: "hidden",
-    backgroundColor: "#fff",
   },
   image: {
     width: "100%",
@@ -74,11 +86,9 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#2D3436",
   },
   location: {
     fontSize: 12,
-    color: "#636E72",
     marginBottom: 8,
   },
 });

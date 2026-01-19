@@ -73,8 +73,8 @@ const HomePage = () => {
       queryClient.setQueryData(["cats"], context?.previousCats);
       message.error("点赞失败，请重试");
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["cats"] });
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["cats"] });
     },
   });
 
