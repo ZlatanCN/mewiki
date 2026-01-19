@@ -11,9 +11,9 @@ import {
   Keyboard,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { supabase } from "@/utils/supabase";
+import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
-import { AUTH_THEME } from "@/utils/theme";
+import { AUTH_THEME } from "@/constants/theme";
 
 type LoginPageState = {
   email: string;
@@ -114,7 +114,7 @@ const LoginPage = () => {
         message.success("登录成功！");
         setTimeout(() => {
           router.replace("/(tabs)/home");
-        }, 1500);
+        }, 1000);
       }
     } catch {
       message.error("网络错误，请重试");

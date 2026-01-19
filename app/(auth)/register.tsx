@@ -11,9 +11,9 @@ import {
   TouchableWithoutFeedback,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { supabase } from "@/utils/supabase";
+import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
-import { AUTH_THEME } from "@/utils/theme";
+import { AUTH_THEME } from "@/constants/theme";
 
 type RegisterPageState = {
   email: string;
