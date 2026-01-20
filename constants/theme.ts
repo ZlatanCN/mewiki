@@ -1,4 +1,35 @@
-const AUTH_THEME = {
+const LOGIN_THEME = {
+  light: {
+    container: "#FFF8F3",
+    card: "#fff",
+    input: "#fff",
+    inputBorder: "#E1E8ED",
+    inputBorderError: "#FF6B6B",
+    title: "#2D3436",
+    subtitle: "#636E72",
+    text: "#2D3436",
+    error: "#FF6B6B",
+    button: "#FF6B6B",
+    buttonDisabled: "#FFB6B6",
+    switchText: "#4ECDC4",
+  },
+  dark: {
+    container: "#1A1A2E",
+    card: "#16213E",
+    input: "#0F3460",
+    inputBorder: "#4A5568",
+    inputBorderError: "#FF6B6B",
+    title: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    text: "#E8E8E8",
+    error: "#FF6B6B",
+    button: "#E94560",
+    buttonDisabled: "#8B3A3A",
+    switchText: "#4ECDC4",
+  },
+} as const;
+
+const REGISTER_THEME = {
   light: {
     container: "#FFF8F3",
     card: "#fff",
@@ -82,8 +113,10 @@ const LIKE_BUTTON_THEME = {
   dark: { inactive: "#E5E7EB", heart: "#FF6B6B" },
 } as const;
 
+// 统一在文件末尾具名导出
 export {
-  AUTH_THEME,
+  LOGIN_THEME,
+  REGISTER_THEME,
   HOME_THEME,
   CAT_CARD_THEME,
   TABS_THEME,

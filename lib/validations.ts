@@ -14,7 +14,7 @@ const registerSchema = loginSchema
     path: ["confirmPassword"],
   });
 
-type LoginInput = z.infer<typeof loginSchema>;
-type RegisterInput = z.infer<typeof registerSchema>;
+type LoginForm = z.infer<typeof loginSchema>;
+type RegisterForm = z.infer<typeof registerSchema>;
 
-export { loginSchema, registerSchema, LoginInput, RegisterInput };
+export { loginSchema, registerSchema, LoginForm, RegisterForm };

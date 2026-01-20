@@ -1,6 +1,6 @@
 # Database Schema 设计文档
 
-**版本：** 1.3.0 | **创建日期：** 2026-01-18 | **状态：** 生产级方案（多大学 + 点赞评论 + 评论点赞）
+**版本：** 1.4.0 | **创建日期：** 2026-01-18 | **状态：** 生产级方案（多大学 + 点赞评论 + 评论点赞 + 注册校区选择）
 
 ---
 
@@ -283,6 +283,7 @@ ON CONFLICT (name) DO NOTHING;
 CREATE TABLE users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   university_id UUID NOT NULL REFERENCES universities(id) ON DELETE RESTRICT,
+  campus_id UUID REFERENCES campuses(id) ON DELETE SET NULL,
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   avatar_url TEXT,
@@ -294,8 +295,7 @@ CREATE TABLE users (
 
 -- 索引
 CREATE INDEX idx_users_university_id ON users(university_id);
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_is_admin ON users(is_admin);
+CREATE INDEX idx_users_campus_id ON users(campus_id);
 
 -- 更新时间触发器
 CREATE OR REPLACE FUNCTION update_updated_at()
@@ -318,6 +318,7 @@ CREATE TRIGGER update_users_updated_at
 | --------------- | ----------- | --------------------------------- | ------------------------------ |
 | `id`            | UUID        | PRIMARY KEY                       | 用户唯一标识                   |
 | `university_id` | UUID        | NOT NULL, REFERENCES universities | 关联大学                       |
+| `campus_id`     | UUID        | REFERENCES campuses               | 关联校区                       |
 | `email`         | TEXT        | NOT NULL, UNIQUE                  | 登录邮箱（Supabase Auth 同步） |
 | `name`          | TEXT        | NOT NULL                          | 用户昵称                       |
 | `avatar_url`    | TEXT        | -                                 | 自定义头像 URL，为空使用默认   |
@@ -1190,9 +1191,9 @@ CREATE TRIGGER reservation_notification_trigger
 ```sql
 -- =====================================================
 -- Mewiki Database Schema
--- Version: 1.3.0 (多大学 + 点赞评论 + 评论点赞)
+-- Version: 1.4.0 (多大学 + 点赞评论 + 评论点赞 + 注册校区选择)
 -- Created: 2026-01-18
--- Updated: 2026-01-18
+-- Updated: 2026-01-20
 -- =====================================================
 
 -- 1. 启用扩展
@@ -1261,6 +1262,7 @@ CREATE TABLE universities (
 CREATE TABLE users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   university_id UUID NOT NULL REFERENCES universities(id) ON DELETE RESTRICT,
+  campus_id UUID REFERENCES campuses(id) ON DELETE SET NULL,
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   avatar_url TEXT,

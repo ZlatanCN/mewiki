@@ -15,8 +15,8 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
-import { AUTH_THEME } from "@/constants/theme";
-import { registerSchema, RegisterInput } from "@/lib/validations";
+import { REGISTER_THEME } from "@/constants/theme";
+import { registerSchema, RegisterForm } from "@/lib/validations";
 
 const RegisterPage = () => {
   const router = useRouter();
@@ -31,15 +31,16 @@ const RegisterPage = () => {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterInput>({
+  } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     mode: "onChange",
     defaultValues: { email: "", password: "", confirmPassword: "" },
   });
 
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const colors =
+    colorScheme === "dark" ? REGISTER_THEME.dark : REGISTER_THEME.light;
 
-  const onSubmit = async (values: RegisterInput) => {
+  const onSubmit = async (values: RegisterForm) => {
     setState((prevState) => ({ ...prevState, isLoading: true }));
 
     try {
@@ -69,7 +70,7 @@ const RegisterPage = () => {
     }
   };
 
-  const getInputStyle = (field: keyof RegisterInput) => ({
+  const getInputStyle = (field: keyof RegisterForm) => ({
     ...styles.input,
     borderColor: errors[field] ? colors.inputBorderError : colors.inputBorder,
   });

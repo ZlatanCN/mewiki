@@ -15,8 +15,8 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
-import { AUTH_THEME } from "@/constants/theme";
-import { loginSchema, LoginInput } from "@/lib/validations";
+import { LOGIN_THEME } from "@/constants/theme";
+import { loginSchema, LoginForm } from "@/lib/validations";
 import { useAuth } from "@/contexts/auth-context";
 
 const LoginPage = () => {
@@ -32,15 +32,15 @@ const LoginPage = () => {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginInput>({
+  } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
     defaultValues: { email: "", password: "" },
   });
 
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const colors = colorScheme === "dark" ? LOGIN_THEME.dark : LOGIN_THEME.light;
 
-  const onSubmit = async (data: LoginInput) => {
+  const onSubmit = async (data: LoginForm) => {
     setState((prevState) => ({ ...prevState, isLoading: true }));
 
     try {
@@ -70,7 +70,7 @@ const LoginPage = () => {
     }
   };
 
-  const getInputStyle = (field: keyof LoginInput) => ({
+  const getInputStyle = (field: keyof LoginForm) => ({
     ...styles.input,
     borderColor: errors[field] ? colors.inputBorderError : colors.inputBorder,
   });
