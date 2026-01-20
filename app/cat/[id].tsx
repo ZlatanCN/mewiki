@@ -8,6 +8,8 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -91,7 +93,7 @@ const CatDetailPage = () => {
       replyingTo: comment.id,
     }));
     setValue("parent_id", comment.id);
-    setTimeout(() => textInputRef.current?.focus(), 100);
+    textInputRef.current?.focus();
   };
 
   const handleLike = async () => {
@@ -153,7 +155,10 @@ const CatDetailPage = () => {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
       <ScrollView
         contentContainerStyle={{ paddingBottom: 100 }}
         keyboardDismissMode="on-drag"
@@ -257,23 +262,6 @@ const CatDetailPage = () => {
           { backgroundColor: colors.card, borderTopColor: colors.inputBorder },
         ]}
       >
-        {state.replyingTo && (
-          <View style={styles.replyingHint}>
-            <Text style={[styles.replyingText, { color: colors.subtitle }]}>
-              回复评论
-            </Text>
-            <TouchableOpacity
-              onPress={() =>
-                setState((prevState) => ({
-                  ...prevState,
-                  replyingTo: null,
-                }))
-              }
-            >
-              <Ionicons color={colors.subtitle} name="close" size={16} />
-            </TouchableOpacity>
-          </View>
-        )}
         <View style={styles.inputRow}>
           <Controller
             control={control}
@@ -281,7 +269,9 @@ const CatDetailPage = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <TextInput
                 multiline
-                placeholder={state.replyingTo ? "写回复..." : "说点什么..."}
+                placeholder={
+                  state.replyingTo ? `回复@${state.replyingTo}` : "说点什么..."
+                }
                 placeholderTextColor={colors.subtitle}
                 ref={textInputRef}
                 style={[
@@ -292,7 +282,13 @@ const CatDetailPage = () => {
                   },
                 ]}
                 value={value}
-                onBlur={onBlur}
+                onBlur={() => {
+                  setState((prevState) => ({
+                    ...prevState,
+                    replyingTo: null,
+                  }));
+                  onBlur();
+                }}
                 onChangeText={onChange}
               />
             )}
@@ -310,7 +306,7 @@ const CatDetailPage = () => {
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
