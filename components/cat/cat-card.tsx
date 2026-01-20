@@ -35,7 +35,7 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
   return (
     <TouchableOpacity
       style={[styles.card, { backgroundColor: theme.card }]}
-      onPress={() => router.push("/(tabs)/home")}
+      onPress={() => router.push(`/cat/${cat.id}`)}
     >
       <Image
         contentFit={"cover"}

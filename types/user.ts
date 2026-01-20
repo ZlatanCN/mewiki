@@ -9,4 +9,17 @@ type Campus = {
   name: string;
 };
 
-export type { University, Campus };
+type User = {
+  id: string;
+  university_id: string;
+  campus_id: string;
+  email: string;
+  name: string;
+  avatar_url: string;
+  is_admin: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export { University, Campus, User };

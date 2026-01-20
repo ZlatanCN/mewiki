@@ -1,4 +1,5 @@
 import type { Cat } from "@/types/cat";
+import { Comment } from "@/types/comment";
 
 const MOCK_CATS: Cat[] = [
   {
@@ -15,6 +16,22 @@ const MOCK_CATS: Cat[] = [
           "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200",
         width: 400,
         height: 400,
+      },
+      {
+        id: "img9",
+        url: "https://images.unsplash.com/photo-1561948955-570b270e7c36?w=400",
+        thumbnail_url:
+          "https://images.unsplash.com/photo-1561948955-570b270e7c36?w=200",
+        width: 400,
+        height: 380,
+      },
+      {
+        id: "img2",
+        url: "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400",
+        thumbnail_url:
+          "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=200",
+        width: 400,
+        height: 500,
       },
     ],
     tags: [
@@ -897,6 +914,78 @@ const MOCK_CAMPUSES = [
   { id: "campus-15", university_id: "uni-5", name: "法华校区" },
 ] as const;
 
+const MOCK_COMMENTS: Comment[] = [
+  {
+    id: "comment-1",
+    cat_id: "1",
+    user_id: "u1",
+    content: "这只猫猫好可爱啊！",
+    parent_id: null,
+    created_at: "2026-01-18T10:30:00Z",
+    updated_at: "2026-01-18T10:30:00Z",
+    user: {
+      id: "u1",
+      name: "猫猫爱好者",
+      avatar_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=u1",
+      university_id: "",
+      campus_id: "",
+      email: "",
+      is_admin: false,
+      is_active: false,
+      created_at: "",
+      updated_at: "",
+    },
+    is_liked: false,
+    likes_count: 0,
+  },
+  {
+    id: "comment-2",
+    cat_id: "1",
+    user_id: "u2",
+    content: "对呀，经常在食堂门口看到它",
+    parent_id: "comment-1",
+    created_at: "2026-01-18T11:00:00Z",
+    updated_at: "2026-01-18T11:00:00Z",
+    user: {
+      id: "u2",
+      name: "铲屎官小王",
+      avatar_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=u2",
+      university_id: "",
+      campus_id: "",
+      email: "",
+      is_admin: false,
+      is_active: false,
+      created_at: "",
+      updated_at: "",
+    },
+    is_liked: false,
+    likes_count: 0,
+  },
+  {
+    id: "comment-3",
+    cat_id: "1",
+    user_id: "u3",
+    content: "有人知道它叫什么名字吗？",
+    parent_id: null,
+    created_at: "2026-01-18T12:00:00Z",
+    updated_at: "2026-01-18T12:00:00Z",
+    user: {
+      id: "u3",
+      name: "爱猫人士",
+      avatar_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=u3",
+      university_id: "",
+      campus_id: "",
+      email: "",
+      is_admin: false,
+      is_active: false,
+      created_at: "",
+      updated_at: "",
+    },
+    is_liked: false,
+    likes_count: 0,
+  },
+] as const;
+
 const getCampusesByUniversityId = (universityId: string) => {
   return MOCK_CAMPUSES.filter((c) => c.university_id === universityId);
 };
@@ -906,5 +995,6 @@ export {
   MOCK_CATS,
   MOCK_UNIVERSITIES,
   MOCK_CAMPUSES,
+  MOCK_COMMENTS,
   getCampusesByUniversityId,
 };

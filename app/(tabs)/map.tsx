@@ -1,12 +1,21 @@
-import { View, Text, StyleSheet } from "react-native";
+import { Text, StyleSheet, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
+import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
+import { MOCK_CATS, MOCK_COMMENTS } from "@/data/mock";
+import { CommentItem } from "@/components/cat/comment-item";
 
 export default function MapPage() {
   return (
     <View style={styles.container}>
-      <MaterialIcons name="map" size={48} color="#4ECDC4" />
+      <MaterialIcons color="#4ECDC4" name="map" size={48} />
       <Text style={styles.title}>地图功能</Text>
       <Text style={styles.subtitle}>即将上线</Text>
+      <CatImageCarousel images={MOCK_CATS[0].cover_images} />
+      <CommentItem
+        comment={MOCK_COMMENTS[0]}
+        onLike={() => {}}
+        onReply={() => {}}
+      />
     </View>
   );
 }

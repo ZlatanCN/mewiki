@@ -21,12 +21,17 @@ const AuthLayout = () => {
         barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
         hidden={width >= 600}
       />
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
         <Stack.Protected guard={!isAuthenticated}>
-          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)" />
         </Stack.Protected>
         <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="cat" />
         </Stack.Protected>
       </Stack>
     </>

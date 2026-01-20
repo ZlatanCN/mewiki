@@ -17,7 +17,20 @@ const registerSchema = loginSchema
     path: ["confirmPassword"],
   });
 
+const commentSchema = z.object({
+  content: z.string().min(1, "请输入评论内容").max(500, "评论最多500字"),
+  parent_id: z.string().optional(), // 可选，回复哪条评论
+});
+
 type LoginForm = z.infer<typeof loginSchema>;
 type RegisterForm = z.infer<typeof registerSchema>;
+type CommentForm = z.infer<typeof commentSchema>;
 
-export { loginSchema, registerSchema, LoginForm, RegisterForm };
+export {
+  loginSchema,
+  registerSchema,
+  commentSchema,
+  LoginForm,
+  RegisterForm,
+  CommentForm,
+};

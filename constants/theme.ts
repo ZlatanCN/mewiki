@@ -113,6 +113,67 @@ const LIKE_BUTTON_THEME = {
   dark: { inactive: "#E5E7EB", heart: "#FF6B6B" },
 } as const;
 
+const CAT_IMAGE_CAROUSEL_THEME = {
+  light: {
+    indicator: "rgba(255, 255, 255, 0.5)",
+    indicatorActive: "#fff",
+    indexTextBackground: "rgba(0, 0, 0, 0.3)",
+    indexTextColor: "#fff",
+  },
+  dark: {
+    indicator: "rgba(255, 255, 255, 0.3)",
+    indicatorActive: "#fff",
+    indexTextBackground: "rgba(0, 0, 0, 0.5)",
+    indexTextColor: "#fff",
+  },
+} as const;
+
+const COMMENT_ITEM_THEME = {
+  light: {
+    repliesBackground: "#F5F5F5",
+    replyUserName: "#666666",
+    time: "#999999",
+    actionText: "#666666",
+    likeInactive: "#999999",
+    likeActive: "#FF6B6B",
+    content: "#2D3436",
+  },
+  dark: {
+    repliesBackground: "#2D2D44",
+    replyUserName: "#A0A0A0",
+    time: "#A0A0A0",
+    actionText: "#A0A0A0",
+    likeInactive: "#A0A0A0",
+    likeActive: "#FF6B6B",
+    content: "#E8E8E8",
+  },
+} as const;
+
+const CAT_DETAIL_THEME = {
+  light: {
+    background: "#FFF8F3",
+    card: "#fff",
+    text: "#2D3436",
+    subtitle: "#636E72",
+    loading: "#FF6B6B",
+    heart: "#FF4757",
+    inputBackground: "#F5F5F5",
+    inputBorder: "#E1E8ED",
+    sendButton: "#FF6B6B",
+  },
+  dark: {
+    background: "#1A1A2E",
+    card: "#16213E",
+    text: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    loading: "#E94560",
+    heart: "#FF6B6B",
+    inputBackground: "#2D2D44",
+    inputBorder: "#2D2D44",
+    sendButton: "#FF6B6B",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -122,4 +183,7 @@ export {
   TABS_THEME,
   STATUS_BADGE_THEME,
   LIKE_BUTTON_THEME,
+  CAT_IMAGE_CAROUSEL_THEME,
+  COMMENT_ITEM_THEME,
+  CAT_DETAIL_THEME,
 };

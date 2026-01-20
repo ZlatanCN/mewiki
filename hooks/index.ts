@@ -1,2 +1,8 @@
-export { useUniversities } from "./useUniversities";
-export { useCampuses } from "./useCampuses";
+export * from "./useUniversities";
+export * from "./useCampuses";
+export * from "./useCat";
+export * from "./useToggleCatLike";
+export * from "./useComments";
+export * from "./useReplies";
+export * from "./useAddComment";
+export * from "./useToggleCommentLike";
