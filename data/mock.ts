@@ -871,4 +871,40 @@ const MOCK_CATS: Cat[] = [
   },
 ];
 
-export { MOCK_CATS };
+const MOCK_UNIVERSITIES = [
+  { id: "uni-1", name: "清华大学" },
+  { id: "uni-2", name: "北京大学" },
+  { id: "uni-3", name: "复旦大学" },
+  { id: "uni-4", name: "浙江大学" },
+  { id: "uni-5", name: "上海交通大学" },
+] as const;
+
+const MOCK_CAMPUSES = [
+  { id: "campus-1", university_id: "uni-1", name: "主校区（海淀区）" },
+  { id: "campus-2", university_id: "uni-1", name: "昌平校区" },
+  { id: "campus-3", university_id: "uni-1", name: "深圳研究院" },
+  { id: "campus-4", university_id: "uni-2", name: "燕园校区" },
+  { id: "campus-5", university_id: "uni-2", name: "医学部校区" },
+  { id: "campus-6", university_id: "uni-3", name: "邯郸校区" },
+  { id: "campus-7", university_id: "uni-3", name: "枫林校区" },
+  { id: "campus-8", university_id: "uni-3", name: "江湾校区" },
+  { id: "campus-9", university_id: "uni-4", name: "紫金港校区" },
+  { id: "campus-10", university_id: "uni-4", name: "玉泉校区" },
+  { id: "campus-11", university_id: "uni-4", name: "西溪校区" },
+  { id: "campus-12", university_id: "uni-4", name: "华家池校区" },
+  { id: "campus-13", university_id: "uni-5", name: "闵行校区" },
+  { id: "campus-14", university_id: "uni-5", name: "徐汇校区" },
+  { id: "campus-15", university_id: "uni-5", name: "法华校区" },
+] as const;
+
+const getCampusesByUniversityId = (universityId: string) => {
+  return MOCK_CAMPUSES.filter((c) => c.university_id === universityId);
+};
+
+// 统一在文件末尾具名导出
+export {
+  MOCK_CATS,
+  MOCK_UNIVERSITIES,
+  MOCK_CAMPUSES,
+  getCampusesByUniversityId,
+};

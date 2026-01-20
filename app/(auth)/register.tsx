@@ -10,6 +10,7 @@ import {
   Keyboard,
   TouchableWithoutFeedback,
 } from "react-native";
+import DropDownPicker from "react-native-dropdown-picker";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,28 +18,57 @@ import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
 import { REGISTER_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
+import { useUniversities, useCampuses } from "@/hooks";
 
 const RegisterPage = () => {
   const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
+  const nameInputRef = useRef<TextInput>(null);
+  const emailInputRef = useRef<TextInput>(null);
   const confirmPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
-  const [state, setState] = useState({
+  const [state, setState] = useState<{
+    isLoading: boolean;
+    selectedUniversity: string | null;
+    openUniversity: boolean;
+    openCampus: boolean;
+  }>({
     isLoading: false,
+    selectedUniversity: null,
+    openUniversity: false,
+    openCampus: false,
   });
+  const { data: universities } = useUniversities();
+  const { data: campuses } = useCampuses(state.selectedUniversity);
   const {
     control,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     mode: "onChange",
-    defaultValues: { email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      universityId: "",
+      campusId: "",
+    },
   });
 
   const colors =
     colorScheme === "dark" ? REGISTER_THEME.dark : REGISTER_THEME.light;
+  const watchUniversityId = watch("universityId");
+
+  const onUniversityChange = (value: string) => {
+    setState((prev) => ({ ...prev, selectedUniversity: value }));
+    setValue("universityId", value);
+    setValue("campusId", "");
+  };
 
   const onSubmit = async (values: RegisterForm) => {
     setState((prevState) => ({ ...prevState, isLoading: true }));
@@ -55,13 +85,23 @@ const RegisterPage = () => {
           errorMessage = "网络错误，请重试";
         }
         message.error(errorMessage);
-      } else if (data.session == null) {
-        message.error("该邮箱已被注册");
-      } else {
+      } else if (data.user && data.session != null) {
+        const { error: userError } = await supabase.from("users").insert({
+          id: data.user.id,
+          email: values.email,
+          name: values.name,
+          university_id: values.universityId,
+          campus_id: values.campusId,
+        });
+
+        if (userError) throw userError;
+
         message.success("注册成功！请查看邮箱完成验证");
         setTimeout(() => {
           router.replace("/(auth)/login");
         }, 1500);
+      } else if (data.session == null) {
+        message.error("该邮箱已被注册");
       }
     } catch {
       message.error("网络错误，请重试");
@@ -87,6 +127,37 @@ const RegisterPage = () => {
           <View style={styles.inputContainer}>
             <Controller
               control={control}
+              name="name"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  autoCapitalize="none"
+                  enterKeyHint="next"
+                  maxLength={20}
+                  placeholder="昵称"
+                  placeholderTextColor={colors.subtitle}
+                  ref={nameInputRef}
+                  returnKeyType="next"
+                  style={[
+                    getInputStyle("name"),
+                    { backgroundColor: colors.input, color: colors.text },
+                  ]}
+                  value={value}
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  onSubmitEditing={() => emailInputRef.current?.focus()}
+                />
+              )}
+            />
+            {errors.name && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {errors.name.message}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Controller
+              control={control}
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextInput
@@ -96,6 +167,7 @@ const RegisterPage = () => {
                   inputMode="email"
                   placeholder="邮箱地址"
                   placeholderTextColor={colors.subtitle}
+                  ref={emailInputRef}
                   returnKeyType="next"
                   style={[
                     getInputStyle("email"),
@@ -179,6 +251,118 @@ const RegisterPage = () => {
             )}
           </View>
 
+          <View style={styles.inputContainer}>
+            <Controller
+              control={control}
+              name="universityId"
+              render={({ field: { onChange, value } }) => (
+                <DropDownPicker
+                  dropDownContainerStyle={{
+                    backgroundColor: colors.input,
+                    borderColor: colors.inputBorder,
+                  }}
+                  items={
+                    universities?.map((u: { id: string; name: string }) => ({
+                      label: u.name,
+                      value: u.id,
+                    })) ?? []
+                  }
+                  multiple={false}
+                  open={state.openUniversity}
+                  placeholder="请选择大学"
+                  placeholderStyle={{ color: colors.subtitle }}
+                  setOpen={(open) =>
+                    setState((prev) => ({
+                      ...prev,
+                      openUniversity: open as unknown as boolean,
+                    }))
+                  }
+                  setValue={(callback) => {
+                    const newValue = callback(value);
+                    onChange(newValue);
+                    if (newValue) onUniversityChange(newValue);
+                  }}
+                  style={[
+                    styles.dropdown,
+                    {
+                      backgroundColor: colors.input,
+                      borderColor: errors.universityId
+                        ? colors.inputBorderError
+                        : colors.inputBorder,
+                    },
+                  ]}
+                  textStyle={{ color: colors.text }}
+                  value={value}
+                  zIndex={1000}
+                />
+              )}
+            />
+            {errors.universityId && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {errors.universityId.message}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Controller
+              control={control}
+              name="campusId"
+              render={({ field: { onChange, value } }) => (
+                <DropDownPicker
+                  disabled={!watchUniversityId}
+                  disabledItemLabelStyle={{ color: colors.subtitle }}
+                  dropDownContainerStyle={{
+                    backgroundColor: colors.input,
+                    borderColor: colors.inputBorder,
+                  }}
+                  items={
+                    campuses?.map((c: { id: string; name: string }) => ({
+                      label: c.name,
+                      value: c.id,
+                    })) ?? []
+                  }
+                  multiple={false}
+                  open={state.openCampus}
+                  placeholder={
+                    watchUniversityId ? "请选择校区" : "请先选择大学"
+                  }
+                  placeholderStyle={{ color: colors.subtitle }}
+                  setOpen={(open) =>
+                    setState((prev) => ({
+                      ...prev,
+                      openCampus: open as unknown as boolean,
+                    }))
+                  }
+                  setValue={(callback) => {
+                    const newValue = callback(value);
+                    onChange(newValue);
+                  }}
+                  style={[
+                    styles.dropdown,
+                    {
+                      backgroundColor: colors.input,
+                      borderColor: errors.campusId
+                        ? colors.inputBorderError
+                        : colors.inputBorder,
+                      opacity: watchUniversityId ? 1 : 0.6,
+                    },
+                  ]}
+                  textStyle={{
+                    color: watchUniversityId ? colors.text : colors.subtitle,
+                  }}
+                  value={value}
+                  zIndex={999}
+                />
+              )}
+            />
+            {errors.campusId && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {errors.campusId.message}
+              </Text>
+            )}
+          </View>
+
           <TouchableOpacity
             activeOpacity={0.8}
             disabled={state.isLoading}
@@ -242,10 +426,16 @@ const styles = StyleSheet.create({
     textAlignVertical: "center",
     includeFontPadding: false,
   },
+  dropdown: {
+    borderWidth: 1,
+    borderRadius: 12,
+    height: 48,
+    paddingHorizontal: 12,
+  },
   inputContainer: {
     flexDirection: "column",
     gap: 4,
-    height: 72,
+    height: 80,
   },
   button: {
     borderRadius: 12,
