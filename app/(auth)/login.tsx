@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState, useRef } from "react";
 import {
   Text,
   TextInput,
@@ -11,93 +11,42 @@ import {
   Keyboard,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
 import { AUTH_THEME } from "@/constants/theme";
-
-type LoginPageState = {
-  email: string;
-  password: string;
-  isLoading: boolean;
-  errors: {
-    email?: string;
-    password?: string;
-  };
-};
+import { loginSchema, LoginInput } from "@/lib/validations";
+import { useAuth } from "@/contexts/auth-context";
 
 const LoginPage = () => {
   const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
+  const { setIsAuthenticated } = useAuth();
   const passwordInputRef = useRef<TextInput>(null);
-  const [state, setState] = useState<LoginPageState>({
-    email: "",
-    password: "",
+  const [state, setState] = useState({
     isLoading: false,
-    errors: {},
+  });
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    mode: "onChange",
+    defaultValues: { email: "", password: "" },
   });
 
   const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
 
-  const validateField = (
-    field: "email" | "password",
-    value: string,
-  ): string | undefined => {
-    if (field === "email") {
-      if (!value.trim()) return "请填写邮箱";
-      if (!/\S+@\S+\.\S+/.test(value)) return "请输入有效的邮箱地址";
-    }
-
-    if (field === "password") {
-      if (!value) return "请填写密码";
-      if (value.length < 8) return "密码至少需要8位";
-    }
-
-    return undefined;
-  };
-
-  const updateField = (field: "email" | "password", value: string) => {
-    setState((prev) => ({
-      ...prev,
-      [field]: value,
-      errors: {
-        ...prev.errors,
-        [field]: validateField(field, value),
-      },
-    }));
-  };
-
-  const hasError = (field: "email" | "password") => {
-    return !!state.errors[field];
-  };
-
-  const getErrorText = (field: "email" | "password") => {
-    return state.errors[field];
-  };
-
-  const getInputStyle = (field: "email" | "password") => ({
-    ...styles.input,
-    borderColor: hasError(field) ? colors.inputBorderError : colors.inputBorder,
-  });
-
-  const handleLogin = async () => {
-    const emailError = validateField("email", state.email);
-    const passwordError = validateField("password", state.password);
-
-    if (emailError || passwordError) {
-      setState((prev) => ({
-        ...prev,
-        errors: { email: emailError, password: passwordError },
-      }));
-      return;
-    }
-
-    setState((prev) => ({ ...prev, isLoading: true }));
+  const onSubmit = async (data: LoginInput) => {
+    setState((prevState) => ({ ...prevState, isLoading: true }));
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email: state.email,
-        password: state.password,
+        email: data.email,
+        password: data.password,
       });
 
       if (error) {
@@ -112,16 +61,19 @@ const LoginPage = () => {
         message.error(errorMessage);
       } else {
         message.success("登录成功！");
-        setTimeout(() => {
-          router.replace("/(tabs)/home");
-        }, 1000);
+        setIsAuthenticated(true);
       }
     } catch {
       message.error("网络错误，请重试");
     } finally {
-      setState((prev) => ({ ...prev, isLoading: false }));
+      setState((prevState) => ({ ...prevState, isLoading: false }));
     }
   };
+
+  const getInputStyle = (field: keyof LoginInput) => ({
+    ...styles.input,
+    borderColor: errors[field] ? colors.inputBorderError : colors.inputBorder,
+  });
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -133,65 +85,65 @@ const LoginPage = () => {
           </Text>
 
           <View style={styles.inputContainer}>
-            <TextInput
-              autoCapitalize="none"
-              autoComplete="email"
-              enterKeyHint="next"
-              inputMode={"email"}
-              placeholder="邮箱地址"
-              placeholderTextColor={colors.subtitle}
-              returnKeyType="next"
-              style={[
-                getInputStyle("email"),
-                { backgroundColor: colors.input, color: colors.text },
-              ]}
-              value={state.email}
-              onChangeText={(text) => updateField("email", text)}
-              onSubmitEditing={() => passwordInputRef.current?.focus()}
-            />
-            <View
-              style={
-                hasError("email") ? styles.errorContainer : styles.errorSpacer
-              }
-            >
-              {getErrorText("email") && (
-                <Text style={[styles.errorText, { color: colors.error }]}>
-                  {getErrorText("email")}
-                </Text>
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  enterKeyHint="next"
+                  inputMode="email"
+                  placeholder="邮箱地址"
+                  placeholderTextColor={colors.subtitle}
+                  returnKeyType="next"
+                  style={[
+                    getInputStyle("email"),
+                    { backgroundColor: colors.input, color: colors.text },
+                  ]}
+                  value={value}
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  onSubmitEditing={() => passwordInputRef.current?.focus()}
+                />
               )}
-            </View>
+            />
+            {errors.email && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {errors.email.message}
+              </Text>
+            )}
           </View>
 
           <View style={styles.inputContainer}>
-            <TextInput
-              autoComplete="password"
-              enterKeyHint="done"
-              placeholder="密码"
-              placeholderTextColor={colors.subtitle}
-              ref={passwordInputRef}
-              returnKeyType="done"
-              secureTextEntry={true}
-              style={[
-                getInputStyle("password"),
-                { backgroundColor: colors.input, color: colors.text },
-              ]}
-              value={state.password}
-              onChangeText={(text) => updateField("password", text)}
-              onSubmitEditing={handleLogin}
-            />
-            <View
-              style={
-                hasError("password")
-                  ? styles.errorContainer
-                  : styles.errorSpacer
-              }
-            >
-              {getErrorText("password") && (
-                <Text style={[styles.errorText, { color: colors.error }]}>
-                  {getErrorText("password")}
-                </Text>
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  secureTextEntry
+                  autoComplete="password"
+                  enterKeyHint="done"
+                  placeholder="密码"
+                  placeholderTextColor={colors.subtitle}
+                  ref={passwordInputRef}
+                  returnKeyType="done"
+                  style={[
+                    getInputStyle("password"),
+                    { backgroundColor: colors.input, color: colors.text },
+                  ]}
+                  value={value}
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  onSubmitEditing={handleSubmit(onSubmit)}
+                />
               )}
-            </View>
+            />
+            {errors.password && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {errors.password.message}
+              </Text>
+            )}
           </View>
 
           <TouchableOpacity
@@ -202,7 +154,7 @@ const LoginPage = () => {
               { backgroundColor: colors.button },
               state.isLoading && { backgroundColor: colors.buttonDisabled },
             ]}
-            onPress={handleLogin}
+            onPress={handleSubmit(onSubmit)}
           >
             {state.isLoading ? (
               <ActivityIndicator color="#fff" />
@@ -285,14 +237,6 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-  },
-  errorContainer: {
-    minHeight: 16,
-    marginBottom: 4,
-  },
-  errorSpacer: {
-    height: 16,
-    marginBottom: 4,
   },
 });
 

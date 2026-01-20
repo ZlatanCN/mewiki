@@ -776,6 +776,99 @@ const MOCK_CATS: Cat[] = [
     created_at: "2025-02-12T00:00:00Z",
     updated_at: "2026-01-18T13:00:00Z",
   },
+  {
+    id: "26",
+    name: "老白",
+    description: "陪伴了我们八年的老猫，2024年冬天去了喵星",
+    status: "deceased",
+    location_name: "永远怀念",
+    cover_images: [
+      {
+        id: "img26",
+        url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400",
+        thumbnail_url:
+          "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200",
+        width: 400,
+        height: 450,
+      },
+    ],
+    tags: [
+      { id: "t3", name: "白猫", color: "#F3F4F6" },
+      { id: "t26", name: "回忆", color: "#9CA3AF" },
+    ],
+    likes_count: 2345,
+    is_liked: true,
+    last_active_at: "2024-12-15T08:00:00Z",
+    created_by: {
+      id: "u26",
+      name: "老学长",
+      avatar_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=u26",
+    },
+    created_at: "2017-09-01T00:00:00Z",
+    updated_at: "2024-12-15T08:00:00Z",
+  },
+  {
+    id: "27",
+    name: "阿福",
+    description: "曾经是流浪猫，后来被收编，在2025年夏天安详离世",
+    status: "deceased",
+    location_name: "喵星",
+    cover_images: [
+      {
+        id: "img27",
+        url: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400",
+        thumbnail_url:
+          "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=200",
+        width: 400,
+        height: 420,
+      },
+    ],
+    tags: [
+      { id: "t9", name: "奶牛", color: "#2D3436" },
+      { id: "t27", name: "RIP", color: "#6B7280" },
+    ],
+    likes_count: 1890,
+    is_liked: false,
+    last_active_at: "2025-07-20T10:00:00Z",
+    created_by: {
+      id: "u27",
+      name: "爱心社团",
+      avatar_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=u27",
+    },
+    created_at: "2020-03-15T00:00:00Z",
+    updated_at: "2025-07-20T10:00:00Z",
+  },
+  {
+    id: "28",
+    name: "乖乖",
+    description: "最亲人的小橘猫，2024年秋天被好心人领养后去了喵星",
+    status: "deceased",
+    location_name: "在喵星等你",
+    cover_images: [
+      {
+        id: "img28",
+        url: "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=400",
+        thumbnail_url:
+          "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=200",
+        width: 400,
+        height: 400,
+      },
+    ],
+    tags: [
+      { id: "t2", name: "橘猫", color: "#F59E0B" },
+      { id: "t1", name: "亲人", color: "#22C55E" },
+    ],
+    likes_count: 1678,
+    is_liked: true,
+    last_active_at: "2024-10-05T14:30:00Z",
+    created_by: {
+      id: "u28",
+      name: "大四学姐",
+      avatar_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=u28",
+    },
+    created_at: "2022-05-10T00:00:00Z",
+    updated_at: "2024-10-05T14:30:00Z",
+  },
 ];
 
 export { MOCK_CATS };

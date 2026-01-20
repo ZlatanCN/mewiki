@@ -1,19 +1,25 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/auth-context";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { setIsAuthenticated } = useAuth();
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     Alert.alert("退出登录", "确定要退出登录吗？", [
       { text: "取消", style: "cancel" },
       {
         text: "确定",
         onPress: async () => {
+          setIsAuthenticated(false);
+          const keys = await AsyncStorage.getAllKeys();
+          const supabaseKeys = keys.filter((k) => k.startsWith("supabase."));
+          await AsyncStorage.multiRemove(supabaseKeys);
           await supabase.auth.signOut();
-          router.replace("/(auth)/login");
         },
       },
     ]);
@@ -48,6 +54,7 @@ export default function ProfilePage() {
         </TouchableOpacity>
 
         <TouchableOpacity
+          activeOpacity={0.6}
           style={[styles.menuItem, styles.logoutItem]}
           onPress={handleLogout}
         >
