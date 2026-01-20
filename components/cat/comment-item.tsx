@@ -38,7 +38,9 @@ const CommentItem = ({
     <View style={styles.container}>
       <Image source={{ uri: comment.user?.avatar_url }} style={styles.avatar} />
       <View style={styles.contentContainer}>
-        <Text style={styles.userName}>{comment.user?.name ?? "匿名用户"}</Text>
+        <Text style={[styles.userName, { color: theme.content }]}>
+          {comment.user?.name ?? "匿名用户"}
+        </Text>
         <Text style={[styles.content, { color: theme.content }]}>
           {comment.content}
         </Text>
