@@ -4,32 +4,31 @@ import {
   Text,
   TouchableOpacity,
   useColorScheme,
+  ActivityIndicator,
 } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
+import { useState } from "react";
 import { Comment } from "@/types/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
+import { useReplies } from "@/hooks";
 
 type CommentItemProps = {
   comment: Comment;
   onReply: (comment: Comment) => void;
   onLike: (comment: Comment) => void;
-  replies?: Comment[];
-  onLoadMoreReplies?: () => void;
-  hasMoreReplies?: boolean;
 };
 
-const CommentItem = ({
-  comment,
-  onReply,
-  onLike,
-  replies,
-  onLoadMoreReplies,
-  hasMoreReplies,
-}: CommentItemProps) => {
+const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
   const colorScheme = useColorScheme();
+  const [state, setState] = useState({
+    isExpanded: false,
+  });
+  const { data: replies, isLoading } = useReplies(
+    state.isExpanded ? comment.id : null,
+  );
 
   const theme =
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
@@ -80,26 +79,49 @@ const CommentItem = ({
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity
+          onPress={() =>
+            setState((prevState) => ({
+              ...prevState,
+              isExpanded: !prevState.isExpanded,
+            }))
+          }
+        >
+          <Text style={[styles.actionText, { color: theme.actionText }]}>
+            {state.isExpanded
+              ? "收起回复"
+              : `查看回复(${replies?.length ?? 0})`}
+          </Text>
+        </TouchableOpacity>
+
         {/* 回复列表 */}
-        {replies && replies.length > 0 && (
+        {state.isExpanded && (
           <View
             style={[
               styles.repliesContainer,
               { backgroundColor: theme.repliesBackground },
             ]}
           >
-            {replies.map((reply) => (
-              <View key={reply.id} style={styles.replyItem}>
-                <Text
-                  style={[styles.replyUserName, { color: theme.replyUserName }]}
-                >
-                  {reply.user?.name ?? "匿名用户"}
-                </Text>
-                <Text style={[styles.content, { color: theme.content }]}>
-                  {reply.content}
-                </Text>
-              </View>
-            ))}
+            {isLoading ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              replies &&
+              replies.map((reply) => (
+                <View key={reply.id} style={styles.replyItem}>
+                  <Text
+                    style={[
+                      styles.replyUserName,
+                      { color: theme.replyUserName },
+                    ]}
+                  >
+                    {reply.user?.name}:
+                  </Text>
+                  <Text style={[styles.content, { color: theme.content }]}>
+                    {reply.content}
+                  </Text>
+                </View>
+              ))
+            )}
           </View>
         )}
       </View>

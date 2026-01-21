@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -15,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import {
   KeyboardAvoidingView,
+  KeyboardController,
   useKeyboardHandler,
 } from "react-native-keyboard-controller";
 import { scheduleOnRN } from "react-native-worklets";
@@ -23,7 +24,6 @@ import {
   useAddComment,
   useCat,
   useComments,
-  useReplies,
   useToggleCatLike,
   useToggleCommentLike,
 } from "@/hooks";
@@ -40,7 +40,6 @@ type CatDetailPageState = {
 };
 
 const CatDetailPage = () => {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const message = useMessage();
   const colorScheme = useColorScheme();
@@ -55,11 +54,6 @@ const CatDetailPage = () => {
     isLoading: commentsLoading,
     refetch: refetchComments,
   } = useComments(id);
-  const { data: repliesMap, refetch: refetchReplies } = useReplies(
-    state.expandedComments?.size > 0
-      ? Array.from(state.expandedComments)[0]
-      : null,
-  );
   const addCommentMutation = useAddComment();
   const toggleLikeMutation = useToggleCatLike();
   const toggleCommentLikeMutation = useToggleCommentLike();
@@ -79,6 +73,7 @@ const CatDetailPage = () => {
   const onSubmit = async (values: CommentForm) => {
     try {
       await addCommentMutation.mutateAsync({ catId: id, form: values });
+      await KeyboardController.dismiss();
       reset({ content: "" });
       setState((prevState) => ({
         ...prevState,
@@ -142,7 +137,7 @@ const CatDetailPage = () => {
 
   useKeyboardHandler(
     {
-      onEnd: (e) => {
+      onStart: (e) => {
         "worklet";
         if (e.progress === 0) {
           scheduleOnRN(handleKeyboardEnd);
@@ -259,9 +254,6 @@ const CatDetailPage = () => {
               <CommentItem
                 comment={comment}
                 key={comment.id}
-                replies={
-                  state.expandedComments?.has(comment.id) ? repliesMap : []
-                }
                 onLike={handleCommentLike}
                 onReply={handleReply}
               />
