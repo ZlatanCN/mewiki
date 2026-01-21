@@ -10,6 +10,7 @@ const useAddComment = () => {
       commentsService.addComment(catId, form),
     onSuccess: async (_, { catId }) => {
       await queryClient.invalidateQueries({ queryKey: ["comments", catId] });
+      await queryClient.invalidateQueries({ queryKey: ["replies"] });
     },
   });
 };

@@ -26,9 +26,7 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
   const [state, setState] = useState({
     isExpanded: false,
   });
-  const { data: replies, isLoading } = useReplies(
-    state.isExpanded ? comment.id : null,
-  );
+  const { data: replies, isLoading } = useReplies(comment.id);
 
   const theme =
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;

@@ -69,10 +69,19 @@ const CatDetailPage = () => {
 
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
+  const replyingToName = comments?.find(
+    (comment) => comment.id === state.replyingTo,
+  )?.user?.name;
 
   const onSubmit = async (values: CommentForm) => {
     try {
-      await addCommentMutation.mutateAsync({ catId: id, form: values });
+      await addCommentMutation.mutateAsync({
+        catId: id,
+        form: {
+          ...values,
+          parent_id: state.replyingTo ?? undefined,
+        },
+      });
       await KeyboardController.dismiss();
       reset({ content: "" });
       setState((prevState) => ({
@@ -283,7 +292,7 @@ const CatDetailPage = () => {
               <TextInput
                 multiline
                 placeholder={
-                  state.replyingTo ? `回复@${state.replyingTo}` : "说点什么..."
+                  state.replyingTo ? `回复@${replyingToName}` : "说点什么..."
                 }
                 placeholderTextColor={colors.subtitle}
                 ref={textInputRef}
