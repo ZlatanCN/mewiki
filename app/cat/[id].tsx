@@ -8,13 +8,16 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
-  KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Feather, Ionicons } from "@expo/vector-icons";
+import {
+  KeyboardAvoidingView,
+  useKeyboardHandler,
+} from "react-native-keyboard-controller";
+import { scheduleOnRN } from "react-native-worklets";
 import { useMessage } from "@/components/ui/message";
 import {
   useAddComment,
@@ -53,7 +56,7 @@ const CatDetailPage = () => {
     refetch: refetchComments,
   } = useComments(id);
   const { data: repliesMap, refetch: refetchReplies } = useReplies(
-    state.expandedComments.size > 0
+    state.expandedComments?.size > 0
       ? Array.from(state.expandedComments)[0]
       : null,
   );
@@ -129,6 +132,26 @@ const CatDetailPage = () => {
     });
   };
 
+  const handleKeyboardEnd = () => {
+    setState((prevState) => ({
+      ...prevState,
+      replyingTo: null,
+    }));
+    textInputRef.current?.blur();
+  };
+
+  useKeyboardHandler(
+    {
+      onEnd: (e) => {
+        "worklet";
+        if (e.progress === 0) {
+          scheduleOnRN(handleKeyboardEnd);
+        }
+      },
+    },
+    [handleKeyboardEnd],
+  );
+
   if (catLoading) {
     return (
       <View
@@ -156,15 +179,13 @@ const CatDetailPage = () => {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={"padding"}
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 100 }}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        style={{ flex: 1 }}
       >
         {/* 图片轮播 */}
         <CatImageCarousel images={cat.cover_images} />
@@ -239,7 +260,7 @@ const CatDetailPage = () => {
                 comment={comment}
                 key={comment.id}
                 replies={
-                  state.expandedComments.has(comment.id) ? repliesMap : []
+                  state.expandedComments?.has(comment.id) ? repliesMap : []
                 }
                 onLike={handleCommentLike}
                 onReply={handleReply}
@@ -401,10 +422,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   inputContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 32,

@@ -4,6 +4,7 @@ import { StatusBar, useColorScheme, useWindowDimensions } from "react-native";
 import { useFonts } from "expo-font";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { useEffect } from "react";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { MessageProvider } from "@/components/ui/message";
 import { AuthProvider, useAuth } from "@/contexts/auth-context";
 import { queryClient } from "@/lib/react-query";
@@ -31,7 +32,7 @@ const AuthLayout = () => {
         </Stack.Protected>
         <Stack.Protected guard={isAuthenticated}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="cat" />
+          <Stack.Screen name="cat" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>
     </>
@@ -56,11 +57,13 @@ const RootLayout = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <MessageProvider>
-          <AuthLayout />
-        </MessageProvider>
-      </AuthProvider>
+      <KeyboardProvider>
+        <AuthProvider>
+          <MessageProvider>
+            <AuthLayout />
+          </MessageProvider>
+        </AuthProvider>
+      </KeyboardProvider>
     </QueryClientProvider>
   );
 };
