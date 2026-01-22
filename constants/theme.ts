@@ -149,6 +149,25 @@ const COMMENT_ITEM_THEME = {
   },
 } as const;
 
+const REPLY_ITEM_THEME = {
+  light: {
+    content: "#2D3436",
+    time: "#999999",
+    actionText: "#666666",
+    likeActive: "#FF6B6B",
+    likeInactive: "#999999",
+    atMention: "#666666",
+  },
+  dark: {
+    content: "#E8E8E8",
+    time: "#A0A0A0",
+    actionText: "#A0A0A0",
+    likeActive: "#FF6B6B",
+    likeInactive: "#A0A0A0",
+    atMention: "#A0A0A0",
+  },
+} as const;
+
 const COMMENT_INPUT_THEME = {
   light: {
     container: "#fff",
@@ -204,6 +223,7 @@ export {
   LIKE_BUTTON_THEME,
   CAT_IMAGE_CAROUSEL_THEME,
   COMMENT_ITEM_THEME,
+  REPLY_ITEM_THEME,
   COMMENT_INPUT_THEME,
   CAT_DETAIL_THEME,
 };

@@ -5,7 +5,6 @@ import {
   useColorScheme,
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
 } from "react-native";
 import { useState } from "react";
@@ -32,6 +31,7 @@ import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { StatusBadge } from "@/components/cat/status-badge";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
+import { LikeButton } from "@/components/ui/like-button";
 
 type CatDetailPageState = {
   replyingTo: string | null;
@@ -189,16 +189,12 @@ const CatDetailPage = () => {
           )}
 
           {/* 点赞按钮 */}
-          <TouchableOpacity style={styles.likeButton} onPress={handleLike}>
-            <Ionicons
-              color={cat.is_liked ? colors.heart : colors.subtitle}
-              name={cat.is_liked ? "heart" : "heart-outline"}
-              size={20}
-            />
-            <Text style={[styles.likeCount, { color: colors.subtitle }]}>
-              {cat.likes_count}
-            </Text>
-          </TouchableOpacity>
+          <LikeButton
+            count={cat.likes_count}
+            liked={cat.is_liked}
+            size={20}
+            onToggle={handleLike}
+          />
         </View>
 
         {/* 评论列表 */}
@@ -302,16 +298,6 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: 12,
     fontWeight: "500",
-  },
-  likeButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginTop: 16,
-    paddingVertical: 8,
-  },
-  likeCount: {
-    fontSize: 14,
   },
   sectionHeader: {
     padding: 16,
