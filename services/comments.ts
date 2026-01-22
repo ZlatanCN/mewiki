@@ -33,10 +33,21 @@ const commentsService = {
   async getReplies(commentId: string) {
     if (isDevelopment) {
       await new Promise((resolve) => setTimeout(resolve, 200));
-      return MOCK_COMMENTS.filter((c) => c.parent_id === commentId);
+      // 使用 root_comment_id 查询，所有楼中楼回复都会归属到顶级评论
+      const mockReplies = MOCK_COMMENTS.filter(
+        (c) => c.root_comment_id === commentId,
+      );
+      return mockReplies.map((reply) => {
+        const parent = MOCK_COMMENTS.find((c) => c.id === reply.parent_id);
+        return {
+          ...reply,
+          is_reply_to_reply: parent?.parent_id !== null,
+        };
+      });
     }
 
-    const { data, error } = await supabase
+    // 使用 root_comment_id 查询
+    const { data: replies, error } = await supabase
       .from("comments")
       .select(
         `
@@ -45,14 +56,55 @@ const commentsService = {
         comment_likes(count)
       `,
       )
-      .eq("parent_id", commentId)
+      .eq("root_comment_id", commentId)
       .order("created_at", { ascending: true });
 
     if (error) throw error;
-    return data as Comment[];
+
+    const parentIds = replies?.map((r) => r.parent_id).filter(Boolean) ?? [];
+    const { data: parents } = await supabase
+      .from("comments")
+      .select(
+        `
+        id,
+        parent_id,
+        user:user_id(id, name, avatar_url)
+      `,
+      )
+      .in("id", parentIds);
+
+    const parentMap = new Map(
+      parents?.map((p) => [p.id, { ...p, user: p.user?.[0] ?? null }]) ?? [],
+    );
+
+    const repliesWithMeta = (replies ?? []).map((reply) => {
+      const parent = parentMap.get(reply.parent_id!);
+      return {
+        ...reply,
+        reply_to_user: parent?.user ?? null,
+        is_reply_to_reply: parent?.parent_id !== null,
+      };
+    });
+
+    return repliesWithMeta as Comment[];
   },
   async addComment(catId: string, form: CommentForm) {
     const now = new Date().toISOString();
+
+    // 计算 root_comment_id：回复归属到顶级评论
+    let rootCommentId: string | null = null;
+    let replyToUser: Comment["reply_to_user"] = null;
+    let isReplyToReply = false;
+
+    if (form.parent_id) {
+      const parent = MOCK_COMMENTS.find((c) => c.id === form.parent_id);
+      if (parent) {
+        rootCommentId = parent.root_comment_id ?? parent.id;
+        replyToUser = parent.user ?? null;
+        isReplyToReply = parent.parent_id !== null;
+      }
+    }
+
     if (isDevelopment) {
       await new Promise((resolve) => setTimeout(resolve, 300));
       const newComment: Comment = {
@@ -63,6 +115,7 @@ const commentsService = {
         user_id: "current-user",
         content: form.content,
         parent_id: form.parent_id || null,
+        root_comment_id: rootCommentId,
         created_at: now,
         updated_at: now,
         user: {
@@ -77,6 +130,8 @@ const commentsService = {
           created_at: "",
           updated_at: "",
         },
+        reply_to_user: replyToUser,
+        is_reply_to_reply: isReplyToReply,
       };
       MOCK_COMMENTS.push(newComment);
       return newComment;
@@ -86,9 +141,10 @@ const commentsService = {
       .from("comments")
       .insert({
         cat_id: catId,
-        user_id: "current-user", // 实际从 auth 获取
+        user_id: "current-user",
         content: form.content,
         parent_id: form.parent_id || null,
+        root_comment_id: rootCommentId,
       })
       .select("*, user:user_id(id, name, avatar_url)")
       .single();
@@ -108,7 +164,6 @@ const commentsService = {
       throw new Error("Comment not found");
     }
 
-    // 检查是否已点赞
     const { data: existingLike } = await supabase
       .from("comment_likes")
       .select("id")
@@ -117,22 +172,20 @@ const commentsService = {
       .single();
 
     if (existingLike) {
-      // 取消点赞
       const { error } = await supabase
         .from("comment_likes")
         .delete()
         .eq("id", existingLike.id);
 
       if (error) throw error;
-      return { is_liked: false, likes_count: 0 }; // 实际需要聚合查询
+      return { is_liked: false, likes_count: 0 };
     } else {
-      // 添加点赞
       const { error } = await supabase
         .from("comment_likes")
         .insert({ comment_id: commentId, user_id: "current-user" });
 
       if (error) throw error;
-      return { is_liked: true, likes_count: 0 }; // 实际需要聚合查询
+      return { is_liked: true, likes_count: 0 };
     }
   },
 };

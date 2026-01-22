@@ -6,3 +6,4 @@ export * from "./useComments";
 export * from "./useReplies";
 export * from "./useAddComment";
 export * from "./useToggleCommentLike";
+export * from "./useReplyName";

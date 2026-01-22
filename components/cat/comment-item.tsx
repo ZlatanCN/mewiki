@@ -21,6 +21,76 @@ type CommentItemProps = {
   onLike: (comment: Comment) => void;
 };
 
+type ReplyItemProps = {
+  reply: Comment;
+  onReply: (comment: Comment) => void;
+  onLike: (comment: Comment) => void;
+};
+
+const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
+  const colorScheme = useColorScheme();
+  const theme =
+    colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
+
+  const showReplyPrefix = reply.is_reply_to_reply && reply.reply_to_user;
+
+  return (
+    <View style={styles.replyItem}>
+      <Image source={{ uri: reply.user?.avatar_url }} style={styles.avatar} />
+      <View style={styles.contentContainer}>
+        <Text style={[styles.userName, { color: theme.content }]}>
+          {reply.user?.name ?? "匿名用户"}
+        </Text>
+        {showReplyPrefix && (
+          <Text style={[styles.content, { color: theme.content }]}>
+            回复
+            <Text style={styles.atMention}>@{reply.reply_to_user?.name}</Text>：
+            {reply.content}
+          </Text>
+        )}
+        {!showReplyPrefix && (
+          <Text style={[styles.content, { color: theme.content }]}>
+            {reply.content}
+          </Text>
+        )}
+        <View style={styles.metaRow}>
+          <Text style={[styles.time, { color: theme.time }]}>
+            {formatDistanceToNow(new Date(reply.created_at), {
+              addSuffix: true,
+              locale: zhCN,
+            })}
+          </Text>
+          <TouchableOpacity onPress={() => onReply(reply)}>
+            <Text style={[styles.actionText, { color: theme.actionText }]}>
+              回复
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.likeButton}
+            onPress={() => onLike(reply)}
+          >
+            <Ionicons
+              color={reply.is_liked ? theme.likeActive : theme.likeInactive}
+              name={reply.is_liked ? "heart" : "heart-outline"}
+              size={14}
+            />
+            <Text
+              style={[
+                styles.likeCount,
+                {
+                  color: reply.is_liked ? theme.likeActive : theme.likeInactive,
+                },
+              ]}
+            >
+              {reply.likes_count}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+};
+
 const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
   const colorScheme = useColorScheme();
   const [state, setState] = useState({
@@ -77,22 +147,21 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          onPress={() =>
-            setState((prevState) => ({
-              ...prevState,
-              isExpanded: !prevState.isExpanded,
-            }))
-          }
-        >
-          <Text style={[styles.actionText, { color: theme.actionText }]}>
-            {state.isExpanded
-              ? "收起回复"
-              : `查看回复(${replies?.length ?? 0})`}
-          </Text>
-        </TouchableOpacity>
+        {replies && replies.length > 0 && (
+          <TouchableOpacity
+            onPress={() =>
+              setState((prevState) => ({
+                ...prevState,
+                isExpanded: !prevState.isExpanded,
+              }))
+            }
+          >
+            <Text style={[styles.actionText, { color: theme.actionText }]}>
+              {state.isExpanded ? "收起回复" : `查看回复(${replies.length})`}
+            </Text>
+          </TouchableOpacity>
+        )}
 
-        {/* 回复列表 */}
         {state.isExpanded && (
           <View
             style={[
@@ -105,19 +174,12 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
             ) : (
               replies &&
               replies.map((reply) => (
-                <View key={reply.id} style={styles.replyItem}>
-                  <Text
-                    style={[
-                      styles.replyUserName,
-                      { color: theme.replyUserName },
-                    ]}
-                  >
-                    {reply.user?.name}:
-                  </Text>
-                  <Text style={[styles.content, { color: theme.content }]}>
-                    {reply.content}
-                  </Text>
-                </View>
+                <ReplyItem
+                  key={reply.id}
+                  reply={reply}
+                  onLike={onLike}
+                  onReply={onReply}
+                />
               ))
             )}
           </View>
@@ -184,9 +246,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 6,
   },
-  replyUserName: {
-    fontSize: 13,
-    fontWeight: "600",
+  atMention: {
     color: "#666",
   },
 });

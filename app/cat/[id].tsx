@@ -24,6 +24,7 @@ import {
   useAddComment,
   useCat,
   useComments,
+  useReplyName,
   useToggleCatLike,
   useToggleCommentLike,
 } from "@/hooks";
@@ -36,7 +37,6 @@ import { CommentItem } from "@/components/cat/comment-item";
 
 type CatDetailPageState = {
   replyingTo: string | null;
-  expandedComments: Set<string>;
 };
 
 const CatDetailPage = () => {
@@ -46,7 +46,6 @@ const CatDetailPage = () => {
   const textInputRef = useRef<TextInput>(null);
   const [state, setState] = useState<CatDetailPageState>({
     replyingTo: null,
-    expandedComments: new Set(),
   });
   const { data: cat, isLoading: catLoading } = useCat(id);
   const {
@@ -69,9 +68,7 @@ const CatDetailPage = () => {
 
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
-  const replyingToName = comments?.find(
-    (comment) => comment.id === state.replyingTo,
-  )?.user?.name;
+  const replyingToName = useReplyName(state.replyingTo, comments ?? []);
 
   const onSubmit = async (values: CommentForm) => {
     try {
@@ -117,23 +114,6 @@ const CatDetailPage = () => {
     } catch {
       message.error("操作失败，请重试");
     }
-  };
-
-  const toggleReplies = (commentId: string) => {
-    setState((prevState) => {
-      const newSet = new Set(prevState.expandedComments);
-
-      if (newSet.has(commentId)) {
-        newSet.delete(commentId);
-      } else {
-        newSet.add(commentId);
-      }
-
-      return {
-        ...prevState,
-        expandedComments: newSet,
-      };
-    });
   };
 
   const handleKeyboardEnd = () => {
