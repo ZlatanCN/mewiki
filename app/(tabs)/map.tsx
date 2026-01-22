@@ -2,7 +2,7 @@ import { Text, StyleSheet, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { MOCK_CATS, MOCK_COMMENTS } from "@/data/mock";
-import { CommentItem } from "@/components/cat/comment-item";
+import { CommentItem } from "@/components/comment/comment-item";
 
 export default function MapPage() {
   return (

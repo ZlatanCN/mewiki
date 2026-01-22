@@ -2,23 +2,20 @@ import { useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   StyleSheet,
-  TextInput,
   useColorScheme,
   View,
   Text,
   TouchableOpacity,
   ScrollView,
 } from "react-native";
-import { useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import {
   KeyboardAvoidingView,
   KeyboardController,
-  useKeyboardHandler,
 } from "react-native-keyboard-controller";
-import { scheduleOnRN } from "react-native-worklets";
 import { useMessage } from "@/components/ui/message";
 import {
   useAddComment,
@@ -33,7 +30,8 @@ import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { Comment } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { StatusBadge } from "@/components/cat/status-badge";
-import { CommentItem } from "@/components/cat/comment-item";
+import { CommentItem } from "@/components/comment/comment-item";
+import { CommentInput } from "@/components/comment/comment-input";
 
 type CatDetailPageState = {
   replyingTo: string | null;
@@ -43,7 +41,6 @@ const CatDetailPage = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const message = useMessage();
   const colorScheme = useColorScheme();
-  const textInputRef = useRef<TextInput>(null);
   const [state, setState] = useState<CatDetailPageState>({
     replyingTo: null,
   });
@@ -56,19 +53,14 @@ const CatDetailPage = () => {
   const addCommentMutation = useAddComment();
   const toggleLikeMutation = useToggleCatLike();
   const toggleCommentLikeMutation = useToggleCommentLike();
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm<CommentForm>({
+  const { handleSubmit, setValue, reset, watch } = useForm<CommentForm>({
     resolver: zodResolver(commentSchema),
   });
+  const replyingToName = useReplyName(state.replyingTo, comments ?? []);
 
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
-  const replyingToName = useReplyName(state.replyingTo, comments ?? []);
+  const contentValue = watch("content");
 
   const onSubmit = async (values: CommentForm) => {
     try {
@@ -97,7 +89,6 @@ const CatDetailPage = () => {
       replyingTo: comment.id,
     }));
     setValue("parent_id", comment.id);
-    textInputRef.current?.focus();
   };
 
   const handleLike = async () => {
@@ -115,26 +106,6 @@ const CatDetailPage = () => {
       message.error("操作失败，请重试");
     }
   };
-
-  const handleKeyboardEnd = () => {
-    setState((prevState) => ({
-      ...prevState,
-      replyingTo: null,
-    }));
-    textInputRef.current?.blur();
-  };
-
-  useKeyboardHandler(
-    {
-      onStart: (e) => {
-        "worklet";
-        if (e.progress === 0) {
-          scheduleOnRN(handleKeyboardEnd);
-        }
-      },
-    },
-    [handleKeyboardEnd],
-  );
 
   if (catLoading) {
     return (
@@ -258,56 +229,17 @@ const CatDetailPage = () => {
       </ScrollView>
 
       {/* 评论输入框 - 固定在底部 */}
-      <View
-        style={[
-          styles.inputContainer,
-          { backgroundColor: colors.card, borderTopColor: colors.inputBorder },
-        ]}
-      >
-        <View style={styles.inputRow}>
-          <Controller
-            control={control}
-            name="content"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextInput
-                multiline
-                placeholder={
-                  state.replyingTo ? `回复@${replyingToName}` : "说点什么..."
-                }
-                placeholderTextColor={colors.subtitle}
-                ref={textInputRef}
-                style={[
-                  styles.textInput,
-                  {
-                    color: colors.text,
-                    backgroundColor: colors.inputBackground,
-                  },
-                ]}
-                value={value}
-                onBlur={() => {
-                  setState((prevState) => ({
-                    ...prevState,
-                    replyingTo: null,
-                  }));
-                  onBlur();
-                }}
-                onChangeText={onChange}
-              />
-            )}
-          />
-          <TouchableOpacity
-            disabled={addCommentMutation.isPending}
-            style={[styles.sendButton, { backgroundColor: colors.sendButton }]}
-            onPress={handleSubmit(onSubmit)}
-          >
-            {addCommentMutation.isPending ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Feather color="#fff" name="send" size={18} />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
+      <CommentInput
+        isPending={addCommentMutation.isPending}
+        replyingToName={replyingToName}
+        value={contentValue ?? ""}
+        onCancelReply={() => {
+          setState((prev) => ({ ...prev, replyingTo: null }));
+          setValue("parent_id", undefined);
+        }}
+        onChangeText={(text) => setValue("content", text)}
+        onSubmit={handleSubmit(onSubmit)}
+      />
     </KeyboardAvoidingView>
   );
 };
@@ -401,42 +333,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-  },
-  inputContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 32,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  replyingHint: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 6,
-  },
-  replyingText: {
-    fontSize: 12,
-  },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 10,
-  },
-  textInput: {
-    flex: 1,
-    maxHeight: 100,
-    minHeight: 36,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    fontSize: 14,
-  },
-  sendButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: "center",
-    alignItems: "center",
   },
 });
 
