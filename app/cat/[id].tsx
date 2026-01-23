@@ -19,10 +19,10 @@ import { useMessage } from "@/components/ui/message";
 import {
   useAddComment,
   useCat,
+  useCatLike,
   useComments,
   useReplyName,
-  useToggleCatLike,
-  useToggleCommentLike,
+  useCommentLike,
 } from "@/hooks";
 import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
@@ -51,8 +51,8 @@ const CatDetailPage = () => {
     refetch: refetchComments,
   } = useComments(id);
   const addCommentMutation = useAddComment();
-  const toggleLikeMutation = useToggleCatLike();
-  const toggleCommentLikeMutation = useToggleCommentLike();
+  const toggleLikeMutation = useCatLike(id);
+  const toggleCommentLikeMutation = useCommentLike(id);
   const { handleSubmit, setValue, reset, watch } = useForm<CommentForm>({
     resolver: zodResolver(commentSchema),
   });
@@ -91,17 +91,19 @@ const CatDetailPage = () => {
     setValue("parent_id", comment.id);
   };
 
-  const handleLike = async () => {
-    try {
-      await toggleLikeMutation.mutateAsync(id);
-    } catch {
-      message.error("操作失败，请重试");
-    }
+  const handleLike = () => {
+    toggleLikeMutation.mutate();
   };
 
-  const handleCommentLike = async (comment: Comment) => {
+  const handleCommentLike = async (
+    comment: Comment,
+    rootCommentId?: string | null,
+  ) => {
     try {
-      await toggleCommentLikeMutation.mutateAsync(comment.id);
+      await toggleCommentLikeMutation.mutateAsync({
+        commentId: comment.id,
+        rootCommentId,
+      });
     } catch {
       message.error("操作失败，请重试");
     }

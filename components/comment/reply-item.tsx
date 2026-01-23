@@ -15,7 +15,7 @@ import { LikeButton } from "@/components/ui/like-button";
 type ReplyItemProps = {
   reply: Comment;
   onReply: (comment: Comment) => void;
-  onLike: (comment: Comment) => void;
+  onLike: (comment: Comment, rootCommentId?: string | null) => void;
 };
 
 const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
@@ -62,7 +62,7 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
             count={reply.likes_count}
             liked={reply.is_liked}
             size={14}
-            onToggle={() => onLike(reply)}
+            onToggle={() => onLike(reply, reply.root_comment_id)}
           />
         </View>
       </View>

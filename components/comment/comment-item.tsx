@@ -19,7 +19,7 @@ import { LikeButton } from "@/components/ui/like-button";
 type CommentItemProps = {
   comment: Comment;
   onReply: (comment: Comment) => void;
-  onLike: (comment: Comment) => void;
+  onLike: (comment: Comment, rootCommentId?: string | null) => void;
 };
 
 const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
@@ -92,7 +92,7 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  onLike={onLike}
+                  onLike={(r) => onLike(r, r.root_comment_id)}
                   onReply={onReply}
                 />
               ))
