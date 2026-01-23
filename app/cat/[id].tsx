@@ -29,6 +29,7 @@ import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { Comment } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { StatusBadge } from "@/components/cat/status-badge";
+import { TagItem } from "@/components/cat/tag-item";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
 import { LikeButton } from "@/components/ui/like-button";
@@ -181,14 +182,7 @@ const CatDetailPage = () => {
           {cat.tags.length > 0 && (
             <View style={styles.tagsRow}>
               {cat.tags.map((tag) => (
-                <View
-                  key={tag.id}
-                  style={[styles.tag, { backgroundColor: tag.color + "20" }]}
-                >
-                  <Text style={[styles.tagText, { color: tag.color }]}>
-                    {tag.name}
-                  </Text>
-                </View>
+                <TagItem key={tag.id} tag={tag} />
               ))}
             </View>
           )}
@@ -295,15 +289,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
     marginTop: 12,
-  },
-  tag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 14,
-  },
-  tagText: {
-    fontSize: 13,
-    fontWeight: "500",
   },
   description: {
     fontSize: 15,

@@ -45,7 +45,7 @@ const useCatListLike = () => {
       }
     },
     onSettled: async (_, __, ___, catId) => {
-      await queryClient.invalidateQueries({ queryKey: ["cats"] });
+      // await queryClient.invalidateQueries({ queryKey: ["cats"] });
       await queryClient.invalidateQueries({ queryKey: ["cat", catId] });
     },
   });

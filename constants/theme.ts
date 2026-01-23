@@ -214,6 +214,11 @@ const CAT_DETAIL_THEME = {
   },
 } as const;
 
+const TAG_ITEM_THEME = {
+  light: { opacity: "30" },
+  dark: { opacity: "80" },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -228,4 +233,5 @@ export {
   REPLY_ITEM_THEME,
   COMMENT_INPUT_THEME,
   CAT_DETAIL_THEME,
+  TAG_ITEM_THEME,
 };
