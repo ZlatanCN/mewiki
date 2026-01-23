@@ -149,54 +149,56 @@ const CatDetailPage = () => {
 
         {/* 猫咪信息 */}
         <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
+          {/* 名字行：名字 + 状态 + 点赞按钮 */}
           <View style={styles.nameRow}>
-            <Text style={[styles.catName, { color: colors.text }]}>
-              {cat.name}
-            </Text>
-            <StatusBadge status={cat.status} />
+            <View style={styles.nameRowLeft}>
+              <Text style={[styles.catName, { color: colors.text }]}>
+                {cat.name}
+              </Text>
+              <StatusBadge size="large" status={cat.status} />
+            </View>
+            <LikeButton
+              count={cat.likes_count}
+              liked={cat.is_liked}
+              size={24}
+              onToggle={handleLike}
+            />
           </View>
 
+          {/* 位置 */}
           <View style={styles.locationRow}>
             <Ionicons
-              color={colors.subtitle}
+              color={colors.locationIcon}
               name="location-outline"
-              size={14}
+              size={16}
             />
             <Text style={[styles.locationText, { color: colors.subtitle }]}>
               {cat.location_name}
             </Text>
           </View>
 
+          {/* 标签 */}
+          {cat.tags.length > 0 && (
+            <View style={styles.tagsRow}>
+              {cat.tags.map((tag) => (
+                <View
+                  key={tag.id}
+                  style={[styles.tag, { backgroundColor: tag.color + "20" }]}
+                >
+                  <Text style={[styles.tagText, { color: tag.color }]}>
+                    {tag.name}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* 描述 */}
           {cat.description && (
             <Text style={[styles.description, { color: colors.text }]}>
               {cat.description}
             </Text>
           )}
-
-          {cat.tags.length > 0 && (
-            <View style={styles.tagsRow}>
-              {cat.tags.map(
-                (tag: { id: string; name: string; color: string }) => (
-                  <View
-                    key={tag.id}
-                    style={[styles.tag, { backgroundColor: tag.color + "20" }]}
-                  >
-                    <Text style={[styles.tagText, { color: tag.color }]}>
-                      {tag.name}
-                    </Text>
-                  </View>
-                ),
-              )}
-            </View>
-          )}
-
-          {/* 点赞按钮 */}
-          <LikeButton
-            count={cat.likes_count}
-            liked={cat.is_liked}
-            size={20}
-            onToggle={handleLike}
-          />
         </View>
 
         {/* 评论列表 */}
@@ -260,31 +262,33 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   infoSection: {
-    padding: 16,
+    padding: 20,
     marginBottom: 8,
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+  },
+  nameRowLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
     gap: 10,
   },
   catName: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "bold",
+    lineHeight: 28,
   },
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 8,
-    gap: 4,
+    marginTop: 16,
+    gap: 6,
   },
   locationText: {
-    fontSize: 14,
-  },
-  description: {
     fontSize: 15,
-    lineHeight: 22,
-    marginTop: 12,
   },
   tagsRow: {
     flexDirection: "row",
@@ -293,13 +297,18 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   tag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
   },
   tagText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "500",
+  },
+  description: {
+    fontSize: 15,
+    lineHeight: 24,
+    marginTop: 16,
   },
   sectionHeader: {
     padding: 16,

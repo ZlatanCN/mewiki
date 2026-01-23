@@ -95,16 +95,16 @@ const TABS_THEME = {
 
 const STATUS_BADGE_THEME = {
   light: {
-    campus: "#10B981",
-    reserved: "#8B5CF6",
-    graduated: "#F59E0B",
-    deceased: "#6B7280",
+    campus: { background: "#10B981", text: "#fff" },
+    reserved: { background: "#8B5CF6", text: "#fff" },
+    graduated: { background: "#F59E0B", text: "#fff" },
+    deceased: { background: "#6B7280", text: "#fff" },
   },
   dark: {
-    campus: "#10B981",
-    reserved: "#A78BFA",
-    graduated: "#FBBF24",
-    deceased: "#9CA3AF",
+    campus: { background: "#10B981", text: "#fff" },
+    reserved: { background: "#A78BFA", text: "#fff" },
+    graduated: { background: "#FBBF24", text: "#000" },
+    deceased: { background: "#9CA3AF", text: "#fff" },
   },
 } as const;
 
@@ -193,6 +193,7 @@ const CAT_DETAIL_THEME = {
     card: "#fff",
     text: "#2D3436",
     subtitle: "#636E72",
+    locationIcon: "#8E8E93",
     loading: "#FF6B6B",
     heart: "#FF4757",
     inputBackground: "#F5F5F5",
@@ -204,6 +205,7 @@ const CAT_DETAIL_THEME = {
     card: "#16213E",
     text: "#E8E8E8",
     subtitle: "#A0A0A0",
+    locationIcon: "#8E8E93",
     loading: "#E94560",
     heart: "#FF6B6B",
     inputBackground: "#2D2D44",

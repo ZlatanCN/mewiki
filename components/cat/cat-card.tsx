@@ -47,7 +47,7 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
       <View style={styles.info}>
         <View style={styles.nameRow}>
           <Text style={[styles.name, { color: theme.name }]}>{cat.name}</Text>
-          <StatusBadge status={cat.status} />
+          <StatusBadge size="small" status={cat.status} />
         </View>
         <View style={styles.locationRow}>
           <Text
@@ -88,6 +88,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: "600",
+    lineHeight: 20,
   },
   locationRow: {
     flexDirection: "row",
