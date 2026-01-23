@@ -10,7 +10,6 @@ import {
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Ionicons } from "@expo/vector-icons";
 import {
   KeyboardAvoidingView,
   KeyboardController,
@@ -30,6 +29,7 @@ import { Comment } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { StatusBadge } from "@/components/cat/status-badge";
 import { TagItem } from "@/components/cat/tag-item";
+import { EditableLocation } from "@/components/cat/editable-location";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
 import { LikeButton } from "@/components/ui/like-button";
@@ -167,16 +167,7 @@ const CatDetailPage = () => {
           </View>
 
           {/* 位置 */}
-          <View style={styles.locationRow}>
-            <Ionicons
-              color={colors.locationIcon}
-              name="location-outline"
-              size={16}
-            />
-            <Text style={[styles.locationText, { color: colors.subtitle }]}>
-              {cat.location_name}
-            </Text>
-          </View>
+          <EditableLocation cat={cat} />
 
           {/* 标签 */}
           {cat.tags.length > 0 && (
@@ -275,15 +266,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     lineHeight: 28,
   },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 16,
-    gap: 6,
-  },
-  locationText: {
-    fontSize: 15,
-  },
+
   tagsRow: {
     flexDirection: "row",
     flexWrap: "wrap",

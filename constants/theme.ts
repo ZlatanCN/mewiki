@@ -214,6 +214,21 @@ const CAT_DETAIL_THEME = {
   },
 } as const;
 
+const EDITABLE_LOCATION_THEME = {
+  light: {
+    text: "#2D3436",
+    subtitle: "#636E72",
+    locationIcon: "#8E8E93",
+    inputBorder: "#8E8E93",
+  },
+  dark: {
+    text: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    locationIcon: "#8E8E93",
+    inputBorder: "#8E8E93",
+  },
+} as const;
+
 const TAG_ITEM_THEME = {
   light: { opacity: "30" },
   dark: { opacity: "80" },
@@ -233,5 +248,6 @@ export {
   REPLY_ITEM_THEME,
   COMMENT_INPUT_THEME,
   CAT_DETAIL_THEME,
+  EDITABLE_LOCATION_THEME,
   TAG_ITEM_THEME,
 };

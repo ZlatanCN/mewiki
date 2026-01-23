@@ -8,6 +8,8 @@ import {
 } from "react-native";
 import { useRef, useEffect } from "react";
 import { Feather } from "@expo/vector-icons";
+import { useKeyboardHandler } from "react-native-keyboard-controller";
+import { scheduleOnRN } from "react-native-worklets";
 import { COMMENT_INPUT_THEME } from "@/constants/theme";
 
 type CommentInputProps = {
@@ -34,6 +36,21 @@ const CommentInput = ({
     colorScheme === "dark"
       ? COMMENT_INPUT_THEME.dark
       : COMMENT_INPUT_THEME.light;
+
+  const handleCancelReply = () => {
+    onCancelReply();
+    localRef.current?.blur();
+  };
+
+  useKeyboardHandler({
+    onStart: (e) => {
+      "worklet";
+      const willKeyboardDismiss = e.progress === 0;
+      if (willKeyboardDismiss) {
+        scheduleOnRN(handleCancelReply);
+      }
+    },
+  });
 
   useEffect(() => {
     if (replyingToName) {

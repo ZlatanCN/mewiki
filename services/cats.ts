@@ -59,6 +59,28 @@ const catsService = {
     if (error) throw error;
     return data[0] as { likes_count: number; is_liked: boolean };
   },
+
+  async updateCatLocation(catId: string, locationName: string) {
+    if (isDevelopment) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const cat = MOCK_CATS.find((c) => c.id === catId);
+      if (cat) {
+        cat.location_name = locationName;
+        return { location_name: locationName };
+      }
+      throw new Error("Cat not found");
+    }
+
+    const { data, error } = await supabase
+      .from("cats")
+      .update({ location_name: locationName })
+      .eq("id", catId)
+      .select("location_name")
+      .single();
+
+    if (error) throw error;
+    return data as { location_name: string };
+  },
 };
 
 export { catsService };
