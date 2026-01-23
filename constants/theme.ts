@@ -199,6 +199,7 @@ const CAT_DETAIL_THEME = {
     inputBackground: "#F5F5F5",
     inputBorder: "#E1E8ED",
     sendButton: "#FF6B6B",
+    addTag: "#2D3436",
   },
   dark: {
     background: "#1A1A2E",
@@ -211,6 +212,7 @@ const CAT_DETAIL_THEME = {
     inputBackground: "#2D2D44",
     inputBorder: "#2D2D44",
     sendButton: "#FF6B6B",
+    addTag: "#E8E8E8",
   },
 } as const;
 

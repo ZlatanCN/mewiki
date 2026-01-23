@@ -6,6 +6,7 @@ import {
   View,
   Text,
   ScrollView,
+  TouchableOpacity,
 } from "react-native";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -170,13 +171,21 @@ const CatDetailPage = () => {
           <EditableLocation cat={cat} />
 
           {/* 标签 */}
-          {cat.tags.length > 0 && (
-            <View style={styles.tagsRow}>
-              {cat.tags.map((tag) => (
-                <TagItem key={tag.id} tag={tag} />
-              ))}
-            </View>
-          )}
+          <View style={styles.tagsRow}>
+            {cat.tags?.map((tag) => (
+              <TagItem key={tag.id} tag={tag} />
+            ))}
+            {/* TODO: 添加标签功能 */}
+            <TouchableOpacity activeOpacity={0.6}>
+              <TagItem
+                tag={{
+                  name: "+ 添加标签",
+                  id: "添加标签",
+                  color: colors.addTag,
+                }}
+              />
+            </TouchableOpacity>
+          </View>
 
           {/* 描述 */}
           {cat.description && (
