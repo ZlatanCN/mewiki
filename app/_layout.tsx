@@ -27,19 +27,18 @@ const AuthLayout = () => {
           headerShown: false,
         }}
       >
-        <Stack.Protected guard={!isAuthenticated}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-        <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="cat" options={{ headerShown: true }} />
-        </Stack.Protected>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="cat/[id]" />
       </Stack>
     </>
   );
 };
 
 const RootLayout = () => {
+  const colorScheme = useColorScheme();
+  const { width } = useWindowDimensions();
   const [loaded, error] = useFonts({
     Ionicons: require("@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf"),
     Entypo: require("@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Entypo.ttf"),
@@ -60,7 +59,22 @@ const RootLayout = () => {
       <KeyboardProvider>
         <AuthProvider>
           <MessageProvider>
-            <AuthLayout />
+            <StatusBar
+              barStyle={
+                colorScheme === "dark" ? "light-content" : "dark-content"
+              }
+              hidden={width >= 600}
+            />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(auth)" />
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="cat/[id]" />
+            </Stack>
           </MessageProvider>
         </AuthProvider>
       </KeyboardProvider>

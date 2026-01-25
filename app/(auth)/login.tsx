@@ -62,6 +62,7 @@ const LoginPage = () => {
       } else {
         message.success("登录成功！");
         setIsAuthenticated(true);
+        router.replace("/");
       }
     } catch {
       message.error("网络错误，请重试");

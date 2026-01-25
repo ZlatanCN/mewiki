@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "expo-sqlite/kv-store";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/auth-context";
 
@@ -20,6 +20,7 @@ export default function ProfilePage() {
           const supabaseKeys = keys.filter((k) => k.startsWith("supabase."));
           await AsyncStorage.multiRemove(supabaseKeys);
           await supabase.auth.signOut();
+          router.replace("/");
         },
       },
     ]);
