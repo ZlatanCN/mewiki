@@ -14,9 +14,9 @@ import {
   useKeyboardController,
 } from "react-native-keyboard-controller";
 import { useMessage } from "@/components/ui/message";
-import { useUpdateCatLocation } from "@/hooks";
 import { Cat } from "@/types/cat";
 import { EDITABLE_LOCATION_THEME } from "@/constants/theme";
+import { useUpdateCatLocation } from "@/hooks/cat";
 
 type EditableLocationProps = {
   cat: Cat;
@@ -33,14 +33,8 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
   const inputRef = useRef<TextInput>(null);
   const lastTapRef = useRef<number>(0);
   const isSubmittingRef = useRef(false);
-
-  const colors =
-    colorScheme === "dark"
-      ? EDITABLE_LOCATION_THEME.dark
-      : EDITABLE_LOCATION_THEME.light;
-
   const updateLocationMutation = useUpdateCatLocation(cat.id, {
-    onSuccess: () => {
+    onSuccess: (data) => {
       message.success("位置更新成功");
       setState((prevState) => ({ ...prevState, isEditing: false }));
       Keyboard.dismiss();
@@ -56,6 +50,11 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
       isSubmittingRef.current = false;
     },
   });
+
+  const colors =
+    colorScheme === "dark"
+      ? EDITABLE_LOCATION_THEME.dark
+      : EDITABLE_LOCATION_THEME.light;
 
   const handleTap = async () => {
     const now = Date.now();
@@ -77,7 +76,7 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
   const handleSubmit = async () => {
     if (isSubmittingRef.current) return;
 
-    if (!state.tempValue.trim()) {
+    if (state.tempValue.trim()) {
       message.error("位置不能为空");
       return;
     }

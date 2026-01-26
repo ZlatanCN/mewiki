@@ -1,25 +1,7 @@
-type University = {
-  id: string;
-  name: string;
-};
+import { Tables } from "@/types/database.types";
 
-type Campus = {
-  id: string;
-  university_id: string;
-  name: string;
-};
-
-type User = {
-  id: string;
-  university_id: string;
-  campus_id: string;
-  email: string;
-  name: string;
-  avatar_url: string;
-  is_admin: boolean;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-};
+type User = Tables<"users">;
+type University = Tables<"universities">;
+type Campus = Tables<"campuses">;
 
 export { University, Campus, User };

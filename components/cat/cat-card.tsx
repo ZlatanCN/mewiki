@@ -8,14 +8,14 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { StatusBadge } from "./status-badge";
-import type { Cat } from "@/types/cat";
+import { CatImage, CatWithStats } from "@/types/cat";
 import { LikeButton } from "@/components/ui/like-button";
 import { CAT_CARD_THEME } from "@/constants/theme";
 
 const DEFAULT_IMAGE = require("@/assets/images/icon.png");
 
 type CatCardProps = {
-  cat: Cat;
+  cat: CatWithStats;
   onLike: (catId: string) => void;
 };
 
@@ -25,7 +25,7 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
 
   const theme =
     colorScheme === "dark" ? CAT_CARD_THEME.dark : CAT_CARD_THEME.light;
-  const coverImage = cat.cover_images[0];
+  const coverImage = (cat.cover_images as unknown as CatImage[])?.[0];
   const aspectRatio =
     coverImage && coverImage.width && coverImage.height
       ? coverImage.width / coverImage.height

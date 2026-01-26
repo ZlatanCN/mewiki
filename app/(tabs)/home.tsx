@@ -7,14 +7,12 @@ import {
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMessage } from "@/components/ui/message";
 import { HOME_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
 import { RefreshIndicator } from "@/components/ui/refresh-indicator";
-import { useCats, useCatListLike } from "@/hooks";
+import { useCatListLike, useCats } from "@/hooks/cat";
 
 const HomePage = () => {
-  const message = useMessage();
   const colorScheme = useColorScheme();
   const {
     data,

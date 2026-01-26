@@ -16,8 +16,9 @@ const useLogin = () => {
 
       return authData.user;
     },
-    onSuccess: (user) => {
-      queryClient.setQueryData(["auth-user"], user);
+    onSuccess: async (user) => {
+      await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+      await queryClient.invalidateQueries({ queryKey: ["cats"] });
     },
   });
 };

@@ -1,6 +1,6 @@
 import { View, StyleSheet, Text, useColorScheme } from "react-native";
-import { Tag } from "@/types/cat";
 import { TAG_ITEM_THEME } from "@/constants/theme";
+import { Tag } from "@/types/tag";
 
 type TagItemProps = {
   tag: Tag;

@@ -6,6 +6,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: config.name || "Mewiki",
   extra: {
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
-    supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_KEY,
+    supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
 });

@@ -8,13 +8,19 @@ const useAuthListener = () => {
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      // 关键：手动更新 TanStack Query 缓存
-      if (session?.user) {
-        queryClient.setQueryData(["auth-user"], session.user);
-      } else {
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED"
+      ) {
+        // 重点：不要直接 setQueryData 基础 session，而是让 useUser 重新去抓取完整信息
+        await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+      }
+
+      if (event === "SIGNED_OUT") {
         queryClient.setQueryData(["auth-user"], null);
-        queryClient.clear(); // 登出时清理所有业务数据缓存
+        queryClient.clear(); // 登出清理，非常正确
       }
     });
 

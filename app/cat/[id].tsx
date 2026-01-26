@@ -18,8 +18,6 @@ import {
 import { useMessage } from "@/components/ui/message";
 import {
   useAddComment,
-  useCat,
-  useCatLike,
   useComments,
   useReplyName,
   useCommentLike,
@@ -34,6 +32,9 @@ import { EditableLocation } from "@/components/cat/editable-location";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
 import { LikeButton } from "@/components/ui/like-button";
+import { useCat, useCatLike } from "@/hooks/cat";
+import { CatImage } from "@/types/cat";
+import { Tag } from "@/types/tag";
 
 type CatDetailPageState = {
   replyingTo: string | null;
@@ -147,7 +148,7 @@ const CatDetailPage = () => {
         showsVerticalScrollIndicator={false}
       >
         {/* 图片轮播 */}
-        <CatImageCarousel images={cat.cover_images} />
+        <CatImageCarousel images={cat.cover_images as unknown as CatImage[]} />
 
         {/* 猫咪信息 */}
         <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
@@ -172,7 +173,7 @@ const CatDetailPage = () => {
 
           {/* 标签 */}
           <View style={styles.tagsRow}>
-            {cat.tags?.map((tag) => (
+            {(cat.tags as unknown as Tag[])?.map((tag) => (
               <TagItem key={tag.id} tag={tag} />
             ))}
             {/* TODO: 添加标签功能 */}
@@ -182,6 +183,8 @@ const CatDetailPage = () => {
                   name: "+ 添加标签",
                   id: "添加标签",
                   color: colors.addTag,
+                  created_at: new Date().toISOString(),
+                  updated_at: new Date().toISOString(),
                 }}
               />
             </TouchableOpacity>

@@ -1,44 +1,12 @@
-type CatStatus = "campus" | "reserved" | "graduated" | "deceased";
+import { Database, Enums, Tables } from "@/types/database.types";
 
-type Author = {
-  id: string;
-  name: string;
-  avatar_url?: string;
-};
+type Cat = Tables<"cats">;
+type CatImage = Tables<"cat_images">;
+type CatTag = Tables<"cat_tags">;
+type CatLike = Tables<"cat_likes">;
+type CatStatus = Enums<"cat_status">;
+type CatGender = Enums<"cat_gender">;
+type CatWithStats =
+  Database["public"]["Functions"]["get_cats_with_stats"]["Returns"][0];
 
-type CatImage = {
-  id: string;
-  url: string;
-  thumbnail_url: string;
-  width?: number;
-  height?: number;
-};
-
-type Tag = {
-  id: string;
-  name: string;
-  color: string;
-};
-
-type Cat = {
-  id: string;
-  name: string;
-  description?: string;
-  status: CatStatus;
-  location_name: string;
-  cover_images: CatImage[];
-  tags: Tag[];
-  likes_count: number;
-  is_liked: boolean;
-  last_active_at: string;
-  created_by: Author;
-  created_at: string;
-  updated_at: string;
-};
-
-type CatsPages = {
-  pages: Cat[][];
-  pageParams: number[];
-};
-
-export { Cat, CatImage, CatStatus, Tag, Author, CatsPages };
+export { Cat, CatImage, CatStatus, CatTag, CatLike, CatGender, CatWithStats };

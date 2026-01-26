@@ -5,34 +5,36 @@ import { supabase } from "@/lib/supabase";
 const useRegister = () => {
   return useMutation({
     mutationFn: async (values: RegisterForm) => {
-      // 1. 创建 Auth 账号
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      // 先去业务表查一下这个邮箱在不在
+      const { data: existingUser } = await supabase
+        .from("users")
+        .select("id")
+        .eq("email", values.email)
+        .maybeSingle();
+
+      if (existingUser) {
+        throw new Error("该邮箱已被注册，请直接登录");
+      }
+
+      const { data, error } = await supabase.auth.signUp({
         email: values.email,
         password: values.password,
+        options: {
+          // 这里的 data 会被存储在 auth.users 的 raw_user_meta_data 字段中
+          // 触发器会自动从中读取并同步到 public.users 表
+          data: {
+            name: values.name,
+            university_id: values.universityId,
+            campus_id: values.campusId,
+          },
+        },
       });
 
-      if (authError) {
-        throw authError;
-      }
+      if (error) throw error;
 
-      if (authData.session == null) {
-        throw new Error("该邮箱已被注册");
-      }
-
-      // 2. 如果账号创建成功（且不需要立即验证邮件就能写入数据，或者根据业务逻辑先写库）
-      // 注意：由于 Supabase 的机制，如果开启了邮件验证且 session 为 null
-      // 我们仍需要将用户信息插入到你的业务表 'users' 中
-      // const { error: dbError } = await supabase.from("users").insert({
-      //   id: authData.user.id,
-      //   email: values.email,
-      //   name: values.name,
-      //   university_id: values.universityId,
-      //   campus_id: values.campusId,
-      // });
-      //
-      // if (dbError) throw dbError;
-
-      return authData;
+      // 如果没报错，直接返回 data 即可
+      // 此时数据库已经异步完成了 public.users 的插入
+      return data;
     },
   });
 };
