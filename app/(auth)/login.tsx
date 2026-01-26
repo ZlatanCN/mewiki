@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import {
   Text,
   TextInput,
@@ -13,21 +13,16 @@ import {
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
 import { LOGIN_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
-import { useAuth } from "@/contexts/auth-context";
+import { useLogin } from "@/hooks/auth";
 
 const LoginPage = () => {
   const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
-  const { setIsAuthenticated } = useAuth();
   const passwordInputRef = useRef<TextInput>(null);
-  const [state, setState] = useState({
-    isLoading: false,
-  });
   const {
     control,
     handleSubmit,
@@ -37,19 +32,17 @@ const LoginPage = () => {
     mode: "onChange",
     defaultValues: { email: "", password: "" },
   });
+  const { mutate: login, isPending } = useLogin();
 
   const colors = colorScheme === "dark" ? LOGIN_THEME.dark : LOGIN_THEME.light;
 
   const onSubmit = async (data: LoginForm) => {
-    setState((prevState) => ({ ...prevState, isLoading: true }));
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
-
-      if (error) {
+    login(data, {
+      onSuccess: () => {
+        message.success("登录成功！");
+        router.replace("/");
+      },
+      onError: (error) => {
         let errorMessage = error.message;
         if (error.message.includes("credential")) {
           errorMessage = "邮箱或密码错误";
@@ -59,16 +52,8 @@ const LoginPage = () => {
           errorMessage = "邮箱尚未验证，请查收验证邮件";
         }
         message.error(errorMessage);
-      } else {
-        message.success("登录成功！");
-        setIsAuthenticated(true);
-        router.replace("/");
-      }
-    } catch {
-      message.error("网络错误，请重试");
-    } finally {
-      setState((prevState) => ({ ...prevState, isLoading: false }));
-    }
+      },
+    });
   };
 
   const getInputStyle = (field: keyof LoginForm) => ({
@@ -149,15 +134,15 @@ const LoginPage = () => {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            disabled={state.isLoading}
+            disabled={isPending}
             style={[
               styles.button,
               { backgroundColor: colors.button },
-              state.isLoading && { backgroundColor: colors.buttonDisabled },
+              isPending && { backgroundColor: colors.buttonDisabled },
             ]}
             onPress={handleSubmit(onSubmit)}
           >
-            {state.isLoading ? (
+            {isPending ? (
               <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.buttonText}>登录</Text>

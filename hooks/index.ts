@@ -10,3 +10,4 @@ export * from "./use-add-comment";
 export * from "./use-comment-like";
 export * from "./use-reply-name";
 export * from "./use-update-cat-location";
+export * from "./use-tanstack-query-manager";

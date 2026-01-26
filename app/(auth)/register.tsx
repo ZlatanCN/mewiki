@@ -14,11 +14,11 @@ import DropDownPicker from "react-native-dropdown-picker";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { supabase } from "@/lib/supabase";
 import { useMessage } from "@/components/ui/message";
 import { REGISTER_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
 import { useUniversities, useCampuses } from "@/hooks";
+import { useRegister } from "@/hooks/auth";
 
 const RegisterPage = () => {
   const router = useRouter();
@@ -29,12 +29,10 @@ const RegisterPage = () => {
   const confirmPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
   const [state, setState] = useState<{
-    isLoading: boolean;
     selectedUniversity: string | null;
     openUniversity: boolean;
     openCampus: boolean;
   }>({
-    isLoading: false,
     selectedUniversity: null,
     openUniversity: false,
     openCampus: false,
@@ -59,6 +57,7 @@ const RegisterPage = () => {
       campusId: "",
     },
   });
+  const { mutate: register, isPending } = useRegister();
 
   const colors =
     colorScheme === "dark" ? REGISTER_THEME.dark : REGISTER_THEME.light;
@@ -71,43 +70,21 @@ const RegisterPage = () => {
   };
 
   const onSubmit = async (values: RegisterForm) => {
-    setState((prevState) => ({ ...prevState, isLoading: true }));
-
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: values.email,
-        password: values.password,
-      });
-
-      if (error) {
+    register(values, {
+      onSuccess: (data) => {
+        message.success("注册成功！");
+        setTimeout(() => {
+          router.replace("/(auth)/login");
+        }, 1500);
+      },
+      onError: (error: any) => {
         let errorMessage = error.message;
         if (error.message.includes("Network")) {
           errorMessage = "网络错误，请重试";
         }
         message.error(errorMessage);
-      } else if (data.user && data.session != null) {
-        const { error: userError } = await supabase.from("users").insert({
-          id: data.user.id,
-          email: values.email,
-          name: values.name,
-          university_id: values.universityId,
-          campus_id: values.campusId,
-        });
-
-        if (userError) throw userError;
-
-        message.success("注册成功！请查看邮箱完成验证");
-        setTimeout(() => {
-          router.replace("/(auth)/login");
-        }, 1500);
-      } else if (data.session == null) {
-        message.error("该邮箱已被注册");
-      }
-    } catch {
-      message.error("网络错误，请重试");
-    } finally {
-      setState((prevState) => ({ ...prevState, isLoading: false }));
-    }
+      },
+    });
   };
 
   const getInputStyle = (field: keyof RegisterForm) => ({
@@ -365,15 +342,15 @@ const RegisterPage = () => {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            disabled={state.isLoading}
+            disabled={isPending}
             style={[
               styles.button,
               { backgroundColor: colors.button },
-              state.isLoading && { backgroundColor: colors.buttonDisabled },
+              isPending && { backgroundColor: colors.buttonDisabled },
             ]}
             onPress={handleSubmit(onSubmit)}
           >
-            {state.isLoading ? (
+            {isPending ? (
               <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.buttonText}>注册</Text>
