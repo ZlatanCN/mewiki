@@ -30,7 +30,7 @@ import { useCat, useCatLike } from "@/hooks/cat";
 import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
 import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
-import { User } from "@/types/user";
+import { UserWithStats } from "@/types/user";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
@@ -52,7 +52,9 @@ const CatDetailPage = () => {
     resolver: zodResolver(commentSchema),
   });
 
-  const replyingToName = (state.replyingTo?.user_info as unknown as User)?.name;
+  const replyingToName = (
+    state.replyingTo?.user_info as unknown as UserWithStats
+  )?.name;
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
   const contentValue = watch("content");

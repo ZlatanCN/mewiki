@@ -15,7 +15,7 @@ import { CommentWithStats } from "@/types/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
 import { LikeButton } from "@/components/ui/like-button";
 import { useReplies } from "@/hooks/comment";
-import { User } from "@/types/user";
+import { UserWithStats } from "@/types/user";
 
 type CommentItemProps = {
   comment: CommentWithStats;
@@ -34,7 +34,7 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
 
   const theme =
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
-  const user = comment.user_info as User;
+  const user = comment.user_info as UserWithStats;
 
   return (
     <View style={styles.container}>

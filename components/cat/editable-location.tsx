@@ -14,12 +14,12 @@ import {
   useKeyboardController,
 } from "react-native-keyboard-controller";
 import { useMessage } from "@/components/ui/message";
-import { Cat } from "@/types/cat";
+import { CatWithStats } from "@/types/cat";
 import { EDITABLE_LOCATION_THEME } from "@/constants/theme";
 import { useUpdateCatLocation } from "@/hooks/cat";
 
 type EditableLocationProps = {
-  cat: Cat;
+  cat: CatWithStats;
 };
 
 const EditableLocation = ({ cat }: EditableLocationProps) => {
