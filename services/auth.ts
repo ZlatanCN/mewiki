@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { LoginForm, RegisterForm } from "@/lib/validations";
+import { UserWithStats } from "@/types/user";
 
 const getCurrentUser = async () => {
   const {
@@ -12,17 +13,9 @@ const getCurrentUser = async () => {
   }
 
   // 获取公共表的用户详情（包含大学和校区）
-  const { data: userData, error: userError } = await supabase
-    .from("users")
-    .select(
-      `
-        *,
-        university:universities(id, name),
-        campus:campuses(id, name)
-      `,
-    )
-    .eq("id", session.user.id)
-    .single();
+  const { data: userData, error: userError } = await supabase.rpc(
+    "get_current_user_profile",
+  );
 
   if (userError) {
     // 这里的逻辑处理：如果 Auth 有 Session 但 Public 表还没同步完成
@@ -31,7 +24,7 @@ const getCurrentUser = async () => {
 
   return {
     ...session.user,
-    ...userData,
+    ...(userData as unknown as UserWithStats),
   };
 };
 

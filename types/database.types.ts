@@ -451,6 +451,21 @@ export type Database = {
           user_info: Json;
         }[];
       };
+      get_active_campuses: {
+        Args: { target_university_id: string };
+        Returns: {
+          id: string;
+          name: string;
+          university_id: string;
+        }[];
+      };
+      get_active_universities: {
+        Args: never;
+        Returns: {
+          id: string;
+          name: string;
+        }[];
+      };
       get_cat_by_id: {
         Args: { p_cat_id: string };
         Returns: {
@@ -540,6 +555,20 @@ export type Database = {
           root_comment_id: string;
           user_id: string;
           user_info: Json;
+        }[];
+      };
+      get_current_user_profile: {
+        Args: never;
+        Returns: {
+          avatar_url: string;
+          campus_id: string;
+          campus_name: string;
+          created_at: string;
+          email: string;
+          id: string;
+          name: string;
+          university_id: string;
+          university_name: string;
         }[];
       };
       toggle_cat_like: {

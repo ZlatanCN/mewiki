@@ -1,11 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 const getUniversities = async () => {
-  const { data, error } = await supabase
-    .from("universities")
-    .select("id, name")
-    .eq("is_active", true)
-    .order("name");
+  const { data, error } = await supabase.rpc("get_active_universities");
 
   if (error) {
     throw error;
@@ -15,12 +11,9 @@ const getUniversities = async () => {
 };
 
 const getCampuses = async (universityId: string) => {
-  const { data, error } = await supabase
-    .from("campuses")
-    .select("id, university_id, name")
-    .eq("university_id", universityId)
-    .eq("is_active", true)
-    .order("name");
+  const { data, error } = await supabase.rpc("get_active_campuses", {
+    target_university_id: universityId,
+  });
 
   if (error) {
     throw error;
