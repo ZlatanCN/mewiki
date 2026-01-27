@@ -16,7 +16,7 @@ import {
   KeyboardController,
 } from "react-native-keyboard-controller";
 import { useMessage } from "@/components/ui/message";
-import { CommentForm, commentSchema, TagForm } from "@/lib/validations";
+import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { CommentWithStats } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
@@ -31,7 +31,6 @@ import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
 import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
 import { UserWithStats } from "@/types/user";
-import { useAddTag } from "@/hooks/cat/use-add-cat-tag";
 import { AddTagModal } from "@/components/cat/add-tag-modal";
 import { ExpandableTagList } from "@/components/cat/expandable-tag-list";
 
@@ -50,7 +49,6 @@ const CatDetailPage = () => {
   });
   const { data: cat, isLoading: catLoading } = useCat(id);
   const { data: comments } = useComments(id);
-  const addTagMutation = useAddTag(id);
   const addCommentMutation = useAddComment(id);
   const toggleLikeMutation = useCatLike(id);
   const toggleCommentLikeMutation = useCommentLike(id);
@@ -109,18 +107,6 @@ const CatDetailPage = () => {
     } catch {
       message.error("操作失败，请重试");
     }
-  };
-
-  const handleAddCatTag = async (data: TagForm) => {
-    addTagMutation.mutate(data.name, {
-      onSuccess: () => {
-        setState((prevState) => ({ ...prevState, openAddTagModal: false }));
-        message.success("标签添加成功");
-      },
-      onError: (error: any) => {
-        message.error(error.message || "添加失败");
-      },
-    });
   };
 
   if (catLoading) {
