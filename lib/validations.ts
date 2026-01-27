@@ -22,15 +22,29 @@ const commentSchema = z.object({
   parent_id: z.string().optional(), // 可选，回复哪条评论
 });
 
+const tagSchema = z.object({
+  name: z
+    .string()
+    .min(1, "标签名不能为空")
+    .max(10, "标签名最多10个字符")
+    .trim() // 自动去除前后空格
+    .refine((val) => val !== "+ 添加标签", {
+      message: "无效的标签名",
+    }),
+});
+
 type LoginForm = z.infer<typeof loginSchema>;
 type RegisterForm = z.infer<typeof registerSchema>;
 type CommentForm = z.infer<typeof commentSchema>;
+type TagForm = z.infer<typeof tagSchema>;
 
 export {
   loginSchema,
   registerSchema,
   commentSchema,
+  tagSchema,
   LoginForm,
   RegisterForm,
   CommentForm,
+  TagForm,
 };

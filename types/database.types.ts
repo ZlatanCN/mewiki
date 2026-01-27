@@ -440,6 +440,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_cat_tag: {
+        Args: { p_cat_id: string; p_tag_name: string };
+        Returns: {
+          color: string;
+          created_at: string;
+          id: string;
+          name: string;
+        }[];
+      };
       add_comment: {
         Args: {
           p_cat_id: string;

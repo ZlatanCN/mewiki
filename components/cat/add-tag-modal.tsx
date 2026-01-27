@@ -1,0 +1,207 @@
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Text,
+  View,
+  useColorScheme,
+} from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { useEffect } from "react";
+import { useMessage } from "../ui/message";
+import { TagForm, tagSchema } from "@/lib/validations";
+import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
+import { useAddTag } from "@/hooks/cat/use-add-cat-tag";
+
+type AddTagModalProps = {
+  catId: string;
+  visible: boolean;
+  onClose: () => void;
+};
+
+const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
+  const message = useMessage();
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isValid },
+  } = useForm<TagForm>({
+    resolver: zodResolver(tagSchema),
+    defaultValues: { name: "" },
+    mode: "onChange", // 实时校验，控制确定按钮状态
+  });
+  const addTagMutation = useAddTag(catId);
+  const colorScheme = useColorScheme();
+
+  const theme =
+    colorScheme === "dark"
+      ? ADD_TAG_MODAL_THEME.dark
+      : ADD_TAG_MODAL_THEME.light;
+
+  const onConfirm = async (data: TagForm) => {
+    addTagMutation.mutate(data.name, {
+      onSuccess: () => {
+        onClose(); // 成功后关闭
+        message.success("标签添加成功");
+      },
+      onError: (error: any) => {
+        message.error(error.message || "添加失败");
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (visible) {
+      reset();
+    }
+  }, [reset, visible]);
+
+  return (
+    <Modal
+      transparent
+      animationType="slide"
+      visible={visible}
+      onRequestClose={onClose}
+    >
+      <Pressable
+        style={[styles.overlay, { backgroundColor: theme.overlay }]}
+        onPress={onClose}
+      >
+        <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
+          <Pressable
+            style={[styles.content, { backgroundColor: theme.background }]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.header}>
+              <Text style={[styles.title, { color: theme.title }]}>
+                新增标签
+              </Text>
+            </View>
+
+            <Controller
+              control={control}
+              name="name"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <View>
+                  <TextInput
+                    autoFocus
+                    editable={!addTagMutation.isPending}
+                    maxLength={10}
+                    placeholder="例如：话唠、亲人、干饭王"
+                    placeholderTextColor={theme.inputPlaceholder}
+                    returnKeyType="done"
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.inputBackground,
+                        color: theme.inputText,
+                      },
+                      errors.name && {
+                        borderColor: theme.inputBorderError,
+                        borderWidth: 1,
+                      },
+                    ]}
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    onSubmitEditing={handleSubmit(onConfirm)}
+                  />
+                  {errors.name && (
+                    <Text
+                      style={[styles.errorText, { color: theme.errorText }]}
+                    >
+                      {errors.name.message}
+                    </Text>
+                  )}
+                </View>
+              )}
+            />
+
+            <View style={styles.footer}>
+              <TouchableOpacity
+                disabled={addTagMutation.isPending}
+                style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+                onPress={onClose}
+              >
+                <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                  取消
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                disabled={!isValid || addTagMutation.isPending}
+                style={[
+                  styles.btn,
+                  styles.confirmBtn,
+                  {
+                    backgroundColor:
+                      !isValid || addTagMutation.isPending
+                        ? theme.buttonDisabled
+                        : theme.confirmButton,
+                  },
+                ]}
+                onPress={handleSubmit(onConfirm)}
+              >
+                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                  {addTagMutation.isPending ? "提交中..." : "确定"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Pressable>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  container: { width: "100%" },
+  content: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: Platform.OS === "ios" ? 44 : 24,
+  },
+  header: { marginBottom: 20 },
+  title: {
+    fontSize: 18,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  input: {
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+  },
+  errorText: {
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 4,
+  },
+  footer: { flexDirection: "row", gap: 12, marginTop: 24 },
+  btn: {
+    flex: 1,
+    padding: 16,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+  confirmBtn: {
+    flex: 2,
+  },
+  btnText: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+});
+
+export { AddTagModal };

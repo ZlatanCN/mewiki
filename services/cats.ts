@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { Tag } from "@/types/tag";
 
 const getCats = async ({
   pageParam = 0,
@@ -54,4 +55,26 @@ const updateCatLocation = async (catId: string, locationName: string) => {
   return { location_name: data[0].updated_location_name };
 };
 
-export { getCats, getCatById, toggleCatLike, updateCatLocation };
+const addCatTag = async (catId: string, tagName: string) => {
+  const { data, error } = await supabase.rpc("add_cat_tag", {
+    p_cat_id: catId,
+    p_tag_name: tagName,
+  });
+
+  if (error) {
+    if (error.message.includes("DUPLICATE_TAG")) {
+      throw new Error("该猫咪已拥有此标签");
+    }
+    throw error;
+  }
+
+  const tags = data as unknown as Tag[];
+
+  if (!tags || tags.length === 0) {
+    throw new Error("添加标签失败，未返回数据");
+  }
+
+  return tags[0]; // 返回单个 Tag 对象给 Hook 层
+};
+
+export { getCats, getCatById, toggleCatLike, updateCatLocation, addCatTag };

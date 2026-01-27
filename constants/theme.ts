@@ -236,6 +236,39 @@ const TAG_ITEM_THEME = {
   dark: { opacity: "80" },
 } as const;
 
+const ADD_TAG_MODAL_THEME = {
+  light: {
+    overlay: "rgba(0, 0, 0, 0.4)",
+    background: "#fff",
+    title: "#2D3436",
+    inputBackground: "#F2F2F7",
+    inputText: "#2D3436",
+    inputPlaceholder: "#999999",
+    inputBorderError: "#FF6B6B",
+    errorText: "#FF6B6B",
+    cancelButton: "#F2F2F7",
+    cancelText: "#636E72",
+    confirmButton: "#FF6B6B", // 统一使用你主题中的主红色
+    confirmText: "#fff",
+    buttonDisabled: "#FFB6B6",
+  },
+  dark: {
+    overlay: "rgba(0, 0, 0, 0.6)",
+    background: "#16213E",
+    title: "#E8E8E8",
+    inputBackground: "#0F3460",
+    inputText: "#E8E8E8",
+    inputPlaceholder: "#A0A0A0",
+    inputBorderError: "#FF6B6B",
+    errorText: "#FF6B6B",
+    cancelButton: "#2D2D44",
+    cancelText: "#A0A0A0",
+    confirmButton: "#E94560", // 统一使用你 dark 模式的按钮色
+    confirmText: "#fff",
+    buttonDisabled: "#8B3A3A",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -252,4 +285,5 @@ export {
   CAT_DETAIL_THEME,
   EDITABLE_LOCATION_THEME,
   TAG_ITEM_THEME,
+  ADD_TAG_MODAL_THEME,
 };

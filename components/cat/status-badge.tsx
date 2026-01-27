@@ -4,9 +4,9 @@ import { STATUS_BADGE_THEME } from "@/constants/theme";
 
 const STATUS_LABELS: Record<CatStatus, string> = {
   campus: "在校",
-  reserved: "已预约",
-  graduated: "已毕业",
-  deceased: "已离世",
+  reserved: "预约",
+  graduated: "毕业",
+  deceased: "喵星",
 } as const;
 
 type BadgeSize = "small" | "large";
