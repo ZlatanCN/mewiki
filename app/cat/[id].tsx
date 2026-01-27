@@ -7,6 +7,7 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  Keyboard,
 } from "react-native";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -176,7 +177,7 @@ const CatDetailPage = () => {
             <TouchableOpacity
               activeOpacity={0.6}
               onPress={async () => {
-                await KeyboardController.dismiss();
+                Keyboard.dismiss();
                 setState((prevState) => ({
                   ...prevState,
                   openAddTagModal: true,

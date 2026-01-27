@@ -3,7 +3,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useLogout } from "@/hooks/auth/use-logout";
 
 export default function ProfilePage() {
-  const { mutate: logout, isPending } = useLogout();
+  const { mutate: logout } = useLogout();
 
   const handleLogout = () => {
     Alert.alert("退出登录", "确定要退出登录吗？", [
