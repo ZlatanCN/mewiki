@@ -1,18 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { supabase } from "@/lib/supabase";
+import { logout } from "@/services/auth";
 
 const useLogout = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
   return useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        throw error;
-      }
-    },
+    mutationFn: logout,
     onSuccess: () => {
       // 1. 清空当前用户信息缓存
       queryClient.setQueryData(["auth-user"], null);

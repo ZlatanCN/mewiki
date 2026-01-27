@@ -8,14 +8,14 @@ import {
 import { Image } from "expo-image";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
-import { Comment } from "@/types/comment";
+import { CommentWithStats } from "@/types/comment";
 import { REPLY_ITEM_THEME } from "@/constants/theme";
 import { LikeButton } from "@/components/ui/like-button";
 
 type ReplyItemProps = {
-  reply: Comment;
-  onReply: (comment: Comment) => void;
-  onLike: (comment: Comment, rootCommentId?: string | null) => void;
+  reply: CommentWithStats;
+  onReply: (comment: CommentWithStats) => void;
+  onLike: (comment: CommentWithStats, rootCommentId?: string | null) => void;
 };
 
 const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
@@ -23,29 +23,29 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
 
   const theme =
     colorScheme === "dark" ? REPLY_ITEM_THEME.dark : REPLY_ITEM_THEME.light;
-  const showReplyPrefix = reply.is_reply_to_reply && reply.reply_to_user;
+  const user = reply.user_info as any;
+  const replyTo = reply.reply_to_user as any;
 
   return (
     <View style={styles.replyItem}>
-      <Image source={{ uri: reply.user?.avatar_url }} style={styles.avatar} />
+      <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
       <View style={styles.contentContainer}>
         <Text style={[styles.userName, { color: theme.content }]}>
-          {reply.user?.name ?? "匿名用户"}
+          {user.name ?? "匿名用户"}
         </Text>
-        {showReplyPrefix && (
-          <Text style={[styles.content, { color: theme.content }]}>
-            回复
-            <Text style={[styles.atMention, { color: theme.atMention }]}>
-              @{reply.reply_to_user?.name}
-            </Text>
-            ：{reply.content}
-          </Text>
-        )}
-        {!showReplyPrefix && (
-          <Text style={[styles.content, { color: theme.content }]}>
-            {reply.content}
-          </Text>
-        )}
+        <Text style={[styles.content, { color: theme.content }]}>
+          {/* 直接根据 reply_to_user 是否存在来渲染前缀 */}
+          {replyTo && (
+            <>
+              <Text style={{ color: theme.time }}>回复 </Text>
+              <Text style={[styles.atMention, { color: theme.atMention }]}>
+                @{replyTo.name}
+              </Text>
+              <Text>：</Text>
+            </>
+          )}
+          {reply.content}
+        </Text>
         <View style={styles.metaRow}>
           <Text style={[styles.time, { color: theme.time }]}>
             {formatDistanceToNow(new Date(reply.created_at), {

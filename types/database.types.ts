@@ -4,566 +4,598 @@ export type Json =
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[]
+  | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
-  }
+    PostgrestVersion: "14.1";
+  };
   public: {
     Tables: {
       campuses: {
         Row: {
-          created_at: string | null
-          id: string
-          name: string
-          university_id: string
-          updated_at: string | null
-        }
+          created_at: string | null;
+          id: string;
+          name: string;
+          university_id: string;
+          updated_at: string | null;
+        };
         Insert: {
-          created_at?: string | null
-          id?: string
-          name: string
-          university_id: string
-          updated_at?: string | null
-        }
+          created_at?: string | null;
+          id?: string;
+          name: string;
+          university_id: string;
+          updated_at?: string | null;
+        };
         Update: {
-          created_at?: string | null
-          id?: string
-          name?: string
-          university_id?: string
-          updated_at?: string | null
-        }
+          created_at?: string | null;
+          id?: string;
+          name?: string;
+          university_id?: string;
+          updated_at?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "campuses_university_id_fkey"
-            columns: ["university_id"]
-            isOneToOne: false
-            referencedRelation: "universities"
-            referencedColumns: ["id"]
+            foreignKeyName: "campuses_university_id_fkey";
+            columns: ["university_id"];
+            isOneToOne: false;
+            referencedRelation: "universities";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       cat_images: {
         Row: {
-          cat_id: string
-          created_at: string | null
-          height: number | null
-          id: string
-          sort_order: number | null
-          thumbnail_url: string
-          url: string
-          width: number | null
-        }
+          cat_id: string;
+          created_at: string | null;
+          height: number | null;
+          id: string;
+          sort_order: number | null;
+          thumbnail_url: string;
+          url: string;
+          width: number | null;
+        };
         Insert: {
-          cat_id: string
-          created_at?: string | null
-          height?: number | null
-          id?: string
-          sort_order?: number | null
-          thumbnail_url: string
-          url: string
-          width?: number | null
-        }
+          cat_id: string;
+          created_at?: string | null;
+          height?: number | null;
+          id?: string;
+          sort_order?: number | null;
+          thumbnail_url: string;
+          url: string;
+          width?: number | null;
+        };
         Update: {
-          cat_id?: string
-          created_at?: string | null
-          height?: number | null
-          id?: string
-          sort_order?: number | null
-          thumbnail_url?: string
-          url?: string
-          width?: number | null
-        }
+          cat_id?: string;
+          created_at?: string | null;
+          height?: number | null;
+          id?: string;
+          sort_order?: number | null;
+          thumbnail_url?: string;
+          url?: string;
+          width?: number | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "cat_images_cat_id_fkey"
-            columns: ["cat_id"]
-            isOneToOne: false
-            referencedRelation: "cats"
-            referencedColumns: ["id"]
+            foreignKeyName: "cat_images_cat_id_fkey";
+            columns: ["cat_id"];
+            isOneToOne: false;
+            referencedRelation: "cats";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       cat_likes: {
         Row: {
-          cat_id: string
-          created_at: string | null
-          id: string
-          user_id: string
-        }
+          cat_id: string;
+          created_at: string | null;
+          id: string;
+          user_id: string;
+        };
         Insert: {
-          cat_id: string
-          created_at?: string | null
-          id?: string
-          user_id: string
-        }
+          cat_id: string;
+          created_at?: string | null;
+          id?: string;
+          user_id: string;
+        };
         Update: {
-          cat_id?: string
-          created_at?: string | null
-          id?: string
-          user_id?: string
-        }
+          cat_id?: string;
+          created_at?: string | null;
+          id?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "cat_likes_cat_id_fkey"
-            columns: ["cat_id"]
-            isOneToOne: false
-            referencedRelation: "cats"
-            referencedColumns: ["id"]
+            foreignKeyName: "cat_likes_cat_id_fkey";
+            columns: ["cat_id"];
+            isOneToOne: false;
+            referencedRelation: "cats";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "cat_likes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
+            foreignKeyName: "cat_likes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       cat_tags: {
         Row: {
-          cat_id: string
-          created_at: string | null
-          id: string
-          tag_id: string
-        }
+          cat_id: string;
+          created_at: string | null;
+          id: string;
+          tag_id: string;
+        };
         Insert: {
-          cat_id: string
-          created_at?: string | null
-          id?: string
-          tag_id: string
-        }
+          cat_id: string;
+          created_at?: string | null;
+          id?: string;
+          tag_id: string;
+        };
         Update: {
-          cat_id?: string
-          created_at?: string | null
-          id?: string
-          tag_id?: string
-        }
+          cat_id?: string;
+          created_at?: string | null;
+          id?: string;
+          tag_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "cat_tags_cat_id_fkey"
-            columns: ["cat_id"]
-            isOneToOne: false
-            referencedRelation: "cats"
-            referencedColumns: ["id"]
+            foreignKeyName: "cat_tags_cat_id_fkey";
+            columns: ["cat_id"];
+            isOneToOne: false;
+            referencedRelation: "cats";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "cat_tags_tag_id_fkey"
-            columns: ["tag_id"]
-            isOneToOne: false
-            referencedRelation: "tags"
-            referencedColumns: ["id"]
+            foreignKeyName: "cat_tags_tag_id_fkey";
+            columns: ["tag_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       cats: {
         Row: {
-          campus_id: string | null
-          created_at: string
-          created_by: string | null
-          description: string | null
-          gender: Database["public"]["Enums"]["cat_gender"]
-          id: string
-          is_neutered: boolean
-          last_active_at: string | null
-          likes_count: number | null
-          location_name: string
-          name: string
-          status: Database["public"]["Enums"]["cat_status"]
-          university_id: string | null
-          updated_at: string
-        }
+          campus_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          gender: Database["public"]["Enums"]["cat_gender"];
+          id: string;
+          is_neutered: boolean;
+          last_active_at: string | null;
+          likes_count: number | null;
+          location_name: string;
+          name: string;
+          status: Database["public"]["Enums"]["cat_status"];
+          university_id: string | null;
+          updated_at: string;
+        };
         Insert: {
-          campus_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          gender?: Database["public"]["Enums"]["cat_gender"]
-          id?: string
-          is_neutered?: boolean
-          last_active_at?: string | null
-          likes_count?: number | null
-          location_name: string
-          name: string
-          status?: Database["public"]["Enums"]["cat_status"]
-          university_id?: string | null
-          updated_at?: string
-        }
+          campus_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          gender?: Database["public"]["Enums"]["cat_gender"];
+          id?: string;
+          is_neutered?: boolean;
+          last_active_at?: string | null;
+          likes_count?: number | null;
+          location_name: string;
+          name: string;
+          status?: Database["public"]["Enums"]["cat_status"];
+          university_id?: string | null;
+          updated_at?: string;
+        };
         Update: {
-          campus_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          gender?: Database["public"]["Enums"]["cat_gender"]
-          id?: string
-          is_neutered?: boolean
-          last_active_at?: string | null
-          likes_count?: number | null
-          location_name?: string
-          name?: string
-          status?: Database["public"]["Enums"]["cat_status"]
-          university_id?: string | null
-          updated_at?: string
-        }
+          campus_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          gender?: Database["public"]["Enums"]["cat_gender"];
+          id?: string;
+          is_neutered?: boolean;
+          last_active_at?: string | null;
+          likes_count?: number | null;
+          location_name?: string;
+          name?: string;
+          status?: Database["public"]["Enums"]["cat_status"];
+          university_id?: string | null;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "cats_campus_id_fkey"
-            columns: ["campus_id"]
-            isOneToOne: false
-            referencedRelation: "campuses"
-            referencedColumns: ["id"]
+            foreignKeyName: "cats_campus_id_fkey";
+            columns: ["campus_id"];
+            isOneToOne: false;
+            referencedRelation: "campuses";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "cats_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
+            foreignKeyName: "cats_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "cats_university_id_fkey"
-            columns: ["university_id"]
-            isOneToOne: false
-            referencedRelation: "universities"
-            referencedColumns: ["id"]
+            foreignKeyName: "cats_university_id_fkey";
+            columns: ["university_id"];
+            isOneToOne: false;
+            referencedRelation: "universities";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       comment_likes: {
         Row: {
-          comment_id: string
-          created_at: string | null
-          id: string
-          user_id: string
-        }
+          comment_id: string;
+          created_at: string | null;
+          id: string;
+          user_id: string;
+        };
         Insert: {
-          comment_id: string
-          created_at?: string | null
-          id?: string
-          user_id: string
-        }
+          comment_id: string;
+          created_at?: string | null;
+          id?: string;
+          user_id: string;
+        };
         Update: {
-          comment_id?: string
-          created_at?: string | null
-          id?: string
-          user_id?: string
-        }
+          comment_id?: string;
+          created_at?: string | null;
+          id?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "comment_likes_comment_id_fkey"
-            columns: ["comment_id"]
-            isOneToOne: false
-            referencedRelation: "comments"
-            referencedColumns: ["id"]
+            foreignKeyName: "comment_likes_comment_id_fkey";
+            columns: ["comment_id"];
+            isOneToOne: false;
+            referencedRelation: "comments";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "comment_likes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
+            foreignKeyName: "comment_likes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       comments: {
         Row: {
-          cat_id: string
-          content: string
-          created_at: string | null
-          id: string
-          likes_count: number | null
-          parent_id: string | null
-          root_comment_id: string | null
-          updated_at: string | null
-          user_id: string
-        }
+          cat_id: string;
+          content: string;
+          created_at: string | null;
+          id: string;
+          likes_count: number | null;
+          parent_id: string | null;
+          root_comment_id: string | null;
+          updated_at: string | null;
+          user_id: string;
+        };
         Insert: {
-          cat_id: string
-          content: string
-          created_at?: string | null
-          id?: string
-          likes_count?: number | null
-          parent_id?: string | null
-          root_comment_id?: string | null
-          updated_at?: string | null
-          user_id: string
-        }
+          cat_id: string;
+          content: string;
+          created_at?: string | null;
+          id?: string;
+          likes_count?: number | null;
+          parent_id?: string | null;
+          root_comment_id?: string | null;
+          updated_at?: string | null;
+          user_id: string;
+        };
         Update: {
-          cat_id?: string
-          content?: string
-          created_at?: string | null
-          id?: string
-          likes_count?: number | null
-          parent_id?: string | null
-          root_comment_id?: string | null
-          updated_at?: string | null
-          user_id?: string
-        }
+          cat_id?: string;
+          content?: string;
+          created_at?: string | null;
+          id?: string;
+          likes_count?: number | null;
+          parent_id?: string | null;
+          root_comment_id?: string | null;
+          updated_at?: string | null;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "comments_cat_id_fkey"
-            columns: ["cat_id"]
-            isOneToOne: false
-            referencedRelation: "cats"
-            referencedColumns: ["id"]
+            foreignKeyName: "comments_cat_id_fkey";
+            columns: ["cat_id"];
+            isOneToOne: false;
+            referencedRelation: "cats";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "comments_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "comments"
-            referencedColumns: ["id"]
+            foreignKeyName: "comments_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "comments";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "comments_root_comment_id_fkey"
-            columns: ["root_comment_id"]
-            isOneToOne: false
-            referencedRelation: "comments"
-            referencedColumns: ["id"]
+            foreignKeyName: "comments_root_comment_id_fkey";
+            columns: ["root_comment_id"];
+            isOneToOne: false;
+            referencedRelation: "comments";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "comments_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
+            foreignKeyName: "comments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       tags: {
         Row: {
-          color: string
-          created_at: string | null
-          id: string
-          name: string
-          updated_at: string | null
-        }
+          color: string;
+          created_at: string | null;
+          id: string;
+          name: string;
+          updated_at: string | null;
+        };
         Insert: {
-          color?: string
-          created_at?: string | null
-          id?: string
-          name: string
-          updated_at?: string | null
-        }
+          color?: string;
+          created_at?: string | null;
+          id?: string;
+          name: string;
+          updated_at?: string | null;
+        };
         Update: {
-          color?: string
-          created_at?: string | null
-          id?: string
-          name?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
+          color?: string;
+          created_at?: string | null;
+          id?: string;
+          name?: string;
+          updated_at?: string | null;
+        };
+        Relationships: [];
+      };
       universities: {
         Row: {
-          created_at: string | null
-          id: string
-          name: string
-          updated_at: string | null
-        }
+          created_at: string | null;
+          id: string;
+          name: string;
+          updated_at: string | null;
+        };
         Insert: {
-          created_at?: string | null
-          id?: string
-          name: string
-          updated_at?: string | null
-        }
+          created_at?: string | null;
+          id?: string;
+          name: string;
+          updated_at?: string | null;
+        };
         Update: {
-          created_at?: string | null
-          id?: string
-          name?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
+          created_at?: string | null;
+          id?: string;
+          name?: string;
+          updated_at?: string | null;
+        };
+        Relationships: [];
+      };
       users: {
         Row: {
-          avatar_url: string | null
-          campus_id: string | null
-          created_at: string | null
-          email: string
-          id: string
-          is_active: boolean | null
-          is_admin: boolean | null
-          name: string
-          university_id: string | null
-          updated_at: string | null
-        }
+          avatar_url: string | null;
+          campus_id: string | null;
+          created_at: string | null;
+          email: string;
+          id: string;
+          is_active: boolean | null;
+          is_admin: boolean | null;
+          name: string;
+          university_id: string | null;
+          updated_at: string | null;
+        };
         Insert: {
-          avatar_url?: string | null
-          campus_id?: string | null
-          created_at?: string | null
-          email: string
-          id: string
-          is_active?: boolean | null
-          is_admin?: boolean | null
-          name: string
-          university_id?: string | null
-          updated_at?: string | null
-        }
+          avatar_url?: string | null;
+          campus_id?: string | null;
+          created_at?: string | null;
+          email: string;
+          id: string;
+          is_active?: boolean | null;
+          is_admin?: boolean | null;
+          name: string;
+          university_id?: string | null;
+          updated_at?: string | null;
+        };
         Update: {
-          avatar_url?: string | null
-          campus_id?: string | null
-          created_at?: string | null
-          email?: string
-          id?: string
-          is_active?: boolean | null
-          is_admin?: boolean | null
-          name?: string
-          university_id?: string | null
-          updated_at?: string | null
-        }
+          avatar_url?: string | null;
+          campus_id?: string | null;
+          created_at?: string | null;
+          email?: string;
+          id?: string;
+          is_active?: boolean | null;
+          is_admin?: boolean | null;
+          name?: string;
+          university_id?: string | null;
+          updated_at?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "users_campus_id_fkey"
-            columns: ["campus_id"]
-            isOneToOne: false
-            referencedRelation: "campuses"
-            referencedColumns: ["id"]
+            foreignKeyName: "users_campus_id_fkey";
+            columns: ["campus_id"];
+            isOneToOne: false;
+            referencedRelation: "campuses";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "users_university_id_fkey"
-            columns: ["university_id"]
-            isOneToOne: false
-            referencedRelation: "universities"
-            referencedColumns: ["id"]
+            foreignKeyName: "users_university_id_fkey";
+            columns: ["university_id"];
+            isOneToOne: false;
+            referencedRelation: "universities";
+            referencedColumns: ["id"];
           },
-        ]
-      }
-    }
+        ];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
-      get_cat_by_id: {
-        Args: { p_cat_id: string }
+      add_comment: {
+        Args: {
+          p_cat_id: string;
+          p_content: string;
+          p_parent_id?: string;
+          p_root_id?: string;
+        };
         Returns: {
-          campus: Json
-          campus_id: string
-          cover_images: Json
-          created_at: string
-          created_by: string
-          created_by_user: Json
-          description: string
-          gender: Database["public"]["Enums"]["cat_gender"]
-          id: string
-          is_liked: boolean
-          is_neutered: boolean
-          last_active_at: string
-          likes_count: number
-          location_name: string
-          name: string
-          status: Database["public"]["Enums"]["cat_status"]
-          tags: Json
-          university: Json
-          university_id: string
-          updated_at: string
-        }[]
-      }
+          content: string;
+          created_at: string;
+          id: string;
+          user_info: Json;
+        }[];
+      };
+      get_cat_by_id: {
+        Args: { p_cat_id: string };
+        Returns: {
+          campus: Json;
+          campus_id: string;
+          cover_images: Json;
+          created_at: string;
+          created_by: string;
+          created_by_user: Json;
+          description: string;
+          gender: Database["public"]["Enums"]["cat_gender"];
+          id: string;
+          is_liked: boolean;
+          is_neutered: boolean;
+          last_active_at: string;
+          likes_count: number;
+          location_name: string;
+          name: string;
+          status: Database["public"]["Enums"]["cat_status"];
+          tags: Json;
+          university: Json;
+          university_id: string;
+          updated_at: string;
+        }[];
+      };
       get_cats_with_stats:
         | {
-            Args: { p_limit?: number; p_offset?: number }
+            Args: { p_limit?: number; p_offset?: number };
             Returns: {
-              campus: Json
-              campus_id: string
-              cover_images: Json
-              created_at: string
-              created_by: string
-              created_by_user: Json
-              description: string
-              gender: Database["public"]["Enums"]["cat_gender"]
-              id: string
-              is_liked: boolean
-              is_neutered: boolean
-              last_active_at: string
-              likes_count: number
-              location_name: string
-              name: string
-              status: Database["public"]["Enums"]["cat_status"]
-              tags: Json
-              university: Json
-              university_id: string
-              updated_at: string
-            }[]
+              campus: Json;
+              campus_id: string;
+              cover_images: Json;
+              created_at: string;
+              created_by: string;
+              created_by_user: Json;
+              description: string;
+              gender: Database["public"]["Enums"]["cat_gender"];
+              id: string;
+              is_liked: boolean;
+              is_neutered: boolean;
+              last_active_at: string;
+              likes_count: number;
+              location_name: string;
+              name: string;
+              status: Database["public"]["Enums"]["cat_status"];
+              tags: Json;
+              university: Json;
+              university_id: string;
+              updated_at: string;
+            }[];
           }
         | {
-            Args: { p_campus_id?: string; p_limit?: number; p_offset?: number }
+            Args: { p_campus_id?: string; p_limit?: number; p_offset?: number };
             Returns: {
-              campus: Json
-              campus_id: string
-              cover_images: Json
-              created_at: string
-              created_by: string
-              created_by_user: Json
-              description: string
-              gender: Database["public"]["Enums"]["cat_gender"]
-              id: string
-              is_liked: boolean
-              is_neutered: boolean
-              last_active_at: string
-              likes_count: number
-              location_name: string
-              name: string
-              status: Database["public"]["Enums"]["cat_status"]
-              tags: Json
-              university: Json
-              university_id: string
-              updated_at: string
-            }[]
-          }
+              campus: Json;
+              campus_id: string;
+              cover_images: Json;
+              created_at: string;
+              created_by: string;
+              created_by_user: Json;
+              description: string;
+              gender: Database["public"]["Enums"]["cat_gender"];
+              id: string;
+              is_liked: boolean;
+              is_neutered: boolean;
+              last_active_at: string;
+              likes_count: number;
+              location_name: string;
+              name: string;
+              status: Database["public"]["Enums"]["cat_status"];
+              tags: Json;
+              university: Json;
+              university_id: string;
+              updated_at: string;
+            }[];
+          };
+      get_comments_with_stats: {
+        Args: { p_cat_id?: string; p_root_comment_id?: string };
+        Returns: {
+          content: string;
+          created_at: string;
+          id: string;
+          is_liked: boolean;
+          likes_count: number;
+          parent_id: string;
+          reply_to_user: Json;
+          root_comment_id: string;
+          user_id: string;
+          user_info: Json;
+        }[];
+      };
       toggle_cat_like: {
-        Args: { p_cat_id: string }
+        Args: { p_cat_id: string };
         Returns: {
-          is_liked: boolean
-          likes_count: number
-        }[]
-      }
+          is_liked: boolean;
+          likes_count: number;
+        }[];
+      };
       toggle_comment_like: {
-        Args: { p_comment_id: string }
+        Args: { p_comment_id: string };
         Returns: {
-          is_liked: boolean
-          likes_count: number
-        }[]
-      }
+          is_liked: boolean;
+          likes_count: number;
+        }[];
+      };
       update_cat_location: {
-        Args: { p_cat_id: string; p_location_name: string }
+        Args: { p_cat_id: string; p_location_name: string };
         Returns: {
-          location_name: string
-        }[]
-      }
-    }
+          location_name: string;
+        }[];
+      };
+    };
     Enums: {
-      cat_gender: "male" | "female" | "unknown"
-      cat_status: "campus" | "reserved" | "graduated" | "deceased"
-    }
+      cat_gender: "male" | "female" | "unknown";
+      cat_status: "campus" | "reserved" | "graduated" | "deceased";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
@@ -571,95 +603,95 @@ export type Tables<
         DefaultSchema["Views"])
     ? (DefaultSchema["Tables"] &
         DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -668,4 +700,4 @@ export const Constants = {
       cat_status: ["campus", "reserved", "graduated", "deceased"],
     },
   },
-} as const
+} as const;

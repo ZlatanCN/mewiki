@@ -16,15 +16,9 @@ import {
   KeyboardController,
 } from "react-native-keyboard-controller";
 import { useMessage } from "@/components/ui/message";
-import {
-  useAddComment,
-  useComments,
-  useReplyName,
-  useCommentLike,
-} from "@/hooks";
 import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
-import { Comment } from "@/types/comment";
+import { CommentWithStats } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { StatusBadge } from "@/components/cat/status-badge";
 import { TagItem } from "@/components/cat/tag-item";
@@ -35,9 +29,11 @@ import { LikeButton } from "@/components/ui/like-button";
 import { useCat, useCatLike } from "@/hooks/cat";
 import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
+import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
+import { User } from "@/types/user";
 
 type CatDetailPageState = {
-  replyingTo: string | null;
+  replyingTo: CommentWithStats | null;
 };
 
 const CatDetailPage = () => {
@@ -48,19 +44,15 @@ const CatDetailPage = () => {
     replyingTo: null,
   });
   const { data: cat, isLoading: catLoading } = useCat(id);
-  const {
-    data: comments,
-    isLoading: commentsLoading,
-    refetch: refetchComments,
-  } = useComments(id);
-  const addCommentMutation = useAddComment();
+  const { data: comments, isLoading: commentsLoading } = useComments(id);
+  const addCommentMutation = useAddComment(id);
   const toggleLikeMutation = useCatLike(id);
   const toggleCommentLikeMutation = useCommentLike(id);
   const { handleSubmit, setValue, reset, watch } = useForm<CommentForm>({
     resolver: zodResolver(commentSchema),
   });
-  const replyingToName = useReplyName(state.replyingTo, comments ?? []);
 
+  const replyingToName = (state.replyingTo?.user_info as unknown as User)?.name;
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
   const contentValue = watch("content");
@@ -68,11 +60,10 @@ const CatDetailPage = () => {
   const onSubmit = async (values: CommentForm) => {
     try {
       await addCommentMutation.mutateAsync({
-        catId: id,
-        form: {
-          ...values,
-          parent_id: state.replyingTo ?? undefined,
-        },
+        content: values.content,
+        // 根据 RPC 要求传递父级和根级 ID
+        parentId: state.replyingTo?.id,
+        rootId: state.replyingTo?.root_comment_id || state.replyingTo?.id,
       });
       await KeyboardController.dismiss();
       reset({ content: "" });
@@ -86,10 +77,10 @@ const CatDetailPage = () => {
     }
   };
 
-  const handleReply = (comment: Comment) => {
+  const handleReply = (comment: CommentWithStats) => {
     setState((prevState) => ({
       ...prevState,
-      replyingTo: comment.id,
+      replyingTo: comment,
     }));
     setValue("parent_id", comment.id);
   };
@@ -99,7 +90,7 @@ const CatDetailPage = () => {
   };
 
   const handleCommentLike = async (
-    comment: Comment,
+    comment: CommentWithStats,
     rootCommentId?: string | null,
   ) => {
     try {
@@ -207,7 +198,7 @@ const CatDetailPage = () => {
           </View>
 
           {comments && comments.length > 0 ? (
-            comments.map((comment: Comment) => (
+            comments.map((comment: CommentWithStats) => (
               <CommentItem
                 comment={comment}
                 key={comment.id}

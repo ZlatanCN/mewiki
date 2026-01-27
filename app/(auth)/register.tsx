@@ -17,8 +17,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMessage } from "@/components/ui/message";
 import { REGISTER_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
-import { useUniversities, useCampuses } from "@/hooks";
 import { useRegister } from "@/hooks/auth";
+import { useCampuses, useUniversities } from "@/hooks/location";
 
 const RegisterPage = () => {
   const router = useRouter();
@@ -29,16 +29,12 @@ const RegisterPage = () => {
   const confirmPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
   const [state, setState] = useState<{
-    selectedUniversity: string | null;
     openUniversity: boolean;
     openCampus: boolean;
   }>({
-    selectedUniversity: null,
     openUniversity: false,
     openCampus: false,
   });
-  const { data: universities } = useUniversities();
-  const { data: campuses } = useCampuses(state.selectedUniversity);
   const {
     control,
     handleSubmit,
@@ -57,14 +53,15 @@ const RegisterPage = () => {
       campusId: "",
     },
   });
+  const watchUniversityId = watch("universityId");
   const { mutate: register, isPending } = useRegister();
+  const { data: universities } = useUniversities();
+  const { data: campuses } = useCampuses(watchUniversityId);
 
   const colors =
     colorScheme === "dark" ? REGISTER_THEME.dark : REGISTER_THEME.light;
-  const watchUniversityId = watch("universityId");
 
   const onUniversityChange = (value: string) => {
-    setState((prev) => ({ ...prev, selectedUniversity: value }));
     setValue("universityId", value);
     setValue("campusId", "");
   };
@@ -257,7 +254,7 @@ const RegisterPage = () => {
                   setValue={(callback) => {
                     const newValue = callback(value);
                     onChange(newValue);
-                    if (newValue) onUniversityChange(newValue);
+                    onUniversityChange(newValue);
                   }}
                   style={[
                     styles.dropdown,

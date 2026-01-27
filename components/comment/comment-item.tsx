@@ -11,15 +11,16 @@ import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
 import { useState } from "react";
 import { ReplyItem } from "./reply-item";
-import { Comment } from "@/types/comment";
+import { CommentWithStats } from "@/types/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
-import { useReplies } from "@/hooks";
 import { LikeButton } from "@/components/ui/like-button";
+import { useReplies } from "@/hooks/comment";
+import { User } from "@/types/user";
 
 type CommentItemProps = {
-  comment: Comment;
-  onReply: (comment: Comment) => void;
-  onLike: (comment: Comment, rootCommentId?: string | null) => void;
+  comment: CommentWithStats;
+  onReply: (comment: CommentWithStats) => void;
+  onLike: (comment: CommentWithStats, rootCommentId?: string | null) => void;
 };
 
 const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
@@ -27,17 +28,20 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
   const [state, setState] = useState({
     isExpanded: false,
   });
-  const { data: replies, isLoading } = useReplies(comment.id);
+  const { data: replies, isLoading } = useReplies(
+    state.isExpanded ? comment.id : null,
+  );
 
   const theme =
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
+  const user = comment.user_info as User;
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: comment.user?.avatar_url }} style={styles.avatar} />
+      <Image source={{ uri: user?.avatar_url ?? "" }} style={styles.avatar} />
       <View style={styles.contentContainer}>
         <Text style={[styles.userName, { color: theme.content }]}>
-          {comment.user?.name ?? "匿名用户"}
+          {user?.name ?? "匿名用户"}
         </Text>
         <Text style={[styles.content, { color: theme.content }]}>
           {comment.content}
