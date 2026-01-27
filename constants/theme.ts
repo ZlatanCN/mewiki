@@ -269,6 +269,11 @@ const ADD_TAG_MODAL_THEME = {
   },
 } as const;
 
+const EXPANDABLE_TAG_LIST_THEME = {
+  light: { subtitle: "#636E72" },
+  dark: { subtitle: "#A0A0A0" },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -286,4 +291,5 @@ export {
   EDITABLE_LOCATION_THEME,
   TAG_ITEM_THEME,
   ADD_TAG_MODAL_THEME,
+  EXPANDABLE_TAG_LIST_THEME,
 };

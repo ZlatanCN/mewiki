@@ -12,7 +12,7 @@ import {
   useColorScheme,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useMessage } from "../ui/message";
 import { TagForm, tagSchema } from "@/lib/validations";
 import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
@@ -38,6 +38,7 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
   });
   const addTagMutation = useAddTag(catId);
   const colorScheme = useColorScheme();
+  const inputRef = useRef<TextInput>(null);
 
   const theme =
     colorScheme === "dark"
@@ -59,13 +60,21 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
   useEffect(() => {
     if (visible) {
       reset();
+
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 120); // 80~150 都可以，120 很稳
+
+      return () => clearTimeout(timer);
     }
   }, [reset, visible]);
 
   return (
     <Modal
-      transparent
       animationType="slide"
+      hardwareAccelerated={true}
+      statusBarTranslucent={true}
+      transparent={true}
       visible={visible}
       onRequestClose={onClose}
     >
@@ -90,11 +99,11 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
               render={({ field: { onChange, onBlur, value } }) => (
                 <View>
                   <TextInput
-                    autoFocus
                     editable={!addTagMutation.isPending}
                     maxLength={10}
                     placeholder="例如：话唠、亲人、干饭王"
                     placeholderTextColor={theme.inputPlaceholder}
+                    ref={inputRef}
                     returnKeyType="done"
                     style={[
                       styles.input,

@@ -33,6 +33,7 @@ import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
 import { UserWithStats } from "@/types/user";
 import { useAddTag } from "@/hooks/cat/use-add-cat-tag";
 import { AddTagModal } from "@/components/cat/add-tag-modal";
+import { ExpandableTagList } from "@/components/cat/expandable-tag-list";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
@@ -182,7 +183,7 @@ const CatDetailPage = () => {
           <EditableLocation cat={cat} />
 
           {/* 标签 */}
-          <View style={styles.tagsRow}>
+          <ExpandableTagList>
             {(cat.tags as unknown as Tag[])?.map((tag) => (
               <TagItem key={tag.id} tag={tag} />
             ))}
@@ -206,7 +207,7 @@ const CatDetailPage = () => {
                 }}
               />
             </TouchableOpacity>
-          </View>
+          </ExpandableTagList>
 
           {/* 描述 */}
           {cat.description && (

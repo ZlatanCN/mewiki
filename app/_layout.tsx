@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { StatusBar, useColorScheme, useWindowDimensions } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { StatusBar } from "expo-status-bar";
 import { MessageProvider } from "@/components/ui/message";
 import { queryClient } from "@/lib/react-query";
 import { useTanstackQueryManager } from "@/hooks";
@@ -10,15 +10,10 @@ import { useAuthListener } from "@/hooks/auth";
 const AppRoot = () => {
   useTanstackQueryManager();
   useAuthListener();
-  const colorScheme = useColorScheme();
-  const { width } = useWindowDimensions();
 
   return (
     <>
-      <StatusBar
-        barStyle={colorScheme === "dark" ? "light-content" : "dark-content"}
-        hidden={width >= 600}
-      />
+      <StatusBar />
       <Stack
         screenOptions={{
           headerShown: false,
