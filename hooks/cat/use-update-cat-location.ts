@@ -92,23 +92,35 @@ const useUpdateCatLocation = (
     onSettled: async (data, error) => {
       if (error) {
         onError?.(error);
+        return;
       }
 
-      // 如果成功，直接用 RPC 返回的权威数据更新缓存，
-      // 这样可以避免立刻触发 invalidateQueries 导致的全量重新加载
-      if (data) {
+      if (data && data.location_name) {
         onSuccess?.(data);
 
-        // 精准更新详情页缓存
+        // ✅ 1. 更新详情页缓存
         queryClient.setQueryData<CatWithStats>(["cat", catId], (old) =>
           old ? { ...old, location_name: data.location_name } : old,
         );
+
+        // ✅ 2. 必须同步更新列表页缓存，否则回到列表页看到的还是旧的/空的
+        queryClient.setQueriesData<InfiniteData<CatWithStats[]>>(
+          { queryKey: ["cats"] }, // 只要前缀匹配即可
+          (old) => {
+            if (!old) return old;
+            return {
+              ...old,
+              pages: old.pages.map((page) =>
+                page.map((cat) =>
+                  cat.id === catId
+                    ? { ...cat, location_name: data.location_name }
+                    : cat,
+                ),
+              ),
+            };
+          },
+        );
       }
-
-      // 权衡：如果你觉得位置更新不会影响排序，可以不用 invalidate(["cats"])
-      // 这样能节省大量流量和提升响应速度
-      // await queryClient.invalidateQueries({ queryKey: ["cat", catId] });
-
       onSettled?.();
     },
   });

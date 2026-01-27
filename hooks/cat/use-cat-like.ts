@@ -1,19 +1,11 @@
-import {
-  InfiniteData,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toggleCatLike } from "@/services/cats";
 import { CatWithStats } from "@/types/cat";
 
-type UseCatLikeOptions = {
-  syncWithList?: boolean;
-};
-
-const useCatLike = (catId: string, options: UseCatLikeOptions = {}) => {
-  const { syncWithList = true } = options;
+const useCatLike = (catId: string) => {
   const queryClient = useQueryClient();
 
+  // 统一的状态转换逻辑
   const toggleState = <
     T extends { is_liked: boolean; likes_count: number | null },
   >(
@@ -21,28 +13,28 @@ const useCatLike = (catId: string, options: UseCatLikeOptions = {}) => {
   ): T => ({
     ...item,
     is_liked: !item.is_liked,
-    likes_count: (item.likes_count ?? 0) + (item.is_liked ? -1 : 1),
+    likes_count: Math.max(
+      0,
+      (item.likes_count ?? 0) + (item.is_liked ? -1 : 1),
+    ),
   });
 
   return useMutation({
     mutationFn: () => toggleCatLike(catId),
-    onMutate: async () => {
-      // 1. 取消正在进行的请求，避免覆盖乐观更新
-      await queryClient.cancelQueries({ queryKey: ["cat", catId] });
-      if (syncWithList) {
-        await queryClient.cancelQueries({ queryKey: ["cats"] });
-      }
 
-      // 2. 保存旧状态快照
+    onMutate: async () => {
+      // 1. 取消所有相关查询，防止覆盖乐观更新
+      await queryClient.cancelQueries({ queryKey: ["cats"] });
+      await queryClient.cancelQueries({ queryKey: ["cat", catId] });
+
+      // 2. 获取快照用于回滚
       const previousCat = queryClient.getQueryData<CatWithStats>([
         "cat",
         catId,
       ]);
-      const previousCats = queryClient.getQueryData<
-        InfiniteData<CatWithStats[]>
-      >(["cats"]);
+      const allListQueries = queryClient.getQueriesData({ queryKey: ["cats"] });
 
-      // 3. 乐观更新：详情页数据
+      // 3. 乐观更新：详情页
       if (previousCat) {
         queryClient.setQueryData<CatWithStats>(
           ["cat", catId],
@@ -50,46 +42,50 @@ const useCatLike = (catId: string, options: UseCatLikeOptions = {}) => {
         );
       }
 
-      // 4. 乐观更新：无限滚动列表数据
-      if (syncWithList && previousCats) {
-        queryClient.setQueryData<InfiniteData<CatWithStats[]>>(
-          ["cats"],
-          (old) => {
-            if (!old) return old;
-            return {
-              ...old,
-              pages: old.pages.map((page) =>
-                page.map((cat) => (cat.id === catId ? toggleState(cat) : cat)),
-              ),
-            };
-          },
-        );
-      }
+      // 4. 乐观更新：所有匹配的列表（处理分页和筛选）
+      allListQueries.forEach(([queryKey, oldData]: [any, any]) => {
+        if (oldData?.pages) {
+          queryClient.setQueryData(queryKey, (old: any) => ({
+            ...old,
+            pages: old.pages.map((page: any) => {
+              // 兼容 [cat1, cat2] 数组结构或 { data: [cat1, cat2] } 结构
+              const isArrayPage = Array.isArray(page);
+              const items = isArrayPage ? page : page.data;
 
-      return { previousCat, previousCats };
+              const updatedItems = items.map((cat: CatWithStats) =>
+                cat.id === catId ? toggleState(cat) : cat,
+              );
+
+              return isArrayPage
+                ? updatedItems
+                : { ...page, data: updatedItems };
+            }),
+          }));
+        }
+      });
+
+      return { previousCat, allListQueries };
     },
-
-    // 5. 如果失败，回滚到之前保存的快照
     onError: (_, __, context) => {
+      // 5. 错误回滚
       if (context?.previousCat) {
         queryClient.setQueryData(["cat", catId], context.previousCat);
       }
-      if (syncWithList && context?.previousCats) {
-        queryClient.setQueryData(["cats"], context.previousCats);
-      }
+      context?.allListQueries?.forEach(([queryKey, previousData]) => {
+        queryClient.setQueryData(queryKey, previousData);
+      });
     },
-
-    // 6. 结束后同步最新数据（或者直接用 RPC 返回的结果更新缓存，更省流量）
     onSettled: (newStats) => {
+      // 6. 用 RPC 返回的真实数据同步（确保 count 绝对准确）
       if (newStats) {
-        // 使用 RPC 返回的真实 stats 更新缓存，这样就不需要重新请求后端了（invalidate）
+        // 同步详情
         queryClient.setQueryData<CatWithStats>(["cat", catId], (old) =>
           old ? { ...old, ...newStats } : old,
         );
-      }
 
-      // 如果你担心数据不一致，也可以保留这一行：
-      // queryClient.invalidateQueries({ queryKey: ["cat", catId] });
+        // 同步列表（可选：如果你希望列表也绝对同步，可以再次遍历 allListQueries）
+        // 但通常乐观更新已经足够，除非后端有其他复杂的计分逻辑
+      }
     },
   });
 };

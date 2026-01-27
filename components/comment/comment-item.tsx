@@ -35,17 +35,20 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
   const theme =
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
   const user = comment.user_info as UserWithStats;
+  const hasReplies = comment.reply_count > 0 || (replies && replies.length > 0);
 
   return (
     <View style={styles.container}>
       <Image source={{ uri: user?.avatar_url ?? "" }} style={styles.avatar} />
       <View style={styles.contentContainer}>
-        <Text style={[styles.userName, { color: theme.content }]}>
-          {user?.name ?? "匿名用户"}
-        </Text>
-        <Text style={[styles.content, { color: theme.content }]}>
-          {comment.content}
-        </Text>
+        <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(comment)}>
+          <Text style={[styles.userName, { color: theme.content }]}>
+            {user?.name ?? "匿名用户"}
+          </Text>
+          <Text style={[styles.content, { color: theme.content }]}>
+            {comment.content}
+          </Text>
+        </TouchableOpacity>
         <View style={styles.metaRow}>
           <Text style={[styles.time, { color: theme.time }]}>
             {formatDistanceToNow(new Date(comment.created_at), {
@@ -53,11 +56,22 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
               locale: zhCN,
             })}
           </Text>
-          <TouchableOpacity onPress={() => onReply(comment)}>
-            <Text style={[styles.actionText, { color: theme.actionText }]}>
-              回复
-            </Text>
-          </TouchableOpacity>
+          {hasReplies && (
+            <TouchableOpacity
+              onPress={() =>
+                setState((prevState) => ({
+                  ...prevState,
+                  isExpanded: !prevState.isExpanded,
+                }))
+              }
+            >
+              <Text style={[styles.actionText, { color: theme.actionText }]}>
+                {state.isExpanded
+                  ? "收起回复"
+                  : `查看回复(${comment.reply_count})`}
+              </Text>
+            </TouchableOpacity>
+          )}
           <LikeButton
             count={comment.likes_count}
             liked={comment.is_liked}
@@ -65,22 +79,6 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
             onToggle={() => onLike(comment)}
           />
         </View>
-
-        {replies && replies.length > 0 && (
-          <TouchableOpacity
-            onPress={() =>
-              setState((prevState) => ({
-                ...prevState,
-                isExpanded: !prevState.isExpanded,
-              }))
-            }
-          >
-            <Text style={[styles.actionText, { color: theme.actionText }]}>
-              {state.isExpanded ? "收起回复" : `查看回复(${replies.length})`}
-            </Text>
-          </TouchableOpacity>
-        )}
-
         {state.isExpanded && (
           <View
             style={[

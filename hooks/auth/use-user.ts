@@ -5,7 +5,7 @@ const useUser = () => {
   return useQuery({
     queryKey: ["auth-user"],
     queryFn: getCurrentUser,
-    staleTime: Infinity, // 用户信息通常不需要频繁自动刷新
+    staleTime: 0, // 用户信息通常不需要频繁自动刷新
   });
 };
 

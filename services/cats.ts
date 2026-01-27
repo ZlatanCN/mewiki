@@ -7,7 +7,7 @@ const getCats = async ({
   const { data, error } = await supabase.rpc("get_cats_with_stats", {
     p_limit: 20,
     p_offset: pageParam * 20,
-    p_campus_id: campusId || null,
+    p_campus_id: campusId || undefined,
   });
 
   if (error) {
@@ -51,7 +51,7 @@ const updateCatLocation = async (catId: string, locationName: string) => {
     throw error;
   }
 
-  return { location_name: data[0].location_name };
+  return { location_name: data[0].updated_location_name };
 };
 
 export { getCats, getCatById, toggleCatLike, updateCatLocation };

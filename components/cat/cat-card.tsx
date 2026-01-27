@@ -11,17 +11,18 @@ import { StatusBadge } from "./status-badge";
 import { CatImage, CatWithStats } from "@/types/cat";
 import { LikeButton } from "@/components/ui/like-button";
 import { CAT_CARD_THEME } from "@/constants/theme";
+import { useCatLike } from "@/hooks/cat";
 
 const DEFAULT_IMAGE = require("@/assets/images/icon.png");
 
 type CatCardProps = {
   cat: CatWithStats;
-  onLike: (catId: string) => void;
 };
 
-const CatCard = ({ cat, onLike }: CatCardProps) => {
+const CatCard = ({ cat }: CatCardProps) => {
   const router = useRouter();
   const colorScheme = useColorScheme();
+  const toggleLikeMutation = useCatLike(cat.id);
 
   const theme =
     colorScheme === "dark" ? CAT_CARD_THEME.dark : CAT_CARD_THEME.light;
@@ -59,7 +60,12 @@ const CatCard = ({ cat, onLike }: CatCardProps) => {
           <LikeButton
             count={cat.likes_count}
             liked={cat.is_liked}
-            onToggle={() => onLike(cat.id)}
+            onToggle={() => {
+              if (toggleLikeMutation.isPending) {
+                return;
+              }
+              toggleLikeMutation.mutate();
+            }}
           />
         </View>
       </View>

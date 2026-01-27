@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string | null;
           id: string;
+          is_active: boolean | null;
           name: string;
           university_id: string;
           updated_at: string | null;
@@ -25,6 +26,7 @@ export type Database = {
         Insert: {
           created_at?: string | null;
           id?: string;
+          is_active?: boolean | null;
           name: string;
           university_id: string;
           updated_at?: string | null;
@@ -32,6 +34,7 @@ export type Database = {
         Update: {
           created_at?: string | null;
           id?: string;
+          is_active?: boolean | null;
           name?: string;
           university_id?: string;
           updated_at?: string | null;
@@ -126,19 +129,16 @@ export type Database = {
       cat_tags: {
         Row: {
           cat_id: string;
-          created_at: string | null;
           id: string;
           tag_id: string;
         };
         Insert: {
           cat_id: string;
-          created_at?: string | null;
           id?: string;
           tag_id: string;
         };
         Update: {
           cat_id?: string;
-          created_at?: string | null;
           id?: string;
           tag_id?: string;
         };
@@ -170,7 +170,7 @@ export type Database = {
           is_neutered: boolean;
           last_active_at: string | null;
           likes_count: number | null;
-          location_name: string;
+          location_name: string | null;
           name: string;
           status: Database["public"]["Enums"]["cat_status"];
           university_id: string | null;
@@ -186,7 +186,7 @@ export type Database = {
           is_neutered?: boolean;
           last_active_at?: string | null;
           likes_count?: number | null;
-          location_name: string;
+          location_name?: string | null;
           name: string;
           status?: Database["public"]["Enums"]["cat_status"];
           university_id?: string | null;
@@ -202,7 +202,7 @@ export type Database = {
           is_neutered?: boolean;
           last_active_at?: string | null;
           likes_count?: number | null;
-          location_name?: string;
+          location_name?: string | null;
           name?: string;
           status?: Database["public"]["Enums"]["cat_status"];
           university_id?: string | null;
@@ -361,18 +361,21 @@ export type Database = {
         Row: {
           created_at: string | null;
           id: string;
+          is_active: boolean | null;
           name: string;
           updated_at: string | null;
         };
         Insert: {
           created_at?: string | null;
           id?: string;
+          is_active?: boolean | null;
           name: string;
           updated_at?: string | null;
         };
         Update: {
           created_at?: string | null;
           id?: string;
+          is_active?: boolean | null;
           name?: string;
           updated_at?: string | null;
         };
@@ -491,57 +494,31 @@ export type Database = {
           updated_at: string;
         }[];
       };
-      get_cats_with_stats:
-        | {
-            Args: { p_limit?: number; p_offset?: number };
-            Returns: {
-              campus: Json;
-              campus_id: string;
-              cover_images: Json;
-              created_at: string;
-              created_by: string;
-              created_by_user: Json;
-              description: string;
-              gender: Database["public"]["Enums"]["cat_gender"];
-              id: string;
-              is_liked: boolean;
-              is_neutered: boolean;
-              last_active_at: string;
-              likes_count: number;
-              location_name: string;
-              name: string;
-              status: Database["public"]["Enums"]["cat_status"];
-              tags: Json;
-              university: Json;
-              university_id: string;
-              updated_at: string;
-            }[];
-          }
-        | {
-            Args: { p_campus_id?: string; p_limit?: number; p_offset?: number };
-            Returns: {
-              campus: Json;
-              campus_id: string;
-              cover_images: Json;
-              created_at: string;
-              created_by: string;
-              created_by_user: Json;
-              description: string;
-              gender: Database["public"]["Enums"]["cat_gender"];
-              id: string;
-              is_liked: boolean;
-              is_neutered: boolean;
-              last_active_at: string;
-              likes_count: number;
-              location_name: string;
-              name: string;
-              status: Database["public"]["Enums"]["cat_status"];
-              tags: Json;
-              university: Json;
-              university_id: string;
-              updated_at: string;
-            }[];
-          };
+      get_cats_with_stats: {
+        Args: { p_campus_id?: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          campus: Json;
+          campus_id: string;
+          cover_images: Json;
+          created_at: string;
+          created_by: string;
+          created_by_user: Json;
+          description: string;
+          gender: Database["public"]["Enums"]["cat_gender"];
+          id: string;
+          is_liked: boolean;
+          is_neutered: boolean;
+          last_active_at: string;
+          likes_count: number;
+          location_name: string;
+          name: string;
+          status: Database["public"]["Enums"]["cat_status"];
+          tags: Json;
+          university: Json;
+          university_id: string;
+          updated_at: string;
+        }[];
+      };
       get_comments_with_stats: {
         Args: { p_cat_id?: string; p_root_comment_id?: string };
         Returns: {
@@ -551,6 +528,7 @@ export type Database = {
           is_liked: boolean;
           likes_count: number;
           parent_id: string;
+          reply_count: number;
           reply_to_user: Json;
           root_comment_id: string;
           user_id: string;
@@ -571,13 +549,7 @@ export type Database = {
           university_name: string;
         }[];
       };
-      toggle_cat_like: {
-        Args: { p_cat_id: string };
-        Returns: {
-          is_liked: boolean;
-          likes_count: number;
-        }[];
-      };
+      toggle_cat_like: { Args: { p_cat_id: string }; Returns: Json };
       toggle_comment_like: {
         Args: { p_comment_id: string };
         Returns: {
@@ -588,7 +560,7 @@ export type Database = {
       update_cat_location: {
         Args: { p_cat_id: string; p_location_name: string };
         Returns: {
-          location_name: string;
+          updated_location_name: string;
         }[];
       };
     };

@@ -30,22 +30,24 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
     <View style={styles.replyItem}>
       <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
       <View style={styles.contentContainer}>
-        <Text style={[styles.userName, { color: theme.content }]}>
-          {user.name ?? "匿名用户"}
-        </Text>
-        <Text style={[styles.content, { color: theme.content }]}>
-          {/* 直接根据 reply_to_user 是否存在来渲染前缀 */}
-          {replyTo && (
-            <>
-              <Text style={{ color: theme.time }}>回复 </Text>
-              <Text style={[styles.atMention, { color: theme.atMention }]}>
-                @{replyTo.name}
-              </Text>
-              <Text>：</Text>
-            </>
-          )}
-          {reply.content}
-        </Text>
+        <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(reply)}>
+          <Text style={[styles.userName, { color: theme.content }]}>
+            {user.name ?? "匿名用户"}
+          </Text>
+          <Text style={[styles.content, { color: theme.content }]}>
+            {/* 直接根据 reply_to_user 是否存在来渲染前缀 */}
+            {replyTo && (
+              <>
+                <Text style={{ color: theme.time }}>回复 </Text>
+                <Text style={[styles.atMention, { color: theme.atMention }]}>
+                  @{replyTo.name}
+                </Text>
+                <Text>：</Text>
+              </>
+            )}
+            {reply.content}
+          </Text>
+        </TouchableOpacity>
         <View style={styles.metaRow}>
           <Text style={[styles.time, { color: theme.time }]}>
             {formatDistanceToNow(new Date(reply.created_at), {
@@ -53,11 +55,6 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
               locale: zhCN,
             })}
           </Text>
-          <TouchableOpacity onPress={() => onReply(reply)}>
-            <Text style={[styles.actionText, { color: theme.actionText }]}>
-              回复
-            </Text>
-          </TouchableOpacity>
           <LikeButton
             count={reply.likes_count}
             liked={reply.is_liked}

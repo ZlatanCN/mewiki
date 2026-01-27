@@ -10,7 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { HOME_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
 import { RefreshIndicator } from "@/components/ui/refresh-indicator";
-import { useCatListLike, useCats } from "@/hooks/cat";
+import { useCats } from "@/hooks/cat";
 
 const HomePage = () => {
   const colorScheme = useColorScheme();
@@ -23,7 +23,6 @@ const HomePage = () => {
     isFetching,
     refetch,
   } = useCats();
-  const { mutate: toggleLike } = useCatListLike();
 
   const theme = colorScheme === "dark" ? HOME_THEME.dark : HOME_THEME.light;
   const cats = data?.pages.flat() ?? [];
@@ -62,9 +61,7 @@ const HomePage = () => {
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={refetch} />
         }
-        renderItem={({ item }) => (
-          <CatCard cat={item} onLike={(id) => toggleLike(id)} />
-        )}
+        renderItem={({ item }) => <CatCard cat={item} />}
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
       />

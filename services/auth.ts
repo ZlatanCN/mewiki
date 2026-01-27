@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase";
 import { LoginForm, RegisterForm } from "@/lib/validations";
-import { UserWithStats } from "@/types/user";
 
 const getCurrentUser = async () => {
   const {
@@ -19,12 +18,22 @@ const getCurrentUser = async () => {
 
   if (userError) {
     // 这里的逻辑处理：如果 Auth 有 Session 但 Public 表还没同步完成
+    console.error("RPC Error:", userError);
+    return null;
+  }
+
+  if (!userData || userData.length === 0) {
+    console.warn(
+      "检测到幽灵 Session：Auth 存在但 Public 表无数据。正在强制登出...",
+    );
+    // 关键动作：发现数据不一致，强制清除本地无效 Token
+    await supabase.auth.signOut();
     return null;
   }
 
   return {
     ...session.user,
-    ...(userData as unknown as UserWithStats),
+    ...userData[0],
   };
 };
 

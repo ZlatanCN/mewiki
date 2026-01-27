@@ -1,13 +1,8 @@
 import { Redirect } from "expo-router";
-import { ActivityIndicator } from "react-native";
 import { useUser } from "@/hooks/auth";
 
 const IndexPage = () => {
-  const { data: user, isLoading } = useUser();
-
-  if (isLoading) {
-    return <ActivityIndicator />;
-  }
+  const { data: user } = useUser();
 
   return user ? (
     <Redirect href="/(tabs)/home" />

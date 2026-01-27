@@ -1,12 +1,8 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { useAuth } from "@/contexts/auth-context";
 import { useLogout } from "@/hooks/auth/use-logout";
 
 export default function ProfilePage() {
-  const router = useRouter();
-  const { setIsAuthenticated } = useAuth();
   const { mutate: logout, isPending } = useLogout();
 
   const handleLogout = () => {

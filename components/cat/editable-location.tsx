@@ -74,21 +74,24 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
   };
 
   const handleSubmit = async () => {
-    if (isSubmittingRef.current) return;
-
-    if (state.tempValue.trim()) {
-      message.error("位置不能为空");
+    if (isSubmittingRef.current || updateLocationMutation.isPending) {
       return;
     }
 
-    if (state.tempValue.trim() === cat.location_name) {
+    const trimmedValue = state.tempValue.trim();
+    if (trimmedValue === "") {
+      message.error("位置不能为空");
+      setState((prevState) => ({ ...prevState, tempValue: cat.location_name }));
+      return;
+    }
+    if (trimmedValue === cat.location_name) {
       setState((prevState) => ({ ...prevState, isEditing: false }));
       await KeyboardController.dismiss();
       return;
     }
 
     isSubmittingRef.current = true;
-    updateLocationMutation.mutate(state.tempValue.trim());
+    updateLocationMutation.mutate(trimmedValue);
   };
 
   useEffect(() => {
@@ -126,7 +129,7 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
             onChangeText={(text) =>
               setState((prevState) => ({ ...prevState, tempValue: text }))
             }
-            onSubmitEditing={handleSubmit}
+            // onSubmitEditing={handleSubmit}
           />
         </View>
       ) : (

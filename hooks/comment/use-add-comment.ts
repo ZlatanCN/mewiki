@@ -27,19 +27,20 @@ const useAddComment = (catId: string) => {
       }
     },
 
-    onSuccess: async (data, variables) => {
-      // 3. 如果是顶级评论，直接刷新该猫咪的评论列表
-      if (!variables.rootId) {
-        await queryClient.invalidateQueries({ queryKey: ["comments", catId] });
-      } else {
-        // 4. 如果是回复，刷新该特定根评论下的回复列表
+    onSuccess: async (_, variables) => {
+      // 1. 刷新猫咪详情 (总数同步)
+      await queryClient.invalidateQueries({ queryKey: ["cat", catId] });
+
+      // 2. 核心：无论是否是回复，都刷新顶级评论列表
+      // 因为数据库会返回新的 reply_count，让“查看回复”按钮自动出现
+      await queryClient.invalidateQueries({ queryKey: ["comments", catId] });
+
+      // 3. 如果是回复，刷新该特定根评论下的回复列表
+      if (variables.rootId) {
         await queryClient.invalidateQueries({
           queryKey: ["replies", variables.rootId],
         });
       }
-
-      // 5. 同时使猫咪详情失效，因为评论数可能变了
-      await queryClient.invalidateQueries({ queryKey: ["cat", catId] });
     },
   });
 };
