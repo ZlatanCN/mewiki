@@ -5,7 +5,6 @@ import {
   StyleSheet,
   useColorScheme,
   RefreshControl,
-  ActivityIndicator,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
@@ -13,7 +12,6 @@ import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HOME_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
-import { RefreshIndicator } from "@/components/ui/refresh-indicator";
 import {
   FloatingSearchBar,
   FloatingSearchBarRef,
@@ -74,29 +72,37 @@ const HomePage = () => {
     );
   }
 
-  if (isLoading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator />
-      </View>
-    );
-  }
-
   return (
     <SafeAreaView
       edges={["top"]}
       style={[styles.container, { backgroundColor: theme.background }]}
     >
       <FlashList
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          // 当没有数据时，让容器占满可用高度
+          cats.length === 0 && { flexGrow: 1 },
+        ]}
         data={cats}
         keyboardDismissMode={"on-drag"}
         keyExtractor={(item) => item.id}
-        ListFooterComponent={
-          hasNextPage ? <RefreshIndicator refreshing={isFetching} /> : null
+        ListEmptyComponent={
+          // 只有在加载完成且确实没数据时才显示
+          !isLoading && !isFetching && cats.length === 0 ? (
+            <View style={styles.emptyWrapper}>
+              <Text style={styles.emptyEmoji}>🐾</Text>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                喵？竟然没有找到...
+              </Text>
+              <Text style={[styles.emptySub, { color: theme.placeholder }]}>
+                猫咪可能正躲在某个纸箱里睡觉呢，{"\n"}换个名字再呼唤它们吧。
+              </Text>
+            </View>
+          ) : null
         }
         ListHeaderComponent={
           <FloatingSearchBar
+            isSearching={isFetching}
             ref={searchBarRef}
             value={state.searchInput}
             onChangeText={handleSearchChange}
@@ -123,6 +129,26 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   errorContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   errorText: { color: "#FF4757" },
+  emptyWrapper: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyEmoji: {
+    fontSize: 48,
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  emptySub: {
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
+  },
 });
 
 export default HomePage;

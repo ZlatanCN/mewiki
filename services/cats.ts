@@ -41,6 +41,10 @@ const toggleCatLike = async (catId: string) => {
     throw error;
   }
 
+  if (!data || !Array.isArray(data) || data.length === 0) {
+    throw new Error("Failed to toggle cat like");
+  }
+
   return data[0];
 };
 

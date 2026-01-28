@@ -61,8 +61,16 @@ const REGISTER_THEME = {
 } as const;
 
 const HOME_THEME = {
-  light: { background: "#FFF8F3" },
-  dark: { background: "#1A1A2E" },
+  light: {
+    background: "#FFF8F3", // 温暖的奶油色
+    text: "#4A4A4A", // 深木炭色，比纯黑更柔和
+    placeholder: "#A0A0A0", // 中灰色，用于次要文本
+  },
+  dark: {
+    background: "#1A1A2E", // 深邃蓝背景
+    text: "#E0E0E0", // 浅灰色文字
+    placeholder: "#666666", // 暗灰色
+  },
 } as const;
 
 const CAT_CARD_THEME = {

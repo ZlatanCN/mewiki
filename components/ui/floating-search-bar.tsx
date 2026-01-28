@@ -11,6 +11,7 @@ import {
   Platform,
   UIManager,
   Pressable,
+  ActivityIndicator,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -25,6 +26,7 @@ type FloatingSearchBarProps = {
   onChangeText: (text: string) => void;
   placeholder?: string;
   ref?: Ref<FloatingSearchBarRef>;
+  isSearching: boolean;
 };
 
 if (
@@ -39,6 +41,7 @@ const FloatingSearchBar = ({
   onChangeText,
   placeholder = "搜索猫咪...",
   ref,
+  isSearching,
 }: FloatingSearchBarProps) => {
   const colorScheme = useColorScheme();
   const [state, setState] = useState({
@@ -144,7 +147,11 @@ const FloatingSearchBar = ({
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleClear}
           >
-            <Ionicons color={theme.clearIcon} name="close-circle" size={20} />
+            {isSearching ? (
+              <ActivityIndicator />
+            ) : (
+              <Ionicons color={theme.clearIcon} name="close-circle" size={20} />
+            )}
           </TouchableOpacity>
         )}
       </Pressable>
