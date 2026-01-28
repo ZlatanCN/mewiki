@@ -292,7 +292,7 @@ const EXPANDABLE_TAG_LIST_THEME = {
   dark: { subtitle: "#A0A0A0" },
 } as const;
 
-const FLOATING_SEARCH_BAR_THEME = {
+const SEARCH_BAR_THEME = {
   light: {
     // 采用与首页一致的淡橙暖色背景
     background: "#FFF8F3",
@@ -330,7 +330,7 @@ export {
   COMMENT_INPUT_THEME,
   CAT_DETAIL_THEME,
   EDITABLE_LOCATION_THEME,
-  FLOATING_SEARCH_BAR_THEME,
+  SEARCH_BAR_THEME,
   TAG_ITEM_THEME,
   ADD_TAG_MODAL_THEME,
   EXPANDABLE_TAG_LIST_THEME,

@@ -1,4 +1,4 @@
-import { useState, useRef, type Ref, useImperativeHandle } from "react";
+import { useState, useRef } from "react";
 
 import {
   TextInput,
@@ -6,8 +6,6 @@ import {
   StyleSheet,
   Animated,
   useColorScheme,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
   Platform,
   UIManager,
   Pressable,
@@ -15,17 +13,12 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
-import { FLOATING_SEARCH_BAR_THEME } from "@/constants/theme";
+import { SEARCH_BAR_THEME } from "@/constants/theme";
 
-type FloatingSearchBarRef = {
-  handleScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-};
-
-type FloatingSearchBarProps = {
+type SearchBarProps = {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
-  ref?: Ref<FloatingSearchBarRef>;
   isSearching: boolean;
 };
 
@@ -36,64 +29,20 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const FloatingSearchBar = ({
+const SearchBar = ({
   value,
   onChangeText,
   placeholder = "搜索猫咪...",
-  ref,
   isSearching,
-}: FloatingSearchBarProps) => {
+}: SearchBarProps) => {
   const colorScheme = useColorScheme();
   const [state, setState] = useState({
     searchValue: value,
   });
-  const translateY = useRef(new Animated.Value(0)).current;
-  const lastScrollY = useRef(0);
-  const isHidden = useRef(false);
   const inputRef = useRef<TextInput>(null);
 
   const theme =
-    colorScheme === "dark"
-      ? FLOATING_SEARCH_BAR_THEME.dark
-      : FLOATING_SEARCH_BAR_THEME.light;
-
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const currentY = event.nativeEvent.contentOffset.y;
-    const diff = currentY - lastScrollY.current;
-    if (currentY <= 0) {
-      // 在顶部时显示
-      if (isHidden.current) {
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-        isHidden.current = false;
-      }
-    } else if (diff > 5) {
-      // 向上滑动隐藏
-      if (!isHidden.current) {
-        Animated.timing(translateY, {
-          toValue: -100,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-        isHidden.current = true;
-      }
-    } else if (diff < -5) {
-      // 向下滑动显示
-      if (isHidden.current) {
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-        isHidden.current = false;
-      }
-    }
-
-    lastScrollY.current = currentY;
-  };
+    colorScheme === "dark" ? SEARCH_BAR_THEME.dark : SEARCH_BAR_THEME.light;
 
   const handleChangeText = (text: string) => {
     setState((prevState) => ({
@@ -111,20 +60,10 @@ const FloatingSearchBar = ({
     onChangeText("");
   };
 
-  useImperativeHandle(ref, () => ({
-    handleScroll,
-  }));
-
   return (
     <Animated.View
       pointerEvents={"box-none"}
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.background,
-          transform: [{ translateY }],
-        },
-      ]}
+      style={[styles.container, { backgroundColor: theme.background }]}
     >
       <Pressable
         style={[styles.expandedContainer, { borderColor: theme.border }]}
@@ -189,4 +128,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export { FloatingSearchBar, FloatingSearchBarRef };
+export { SearchBar };

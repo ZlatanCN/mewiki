@@ -77,10 +77,10 @@ const useCatLike = (catId: string) => {
     },
     onSettled: (newStats) => {
       // 6. 用 RPC 返回的真实数据同步（确保 count 绝对准确）
-      if (newStats && typeof newStats === "object") {
+      if (newStats) {
         // 同步详情
         queryClient.setQueryData<CatWithStats>(["cat", catId], (old) =>
-          old ? { ...old, ...(newStats as Partial<CatWithStats>) } : old,
+          old ? { ...old, ...newStats } : old,
         );
 
         // 同步列表（可选：如果你希望列表也绝对同步，可以再次遍历 allListQueries）
