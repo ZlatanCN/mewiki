@@ -15,6 +15,7 @@ import {
   KeyboardAvoidingView,
   KeyboardController,
 } from "react-native-keyboard-controller";
+import { Ionicons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
 import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
@@ -39,6 +40,16 @@ type CatDetailPageState = {
   openAddTagModal: boolean;
   tagEditMode: boolean;
 };
+
+const GENDER_MAP = {
+  male: { label: "弟弟", icon: "male" as const, colorKey: "male" },
+  female: { label: "妹妹", icon: "female" as const, colorKey: "female" },
+  unknown: {
+    label: "未知",
+    icon: "help-circle" as const,
+    colorKey: "neutral",
+  },
+} as const;
 
 const CatDetailPage = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -65,6 +76,14 @@ const CatDetailPage = () => {
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
   const contentValue = watch("content");
+  const genderInfo =
+    GENDER_MAP[cat?.gender as keyof typeof GENDER_MAP] || GENDER_MAP.unknown;
+  const genderBg =
+    colors[`${genderInfo.colorKey}Bg` as keyof typeof colors] ||
+    colors.neutralBg;
+  const genderColor =
+    colors[`${genderInfo.colorKey}Text` as keyof typeof colors] ||
+    colors.subtitle;
 
   const onSubmit = async (values: CommentForm) => {
     try {
@@ -175,6 +194,37 @@ const CatDetailPage = () => {
 
           {/* 位置 */}
           <EditableLocation cat={cat} />
+
+          {/* 基础属性行 (Gender & Neutered) */}
+          <View style={styles.attributesRow}>
+            {/* 性别 Chip (Gender) */}
+            <View style={[styles.attributeChip, { backgroundColor: genderBg }]}>
+              <Ionicons
+                color={
+                  colors[`${genderInfo.colorKey}Text` as keyof typeof colors] ||
+                  colors.subtitle
+                }
+                name={genderInfo.icon}
+                size={14}
+              />
+              <Text style={[styles.attributeText, { color: genderColor }]}>
+                {genderInfo.label}
+              </Text>
+            </View>
+
+            {/* 绝育 Chip (Is Neutered) */}
+            <View
+              style={[
+                styles.attributeChip,
+                { backgroundColor: colors.neutralBg },
+              ]}
+            >
+              <Ionicons color={colors.subtitle} name="medical" size={14} />
+              <Text style={[styles.attributeText, { color: colors.text }]}>
+                {cat.is_neutered ? "已绝育" : "未绝育"}
+              </Text>
+            </View>
+          </View>
 
           {/* 标签 */}
           <ExpandableTagList>
@@ -309,7 +359,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     lineHeight: 28,
   },
-
   tagsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -341,6 +390,23 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
+  },
+  attributesRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 16,
+  },
+  attributeChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    gap: 4,
+  },
+  attributeText: {
+    fontSize: 13,
+    fontWeight: "600",
   },
 });
 

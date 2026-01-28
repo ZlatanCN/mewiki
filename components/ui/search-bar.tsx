@@ -6,8 +6,6 @@ import {
   StyleSheet,
   Animated,
   useColorScheme,
-  Platform,
-  UIManager,
   Pressable,
   ActivityIndicator,
 } from "react-native";
@@ -21,13 +19,6 @@ type SearchBarProps = {
   placeholder?: string;
   isSearching: boolean;
 };
-
-if (
-  Platform.OS === "android" &&
-  UIManager.setLayoutAnimationEnabledExperimental
-) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 const SearchBar = ({
   value,

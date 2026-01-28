@@ -197,6 +197,7 @@ const COMMENT_INPUT_THEME = {
 
 const CAT_DETAIL_THEME = {
   light: {
+    // ... 你原有的
     background: "#FFF8F3",
     card: "#fff",
     text: "#2D3436",
@@ -208,6 +209,11 @@ const CAT_DETAIL_THEME = {
     inputBorder: "#E1E8ED",
     sendButton: "#FF6B6B",
     addTag: "#2D3436",
+    maleBg: "#E0F2FE",
+    maleText: "#0284C7",
+    femaleBg: "#FCE7F3",
+    femaleText: "#DB2777",
+    neutralBg: "#F1F5F9",
   },
   dark: {
     background: "#1A1A2E",
@@ -221,6 +227,11 @@ const CAT_DETAIL_THEME = {
     inputBorder: "#2D2D44",
     sendButton: "#FF6B6B",
     addTag: "#E8E8E8",
+    maleBg: "#0C4A6E",
+    maleText: "#7DD3FC",
+    femaleBg: "#701A75",
+    femaleText: "#F9A8D4",
+    neutralBg: "#334155",
   },
 } as const;
 
