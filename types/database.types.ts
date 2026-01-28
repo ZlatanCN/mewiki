@@ -496,6 +496,7 @@ export type Database = {
           likes_count: number;
           location_name: string;
           name: string;
+
           status: Database["public"]["Enums"]["cat_status"];
           tags: Json;
           university: Json;
@@ -504,7 +505,12 @@ export type Database = {
         }[];
       };
       get_cats_with_stats: {
-        Args: { p_campus_id?: string; p_limit?: number; p_offset?: number };
+        Args: {
+          p_campus_id?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_search?: string;
+        };
         Returns: {
           campus: Json;
           campus_id: string;

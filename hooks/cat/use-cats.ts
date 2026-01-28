@@ -3,17 +3,18 @@ import { getCats } from "@/services/cats";
 import { CatWithStats } from "@/types/cat";
 import { useUser } from "@/hooks/auth";
 
-const useCats = () => {
+const useCats = (search?: string) => {
   const { data: user, isLoading: isUserLoading } = useUser();
 
   const campusId = user?.campus_id;
 
   return useInfiniteQuery<CatWithStats[]>({
-    queryKey: ["cats", { campusId }],
+    queryKey: ["cats", { campusId, search }],
     queryFn: ({ pageParam = 0 }) =>
       getCats({
         pageParam: pageParam as number,
         campusId: campusId || undefined,
+        search,
       }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {

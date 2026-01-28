@@ -9,14 +9,22 @@ type DeleteTagVariables = {
 const useDeleteCatTag = (catId: string) => {
   const queryClient = useQueryClient();
 
-  return useMutation<boolean, Error, DeleteTagVariables, { previousCat: CatWithStats | undefined }>({
+  return useMutation<
+    boolean,
+    Error,
+    DeleteTagVariables,
+    { previousCat: CatWithStats | undefined }
+  >({
     mutationFn: ({ tagId }) => deleteCatTag(catId, tagId),
     onMutate: async (variables) => {
       // 1. 取消正在进行的重新获取
       await queryClient.cancelQueries({ queryKey: ["cat", catId] });
 
       // 2. 保存之前的值用于回滚
-      const previousCat = queryClient.getQueryData<CatWithStats>(["cat", catId]);
+      const previousCat = queryClient.getQueryData<CatWithStats>([
+        "cat",
+        catId,
+      ]);
 
       // 3. 乐观更新UI
       queryClient.setQueryData<CatWithStats>(["cat", catId], (old) => {

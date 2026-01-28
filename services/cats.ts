@@ -4,11 +4,13 @@ import { Tag } from "@/types/tag";
 const getCats = async ({
   pageParam = 0,
   campusId,
-}: { pageParam?: number; campusId?: string } = {}) => {
+  search,
+}: { pageParam?: number; campusId?: string; search?: string } = {}) => {
   const { data, error } = await supabase.rpc("get_cats_with_stats", {
     p_limit: 20,
     p_offset: pageParam * 20,
     p_campus_id: campusId || undefined,
+    p_search: search || undefined,
   });
 
   if (error) {

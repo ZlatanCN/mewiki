@@ -284,6 +284,29 @@ const EXPANDABLE_TAG_LIST_THEME = {
   dark: { subtitle: "#A0A0A0" },
 } as const;
 
+const FLOATING_SEARCH_BAR_THEME = {
+  light: {
+    // 采用与首页一致的淡橙暖色背景
+    background: "#FFF8F3",
+    icon: "#636E72",
+    placeholder: "#B2BEC3",
+    text: "#2D3436",
+    // 边框稍微加深一点，增强输入框的轮廓感
+    border: "#F1E1D5",
+    clearIcon: "#B2BEC3",
+  },
+  dark: {
+    // 采用与首页一致的深蓝色背景
+    background: "#1A1A2E",
+    icon: "#A0A0A0",
+    placeholder: "#636E72",
+    text: "#E8E8E8",
+    // 深色模式下的边框颜色
+    border: "#252545",
+    clearIcon: "#A0A0A0",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -299,6 +322,7 @@ export {
   COMMENT_INPUT_THEME,
   CAT_DETAIL_THEME,
   EDITABLE_LOCATION_THEME,
+  FLOATING_SEARCH_BAR_THEME,
   TAG_ITEM_THEME,
   ADD_TAG_MODAL_THEME,
   EXPANDABLE_TAG_LIST_THEME,
