@@ -48,7 +48,7 @@ const ExpandableTagList = ({
     setState((prevState) => ({
       ...prevState,
       contentHeight: height + 12,
-      shouldCollapse: height > maxHeight + 20,
+      shouldCollapse: height > maxHeight,
     }));
   };
 

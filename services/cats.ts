@@ -90,7 +90,7 @@ const deleteCatTag = async (catId: string, tagId: string) => {
     throw error;
   }
 
-  return data as boolean;
+  return data;
 };
 
 export {

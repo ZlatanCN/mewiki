@@ -1,11 +1,10 @@
 import { Tabs } from "expo-router";
-import { useColorScheme, useWindowDimensions } from "react-native";
+import { useColorScheme } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { TABS_THEME } from "@/constants/theme";
 
 const TabLayout = () => {
   const colorScheme = useColorScheme();
-  const { width } = useWindowDimensions();
 
   const theme = colorScheme === "dark" ? TABS_THEME.dark : TABS_THEME.light;
 
@@ -20,8 +19,8 @@ const TabLayout = () => {
           backgroundColor: theme.background,
           borderTopColor: theme.border,
         },
-        tabBarPosition: width < 600 ? "bottom" : "left",
-        tabBarVariant: width < 600 ? "uikit" : "material",
+        tabBarPosition: "bottom",
+        tabBarVariant: "uikit",
         tabBarLabelPosition: "below-icon",
       }}
     >
@@ -49,6 +48,7 @@ const TabLayout = () => {
               size={24}
             />
           ),
+          href: null,
         }}
       />
       <Tabs.Screen
@@ -62,6 +62,7 @@ const TabLayout = () => {
               size={24}
             />
           ),
+          href: null,
         }}
       />
       <Tabs.Screen

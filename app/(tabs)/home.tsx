@@ -4,6 +4,7 @@ import {
   StyleSheet,
   useColorScheme,
   RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -39,7 +40,7 @@ const HomePage = () => {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <Text>加载中...</Text>
+        <ActivityIndicator />
       </View>
     );
   }

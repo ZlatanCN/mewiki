@@ -6,7 +6,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   Keyboard,
 } from "react-native";
 import { useState } from "react";
@@ -185,25 +184,30 @@ const CatDetailPage = () => {
                 key={tag.id}
                 tag={tag}
                 onDelete={(tagId) => deleteTagMutation.mutate({ tagId })}
-                onLongPress={() =>
-                  setState((prevState) => ({ ...prevState, tagEditMode: true }))
-                }
+                onLongPress={() => {
+                  Keyboard.dismiss();
+                  setState((prevState) => ({
+                    ...prevState,
+                    tagEditMode: true,
+                  }));
+                }}
               />
             ))}
             <TagItem
-              onPress={() => {
-                Keyboard.dismiss();
-                setState((prevState) => ({
-                  ...prevState,
-                  openAddTagModal: true,
-                }));
-              }}
               tag={{
                 name: "+ 添加标签",
                 id: "添加标签",
                 color: colors.addTag,
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
+              }}
+              onPress={() => {
+                Keyboard.dismiss();
+                setState((prevState) => ({
+                  ...prevState,
+                  tagEditMode: false,
+                  openAddTagModal: true,
+                }));
               }}
             />
           </ExpandableTagList>
