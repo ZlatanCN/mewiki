@@ -27,7 +27,7 @@ import { EditableLocation } from "@/components/cat/editable-location";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
 import { LikeButton } from "@/components/ui/like-button";
-import { useCat, useCatLike } from "@/hooks/cat";
+import { useCat, useCatLike, useDeleteCatTag } from "@/hooks/cat";
 import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
 import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
@@ -38,6 +38,7 @@ import { ExpandableTagList } from "@/components/cat/expandable-tag-list";
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
   openAddTagModal: boolean;
+  tagEditMode: boolean;
 };
 
 const CatDetailPage = () => {
@@ -47,7 +48,9 @@ const CatDetailPage = () => {
   const [state, setState] = useState<CatDetailPageState>({
     replyingTo: null,
     openAddTagModal: false,
+    tagEditMode: false,
   });
+  const deleteTagMutation = useDeleteCatTag(id);
   const { data: cat, isLoading: catLoading } = useCat(id);
   const { data: comments } = useComments(id);
   const addCommentMutation = useAddComment(id);
@@ -144,6 +147,11 @@ const CatDetailPage = () => {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onScrollBeginDrag={() => {
+          if (state.tagEditMode) {
+            setState((prevState) => ({ ...prevState, tagEditMode: false }));
+          }
+        }}
       >
         {/* 图片轮播 */}
         <CatImageCarousel images={cat.cover_images as unknown as CatImage[]} />
@@ -172,28 +180,32 @@ const CatDetailPage = () => {
           {/* 标签 */}
           <ExpandableTagList>
             {(cat.tags as unknown as Tag[])?.map((tag) => (
-              <TagItem key={tag.id} tag={tag} />
+              <TagItem
+                isEditing={state.tagEditMode}
+                key={tag.id}
+                tag={tag}
+                onDelete={(tagId) => deleteTagMutation.mutate({ tagId })}
+                onLongPress={() =>
+                  setState((prevState) => ({ ...prevState, tagEditMode: true }))
+                }
+              />
             ))}
-            <TouchableOpacity
-              activeOpacity={0.6}
-              onPress={async () => {
+            <TagItem
+              onPress={() => {
                 Keyboard.dismiss();
                 setState((prevState) => ({
                   ...prevState,
                   openAddTagModal: true,
                 }));
               }}
-            >
-              <TagItem
-                tag={{
-                  name: "+ 添加标签",
-                  id: "添加标签",
-                  color: colors.addTag,
-                  created_at: new Date().toISOString(),
-                  updated_at: new Date().toISOString(),
-                }}
-              />
-            </TouchableOpacity>
+              tag={{
+                name: "+ 添加标签",
+                id: "添加标签",
+                color: colors.addTag,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              }}
+            />
           </ExpandableTagList>
 
           {/* 描述 */}

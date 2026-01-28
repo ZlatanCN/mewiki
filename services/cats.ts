@@ -77,4 +77,27 @@ const addCatTag = async (catId: string, tagName: string) => {
   return tags[0]; // 返回单个 Tag 对象给 Hook 层
 };
 
-export { getCats, getCatById, toggleCatLike, updateCatLocation, addCatTag };
+const deleteCatTag = async (catId: string, tagId: string) => {
+  const { data, error } = await supabase.rpc("remove_cat_tag", {
+    p_cat_id: catId,
+    p_tag_id: tagId,
+  });
+
+  if (error) {
+    if (error.message.includes("TAG_NOT_FOUND")) {
+      throw new Error("标签不存在或已被删除");
+    }
+    throw error;
+  }
+
+  return data as boolean;
+};
+
+export {
+  getCats,
+  getCatById,
+  toggleCatLike,
+  updateCatLocation,
+  addCatTag,
+  deleteCatTag,
+};

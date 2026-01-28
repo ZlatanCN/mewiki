@@ -232,8 +232,18 @@ const EDITABLE_LOCATION_THEME = {
 } as const;
 
 const TAG_ITEM_THEME = {
-  light: { opacity: "30" },
-  dark: { opacity: "80" },
+  light: {
+    opacity: "30",
+    deleteIcon: "#FF6B6B",
+    deleteIconBackground: "#fff",
+    deleteIconShadow: "rgba(0, 0, 0, 0.2)",
+  },
+  dark: {
+    opacity: "80",
+    deleteIcon: "#FF6B6B",
+    deleteIconBackground: "#1A1A2E",
+    deleteIconShadow: "rgba(0, 0, 0, 0.5)",
+  },
 } as const;
 
 const ADD_TAG_MODAL_THEME = {

@@ -558,6 +558,10 @@ export type Database = {
           university_name: string;
         }[];
       };
+      remove_cat_tag: {
+        Args: { p_cat_id: string; p_tag_id: string };
+        Returns: boolean;
+      };
       toggle_cat_like: { Args: { p_cat_id: string }; Returns: Json };
       toggle_comment_like: {
         Args: { p_comment_id: string };
