@@ -362,6 +362,54 @@ const EDITABLE_ATTRIBUTE_THEME = {
   },
 } as const;
 
+const PROFILE_THEME = {
+  light: {
+    container: "#FFF8F3",
+    card: "#FFFFFF",
+    headerBg: "#FFFFFF",
+    avatarBg: "#FFFFFF", // 新增
+    title: "#2D3436",
+    subtitle: "#636E72",
+    iconDefault: "#636E72",
+    iconHighlight: "#FF6B6B",
+    logout: "#FF6B6B",
+    border: "#F1F2F6",
+    shadow: "#000000", // 新增
+  },
+  dark: {
+    container: "#1A1A2E",
+    card: "#16213E",
+    headerBg: "#16213E",
+    avatarBg: "#1A1A2E", // 新增
+    title: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    iconDefault: "#A0A0A0",
+    iconHighlight: "#E94560",
+    logout: "#E94560",
+    border: "#1F2937",
+    shadow: "#000000", // 深色模式通常阴影更深或透明度更低
+  },
+} as const;
+
+const MENU_ITEM_THEME = {
+  light: {
+    card: "#FFFFFF",
+    border: "#F1F2F6",
+    logout: "#FF6B6B",
+    iconDefault: "#636E72",
+    title: "#2D3436",
+    subtitle: "#636E72",
+  },
+  dark: {
+    card: "#16213E",
+    border: "#1F2937",
+    logout: "#E94560",
+    iconDefault: "#A0A0A0",
+    title: "#E8E8E8",
+    subtitle: "#A0A0A0",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -382,4 +430,6 @@ export {
   ADD_TAG_MODAL_THEME,
   EXPANDABLE_TAG_LIST_THEME,
   EDITABLE_ATTRIBUTE_THEME,
+  PROFILE_THEME,
+  MENU_ITEM_THEME,
 };

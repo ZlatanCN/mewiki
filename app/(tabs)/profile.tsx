@@ -1,107 +1,155 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Alert,
+  ScrollView,
+  useColorScheme,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useLogout } from "@/hooks/auth/use-logout";
+import { PROFILE_THEME } from "@/constants/theme";
+import { MenuItem } from "@/components/ui/menu-item";
 
-export default function ProfilePage() {
+const ProfilePage = () => {
   const { mutate: logout } = useLogout();
+  const colorScheme = useColorScheme();
+  const colors =
+    colorScheme === "dark" ? PROFILE_THEME.dark : PROFILE_THEME.light;
 
   const handleLogout = () => {
     Alert.alert("退出登录", "确定要退出登录吗？", [
       { text: "取消", style: "cancel" },
-      {
-        text: "确定",
-        onPress: async () => {
-          logout();
-        },
-      },
+      { text: "确定", onPress: () => logout() },
     ]);
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <MaterialIcons color="#FF6B6B" name="account-circle" size={64} />
-        <Text style={styles.username}>Mewiki 用户</Text>
-      </View>
-
-      <View style={styles.menu}>
-        <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons color="#636E72" name="edit" size={24} />
-          <Text style={styles.menuText}>编辑资料</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons color="#636E72" name="favorite" size={24} />
-          <Text style={styles.menuText}>我的收藏</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons color="#636E72" name="history" size={24} />
-          <Text style={styles.menuText}>历史记录</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.menuItem}>
-          <MaterialIcons color="#636E72" name="settings" size={24} />
-          <Text style={styles.menuText}>设置</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          activeOpacity={0.6}
-          style={[styles.menuItem, styles.logoutItem]}
-          onPress={handleLogout}
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      style={[styles.container, { backgroundColor: colors.container }]}
+    >
+      <View style={[styles.header, { backgroundColor: colors.headerBg }]}>
+        <View
+          style={[
+            styles.avatarContainer,
+            {
+              borderColor: colors.iconHighlight + "20",
+              backgroundColor: colors.avatarBg,
+              shadowColor: colors.shadow,
+            },
+          ]}
         >
-          <MaterialIcons color="#E17055" name="logout" size={24} />
-          <Text style={[styles.menuText, styles.logoutText]}>退出登录</Text>
-        </TouchableOpacity>
+          <Ionicons color={colors.iconHighlight} name="paw" size={40} />
+        </View>
+        <Text style={[styles.username, { color: colors.title }]}>
+          Mewiki 用户
+        </Text>
+        <Text style={[styles.userEmail, { color: colors.subtitle }]}>
+          欢迎来到猫咪保护社区
+        </Text>
       </View>
-    </View>
+
+      <View style={styles.section}>
+        <MenuItem icon="edit" title="编辑资料" onPress={() => {}} />
+        <MenuItem icon="favorite-outline" title="我的收藏" onPress={() => {}} />
+        <MenuItem isLast icon="history" title="历史记录" onPress={() => {}} />
+      </View>
+
+      <View style={styles.section}>
+        <MenuItem icon="settings" title="通用设置" onPress={() => {}} />
+        <MenuItem
+          isLast
+          icon="help-outline"
+          title="帮助与反馈"
+          onPress={() => {}}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <MenuItem
+          destructive
+          isLast
+          icon="logout"
+          title="退出登录"
+          onPress={handleLogout}
+        />
+      </View>
+
+      <View style={styles.footer}>
+        <Text style={[styles.versionText, { color: colors.subtitle + "60" }]}>
+          Version 1.0.0 (Beta)
+        </Text>
+      </View>
+    </ScrollView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFF8F3",
   },
   header: {
     alignItems: "center",
-    paddingVertical: 40,
-    backgroundColor: "#fff",
+    paddingTop: 60,
+    paddingBottom: 32,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+  },
+  avatarContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    // 阴影参数保留，颜色通过 inline style 注入
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
   username: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#2D3436",
-    marginTop: 12,
+    fontSize: 22,
+    fontWeight: "800",
+    marginTop: 16,
   },
-  menu: {
-    padding: 20,
+  userEmail: {
+    fontSize: 14,
+    marginTop: 4,
+    fontWeight: "500",
+  },
+  section: {
+    marginTop: 20,
+    marginHorizontal: 20,
+    borderRadius: 20,
+    overflow: "hidden",
   },
   menuItem: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
-    paddingVertical: 16,
+    justifyContent: "space-between",
+    paddingVertical: 18,
     paddingHorizontal: 20,
-    borderRadius: 12,
-    marginBottom: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  },
+  menuLeft: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   menuText: {
     fontSize: 16,
-    color: "#2D3436",
-    marginLeft: 16,
+    fontWeight: "600",
+    marginLeft: 14,
   },
-  logoutItem: {
-    backgroundColor: "#fff",
-    borderColor: "#E17055",
-    borderWidth: 1,
+  footer: {
+    alignItems: "center",
+    paddingVertical: 32,
+    marginBottom: 20,
   },
-  logoutText: {
-    color: "#E17055",
+  versionText: {
+    fontSize: 12,
+    fontWeight: "500",
   },
 });
+
+export default ProfilePage;
