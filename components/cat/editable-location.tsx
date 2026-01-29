@@ -16,7 +16,7 @@ import {
 import { useMessage } from "@/components/ui/message";
 import { CatWithStats } from "@/types/cat";
 import { EDITABLE_LOCATION_THEME } from "@/constants/theme";
-import { useUpdateCatLocation } from "@/hooks/cat";
+import { useUpdateCat } from "@/hooks/cat";
 
 type EditableLocationProps = {
   cat: CatWithStats;
@@ -29,11 +29,11 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
     isEditing: false,
     tempValue: cat.location_name,
   });
-  const { enabled, setEnabled } = useKeyboardController();
+  const { setEnabled } = useKeyboardController();
   const inputRef = useRef<TextInput>(null);
   const lastTapRef = useRef<number>(0);
   const isSubmittingRef = useRef(false);
-  const updateLocationMutation = useUpdateCatLocation(cat.id, {
+  const updateCatMutation = useUpdateCat(cat.id, {
     onSuccess: (data) => {
       message.success("位置更新成功");
       setState((prevState) => ({ ...prevState, isEditing: false }));
@@ -74,7 +74,7 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
   };
 
   const handleSubmit = async () => {
-    if (isSubmittingRef.current || updateLocationMutation.isPending) {
+    if (isSubmittingRef.current || updateCatMutation.isPending) {
       return;
     }
 
@@ -91,7 +91,7 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
     }
 
     isSubmittingRef.current = true;
-    updateLocationMutation.mutate(trimmedValue);
+    updateCatMutation.mutate({ location_name: trimmedValue });
   };
 
   useEffect(() => {
@@ -115,7 +115,7 @@ const EditableLocation = ({ cat }: EditableLocationProps) => {
             size={16}
           />
           <TextInput
-            editable={!updateLocationMutation.isPending}
+            editable={!updateCatMutation.isPending}
             multiline={false}
             ref={inputRef}
             returnKeyType="done"

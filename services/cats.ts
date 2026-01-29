@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { Tag } from "@/types/tag";
+import { CatWithStats } from "@/types/cat";
 
 const getCats = async ({
   pageParam = 0,
@@ -41,20 +42,19 @@ const toggleCatLike = async (catId: string) => {
     throw error;
   }
 
-  return data[0];
+  return (data as { action: "like" | "unlike" }[])[0];
 };
 
-const updateCatLocation = async (catId: string, locationName: string) => {
-  const { data, error } = await supabase.rpc("update_cat_location", {
+const updateCat = async (catId: string, updates: Partial<CatWithStats>) => {
+  const { data, error } = await supabase.rpc("update_cat", {
     p_cat_id: catId,
-    p_location_name: locationName,
+    p_updates: updates,
   });
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
-  return { location_name: data[0].updated_location_name };
+  // 返回更新后的第一条记录
+  return data[0];
 };
 
 const addCatTag = async (catId: string, tagName: string) => {
@@ -99,7 +99,7 @@ export {
   getCats,
   getCatById,
   toggleCatLike,
-  updateCatLocation,
+  updateCat,
   addCatTag,
   deleteCatTag,
 };

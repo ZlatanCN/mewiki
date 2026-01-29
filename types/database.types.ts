@@ -496,7 +496,6 @@ export type Database = {
           likes_count: number;
           location_name: string;
           name: string;
-
           status: Database["public"]["Enums"]["cat_status"];
           tags: Json;
           university: Json;
@@ -576,11 +575,30 @@ export type Database = {
           likes_count: number;
         }[];
       };
-      update_cat_location: {
-        Args: { p_cat_id: string; p_location_name: string };
+      update_cat: {
+        Args: { p_cat_id: string; p_updates: Json };
         Returns: {
-          updated_location_name: string;
+          campus_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          gender: Database["public"]["Enums"]["cat_gender"];
+          id: string;
+          is_neutered: boolean;
+          last_active_at: string | null;
+          likes_count: number | null;
+          location_name: string | null;
+          name: string;
+          status: Database["public"]["Enums"]["cat_status"];
+          university_id: string | null;
+          updated_at: string;
         }[];
+        SetofOptions: {
+          from: "*";
+          to: "cats";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
     };
     Enums: {
