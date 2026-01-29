@@ -209,11 +209,6 @@ const CAT_DETAIL_THEME = {
     inputBorder: "#E1E8ED",
     sendButton: "#FF6B6B",
     addTag: "#2D3436",
-    maleBg: "#E0F2FE",
-    maleText: "#0284C7",
-    femaleBg: "#FCE7F3",
-    femaleText: "#DB2777",
-    neutralBg: "#F1F5F9",
   },
   dark: {
     background: "#1A1A2E",
@@ -227,11 +222,6 @@ const CAT_DETAIL_THEME = {
     inputBorder: "#2D2D44",
     sendButton: "#FF6B6B",
     addTag: "#E8E8E8",
-    maleBg: "#0C4A6E",
-    maleText: "#7DD3FC",
-    femaleBg: "#701A75",
-    femaleText: "#F9A8D4",
-    neutralBg: "#334155",
   },
 } as const;
 
@@ -326,6 +316,47 @@ const SEARCH_BAR_THEME = {
   },
 } as const;
 
+const EDITABLE_ATTRIBUTE_THEME = {
+  light: {
+    maleBg: "#E0F2FE",
+    maleText: "#0284C7",
+    femaleBg: "#FCE7F3",
+    femaleText: "#DB2777",
+    neuteredBg: "#DCFCE7", // 浅绿
+    neuteredText: "#166534", // 深绿
+    unneuteredBg: "#FFEDD5", // 浅橙
+    unneuteredText: "#9A3412", // 深橙
+    neutralBg: "#F1F5F9",
+    neutralText: "#636E72",
+    background: "#FFF8F3",
+    card: "#ffffff",
+    text: "#2D3436",
+    subtitle: "#636E72",
+    confirmButton: "#FF6B6B",
+    overlay: "rgba(0, 0, 0, 0.4)",
+    indicator: "#DDDDDD",
+  },
+  dark: {
+    maleBg: "#0C4A6E",
+    maleText: "#7DD3FC",
+    femaleBg: "#701A75",
+    femaleText: "#F9A8D4",
+    neuteredBg: "#064E3B",
+    neuteredText: "#6EE7B7",
+    unneuteredBg: "#7C2D12",
+    unneuteredText: "#FDBA74",
+    neutralBg: "#334155",
+    neutralText: "#A0A0A0",
+    background: "#1A1A2E",
+    card: "#16213E",
+    text: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    confirmButton: "#E94560",
+    overlay: "rgba(0, 0, 0, 0.6)",
+    indicator: "#555555",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -345,4 +376,5 @@ export {
   TAG_ITEM_THEME,
   ADD_TAG_MODAL_THEME,
   EXPANDABLE_TAG_LIST_THEME,
+  EDITABLE_ATTRIBUTE_THEME,
 };

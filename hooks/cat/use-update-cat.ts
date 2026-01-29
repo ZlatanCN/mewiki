@@ -1,8 +1,5 @@
-import {
-  InfiniteData,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { InfiniteData } from "@tanstack/query-core";
 import { CatWithStats } from "@/types/cat";
 import { updateCat } from "@/services/cats";
 
@@ -19,13 +16,13 @@ const useUpdateCat = (catId: string, options: UseUpdateCatOptions = {}) => {
   return useMutation({
     mutationFn: (updates: Partial<CatWithStats>) => updateCat(catId, updates),
     onMutate: async (newUpdates) => {
-      // 1. 取消相关的正在进行的请求，避免被旧数据覆盖
+      // 1. 取消正在进行的请求，防止覆盖我们的乐观更新
       await Promise.all([
         queryClient.cancelQueries({ queryKey: ["cat", catId] }),
         queryClient.cancelQueries({ queryKey: ["cats"] }),
       ]);
 
-      // 2. 备份当前快照，用于出错回滚
+      // 2. 备份当前数据
       const previousCat = queryClient.getQueryData<CatWithStats>([
         "cat",
         catId,
@@ -34,15 +31,15 @@ const useUpdateCat = (catId: string, options: UseUpdateCatOptions = {}) => {
         InfiniteData<CatWithStats[]>
       >(["cats"]);
 
-      // 3. 乐观更新详情页 (Detail)
+      // 3. 乐观更新详情页
       if (previousCat) {
         queryClient.setQueryData<CatWithStats>(["cat", catId], {
           ...previousCat,
-          ...newUpdates,
+          ...newUpdates, // 这里只覆盖修改的字段，likes_count 被保留
         });
       }
 
-      // 4. 乐观更新瀑布流列表 (Infinite List)
+      // 4. 乐观更新列表页 (如果存在)
       if (previousCats) {
         queryClient.setQueryData<InfiniteData<CatWithStats[]>>(
           ["cats"],
@@ -63,7 +60,7 @@ const useUpdateCat = (catId: string, options: UseUpdateCatOptions = {}) => {
       return { previousCat, previousCats };
     },
     onError: (error, _, context) => {
-      // 5. 出错回滚到快照
+      // 5. 发生错误时回滚
       if (context?.previousCat) {
         queryClient.setQueryData(["cat", catId], context.previousCat);
       }
@@ -73,41 +70,15 @@ const useUpdateCat = (catId: string, options: UseUpdateCatOptions = {}) => {
       onError?.(error);
     },
     onSettled: async (data, error) => {
-      if (error) {
-        // 出错时，除了回滚快照，还可以通过强制 invalidate 保证数据最终一致性
-        await queryClient.invalidateQueries({ queryKey: ["cat", catId] });
-        onError?.(error);
-        return;
-      }
-
-      // 6. 成功后，用服务器返回的真实数据同步所有缓存
-      if (data) {
-        onSuccess?.(data as CatWithStats);
-
-        // 更新详情页缓存
-        queryClient.setQueryData<CatWithStats>(["cat", catId], (old) =>
-          old ? { ...old, ...(data as CatWithStats) } : old,
-        );
-
-        // 同步更新无限列表缓存
-        queryClient.setQueriesData<InfiniteData<CatWithStats[]>>(
-          { queryKey: ["cats"] },
-          (old) => {
-            if (!old) return old;
-            return {
-              ...old,
-              pages: old.pages.map((page) =>
-                page.map((cat) =>
-                  cat.id === catId
-                    ? { ...cat, ...(data as CatWithStats) }
-                    : cat,
-                ),
-              ),
-            };
-          },
-        );
-      }
+      // 6. 最终以服务器为准，重新拉取包含最新 RPC 计算字段的数据
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["cat", catId] }),
+        queryClient.invalidateQueries({ queryKey: ["cats"] }),
+      ]);
       onSettled?.();
+    },
+    onSuccess: (data) => {
+      onSuccess?.(data as Partial<CatWithStats>);
     },
   });
 };

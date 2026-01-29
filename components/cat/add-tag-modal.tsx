@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useEffect, useRef } from "react";
+import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useMessage } from "../ui/message";
 import { TagForm, tagSchema } from "@/lib/validations";
 import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
@@ -46,6 +47,7 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
       : ADD_TAG_MODAL_THEME.light;
 
   const onConfirm = async (data: TagForm) => {
+    await notificationAsync(NotificationFeedbackType.Success);
     addTagMutation.mutate(data.name, {
       onSuccess: () => {
         onClose(); // 成功后关闭

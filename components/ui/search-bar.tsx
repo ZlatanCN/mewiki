@@ -23,7 +23,7 @@ type SearchBarProps = {
 const SearchBar = ({
   value,
   onChangeText,
-  placeholder = "搜索猫咪...",
+  placeholder = "搜索猫咪名字、位置或描述...",
   isSearching,
 }: SearchBarProps) => {
   const colorScheme = useColorScheme();

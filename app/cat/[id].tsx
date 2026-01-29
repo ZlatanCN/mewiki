@@ -6,7 +6,6 @@ import {
   View,
   Text,
   ScrollView,
-  Keyboard,
 } from "react-native";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,7 +14,7 @@ import {
   KeyboardAvoidingView,
   KeyboardController,
 } from "react-native-keyboard-controller";
-import { Ionicons } from "@expo/vector-icons";
+import { selectionAsync } from "expo-haptics";
 import { useMessage } from "@/components/ui/message";
 import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
@@ -27,29 +26,20 @@ import { EditableLocation } from "@/components/cat/editable-location";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
 import { LikeButton } from "@/components/ui/like-button";
-import { useCat, useCatLike, useDeleteCatTag } from "@/hooks/cat";
+import { useCat, useCatLike, useDeleteCatTag, useUpdateCat } from "@/hooks/cat";
 import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
 import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
 import { UserWithStats } from "@/types/user";
 import { AddTagModal } from "@/components/cat/add-tag-modal";
 import { ExpandableTagList } from "@/components/cat/expandable-tag-list";
+import { EditableAttribute } from "@/components/cat/editable-attribute";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
   openAddTagModal: boolean;
   tagEditMode: boolean;
 };
-
-const GENDER_MAP = {
-  male: { label: "弟弟", icon: "male" as const, colorKey: "male" },
-  female: { label: "妹妹", icon: "female" as const, colorKey: "female" },
-  unknown: {
-    label: "未知",
-    icon: "help-circle" as const,
-    colorKey: "neutral",
-  },
-} as const;
 
 const CatDetailPage = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -69,6 +59,7 @@ const CatDetailPage = () => {
   const { handleSubmit, setValue, reset, watch } = useForm<CommentForm>({
     resolver: zodResolver(commentSchema),
   });
+  const updateCatMutation = useUpdateCat(id);
 
   const replyingToName = (
     state.replyingTo?.user_info as unknown as UserWithStats
@@ -76,14 +67,6 @@ const CatDetailPage = () => {
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
   const contentValue = watch("content");
-  const genderInfo =
-    GENDER_MAP[cat?.gender as keyof typeof GENDER_MAP] || GENDER_MAP.unknown;
-  const genderBg =
-    colors[`${genderInfo.colorKey}Bg` as keyof typeof colors] ||
-    colors.neutralBg;
-  const genderColor =
-    colors[`${genderInfo.colorKey}Text` as keyof typeof colors] ||
-    colors.subtitle;
 
   const onSubmit = async (values: CommentForm) => {
     try {
@@ -198,32 +181,29 @@ const CatDetailPage = () => {
           {/* 基础属性行 (Gender & Neutered) */}
           <View style={styles.attributesRow}>
             {/* 性别 Chip (Gender) */}
-            <View style={[styles.attributeChip, { backgroundColor: genderBg }]}>
-              <Ionicons
-                color={
-                  colors[`${genderInfo.colorKey}Text` as keyof typeof colors] ||
-                  colors.subtitle
-                }
-                name={genderInfo.icon}
-                size={14}
-              />
-              <Text style={[styles.attributeText, { color: genderColor }]}>
-                {genderInfo.label}
-              </Text>
-            </View>
-
+            <EditableAttribute
+              field="gender"
+              value={cat.gender}
+              onUpdate={(payload) =>
+                updateCatMutation.mutate(payload, {
+                  onSuccess: () => {
+                    message.success("更新性别成功");
+                  },
+                })
+              }
+            />
             {/* 绝育 Chip (Is Neutered) */}
-            <View
-              style={[
-                styles.attributeChip,
-                { backgroundColor: colors.neutralBg },
-              ]}
-            >
-              <Ionicons color={colors.subtitle} name="medical" size={14} />
-              <Text style={[styles.attributeText, { color: colors.text }]}>
-                {cat.is_neutered ? "已绝育" : "未绝育"}
-              </Text>
-            </View>
+            <EditableAttribute
+              field="is_neutered"
+              value={cat.is_neutered}
+              onUpdate={(payload) =>
+                updateCatMutation.mutate(payload, {
+                  onSuccess: () => {
+                    message.success("更新绝育状态成功");
+                  },
+                })
+              }
+            />
           </View>
 
           {/* 标签 */}
@@ -235,7 +215,6 @@ const CatDetailPage = () => {
                 tag={tag}
                 onDelete={(tagId) => deleteTagMutation.mutate({ tagId })}
                 onLongPress={() => {
-                  Keyboard.dismiss();
                   setState((prevState) => ({
                     ...prevState,
                     tagEditMode: true,
@@ -251,8 +230,8 @@ const CatDetailPage = () => {
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
               }}
-              onPress={() => {
-                Keyboard.dismiss();
+              onPress={async () => {
+                await selectionAsync();
                 setState((prevState) => ({
                   ...prevState,
                   tagEditMode: false,

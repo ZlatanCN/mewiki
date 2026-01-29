@@ -5,6 +5,7 @@ import {
   useColorScheme,
   TouchableOpacity,
   Animated,
+  Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
@@ -42,6 +43,7 @@ const TagItem = ({
 
   const handleLongPress = async () => {
     if (!isAddTagButton && onLongPress) {
+      Keyboard.dismiss();
       await impactAsync(ImpactFeedbackStyle.Light);
       onLongPress();
     }
@@ -88,7 +90,12 @@ const TagItem = ({
         activeOpacity={isAddTagButton ? 0.7 : 1}
         delayLongPress={500}
         onLongPress={handleLongPress}
-        onPress={onPress}
+        onPress={() => {
+          Keyboard.dismiss();
+          if (onPress) {
+            onPress();
+          }
+        }}
       >
         <View
           style={[styles.tag, { backgroundColor: tag.color + theme.opacity }]}
