@@ -9,11 +9,13 @@ import {
   useColorScheme,
   Keyboard,
   TouchableWithoutFeedback,
+  ScrollView,
 } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Ionicons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
 import { REGISTER_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
@@ -24,14 +26,10 @@ const RegisterPage = () => {
   const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
-  const nameInputRef = useRef<TextInput>(null);
   const emailInputRef = useRef<TextInput>(null);
-  const confirmPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
-  const [state, setState] = useState<{
-    openUniversity: boolean;
-    openCampus: boolean;
-  }>({
+  const confirmPasswordInputRef = useRef<TextInput>(null);
+  const [state, setState] = useState({
     openUniversity: false,
     openCampus: false,
   });
@@ -68,58 +66,81 @@ const RegisterPage = () => {
 
   const onSubmit = async (values: RegisterForm) => {
     register(values, {
-      onSuccess: (data) => {
+      onSuccess: () => {
         message.success("注册成功！");
-        setTimeout(() => {
-          router.replace("/(auth)/login");
-        }, 1500);
+        setTimeout(() => router.replace("/(auth)/login"), 1500);
       },
       onError: (error: any) => {
         let errorMessage = error.message;
-        if (error.message.includes("Network")) {
+        if (error.message.includes("Network"))
           errorMessage = "网络错误，请重试";
-        }
         message.error(errorMessage);
       },
     });
   };
 
-  const getInputStyle = (field: keyof RegisterForm) => ({
-    ...styles.input,
-    borderColor: errors[field] ? colors.inputBorderError : colors.inputBorder,
-  });
-
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={[styles.container, { backgroundColor: colors.container }]}>
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <Text style={[styles.title, { color: colors.title }]}>🐱 Mewiki</Text>
+      {/* 注册表单项多，建议嵌套 ScrollView 以适配小屏幕 */}
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          { backgroundColor: colors.container },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <View
+            style={[styles.logoPlaceholder, { backgroundColor: colors.button }]}
+          >
+            <Ionicons color={colors.card} name="paw" size={32} />
+          </View>
+          <Text style={[styles.title, { color: colors.title }]}>
+            Me<Text style={{ color: colors.button }}>wiki</Text>
+          </Text>
           <Text style={[styles.subtitle, { color: colors.subtitle }]}>
             加入猫咪保护社区
           </Text>
+        </View>
 
-          <View style={styles.inputContainer}>
+        <View style={styles.form}>
+          {/* 昵称 */}
+          <View style={styles.inputWrapper}>
             <Controller
               control={control}
               name="name"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  autoCapitalize="none"
-                  enterKeyHint="next"
-                  maxLength={20}
-                  placeholder="昵称"
-                  placeholderTextColor={colors.subtitle}
-                  ref={nameInputRef}
-                  returnKeyType="next"
+                <View
                   style={[
-                    getInputStyle("name"),
-                    { backgroundColor: colors.input, color: colors.text },
+                    styles.inputContainer,
+                    {
+                      backgroundColor: colors.input,
+                      borderColor: errors.name
+                        ? colors.error
+                        : colors.inputBorder,
+                      borderWidth: 1,
+                    },
                   ]}
-                  value={value}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  onSubmitEditing={() => emailInputRef.current?.focus()}
-                />
+                >
+                  <Ionicons
+                    color={colors.subtitle}
+                    name="person-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    autoCapitalize="none"
+                    enterKeyHint="next"
+                    placeholder="昵称"
+                    placeholderTextColor={colors.subtitle + "80"}
+                    returnKeyType="next"
+                    style={[styles.input, { color: colors.text }]}
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    onSubmitEditing={() => emailInputRef.current?.focus()}
+                  />
+                </View>
               )}
             />
             {errors.name && (
@@ -129,29 +150,44 @@ const RegisterPage = () => {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
+          {/* 邮箱 */}
+          <View style={styles.inputWrapper}>
             <Controller
               control={control}
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  enterKeyHint="next"
-                  inputMode="email"
-                  placeholder="邮箱地址"
-                  placeholderTextColor={colors.subtitle}
-                  ref={emailInputRef}
-                  returnKeyType="next"
+                <View
                   style={[
-                    getInputStyle("email"),
-                    { backgroundColor: colors.input, color: colors.text },
+                    styles.inputContainer,
+                    {
+                      backgroundColor: colors.input,
+                      borderColor: errors.email
+                        ? colors.error
+                        : colors.inputBorder,
+                      borderWidth: 1,
+                    },
                   ]}
-                  value={value}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  onSubmitEditing={() => passwordInputRef.current?.focus()}
-                />
+                >
+                  <Ionicons
+                    color={colors.subtitle}
+                    name="mail-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    autoCapitalize="none"
+                    enterKeyHint="next"
+                    placeholder="邮箱"
+                    placeholderTextColor={colors.subtitle + "80"}
+                    ref={emailInputRef}
+                    returnKeyType="next"
+                    style={[styles.input, { color: colors.text }]}
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    onSubmitEditing={() => passwordInputRef.current?.focus()}
+                  />
+                </View>
               )}
             />
             {errors.email && (
@@ -161,30 +197,46 @@ const RegisterPage = () => {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
+          {/* 密码 */}
+          <View style={styles.inputWrapper}>
             <Controller
               control={control}
               name="password"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  secureTextEntry
-                  autoComplete="password"
-                  enterKeyHint="next"
-                  placeholder="密码"
-                  placeholderTextColor={colors.subtitle}
-                  ref={passwordInputRef}
-                  returnKeyType="next"
+                <View
                   style={[
-                    getInputStyle("password"),
-                    { backgroundColor: colors.input, color: colors.text },
+                    styles.inputContainer,
+                    {
+                      backgroundColor: colors.input,
+                      borderColor: errors.password
+                        ? colors.error
+                        : colors.inputBorder,
+                      borderWidth: 1,
+                    },
                   ]}
-                  value={value}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  onSubmitEditing={() =>
-                    confirmPasswordInputRef.current?.focus()
-                  }
-                />
+                >
+                  <Ionicons
+                    color={colors.subtitle}
+                    name="lock-closed-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    secureTextEntry
+                    enterKeyHint="next"
+                    placeholder="密码"
+                    placeholderTextColor={colors.subtitle + "80"}
+                    ref={passwordInputRef}
+                    returnKeyType="next"
+                    style={[styles.input, { color: colors.text }]}
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    onSubmitEditing={() =>
+                      confirmPasswordInputRef.current?.focus()
+                    }
+                  />
+                </View>
               )}
             />
             {errors.password && (
@@ -194,28 +246,43 @@ const RegisterPage = () => {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
+          {/* 确认密码 */}
+          <View style={styles.inputWrapper}>
             <Controller
               control={control}
               name="confirmPassword"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  secureTextEntry
-                  autoComplete="password"
-                  enterKeyHint="done"
-                  placeholder="确认密码"
-                  placeholderTextColor={colors.subtitle}
-                  ref={confirmPasswordInputRef}
-                  returnKeyType="done"
+                <View
                   style={[
-                    getInputStyle("confirmPassword"),
-                    { backgroundColor: colors.input, color: colors.text },
+                    styles.inputContainer,
+                    {
+                      backgroundColor: colors.input,
+                      borderColor: errors.confirmPassword
+                        ? colors.error
+                        : colors.inputBorder,
+                      borderWidth: 1,
+                    },
                   ]}
-                  value={value}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  onSubmitEditing={handleSubmit(onSubmit)}
-                />
+                >
+                  <Ionicons
+                    color={colors.subtitle}
+                    name="checkmark-circle-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    secureTextEntry
+                    enterKeyHint="next"
+                    placeholder="确认密码"
+                    placeholderTextColor={colors.subtitle + "80"}
+                    ref={confirmPasswordInputRef}
+                    returnKeyType="next"
+                    style={[styles.input, { color: colors.text }]}
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                  />
+                </View>
               )}
             />
             {errors.confirmPassword && (
@@ -225,7 +292,8 @@ const RegisterPage = () => {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
+          {/* 大学选择 */}
+          <View style={[styles.inputWrapper]}>
             <Controller
               control={control}
               name="universityId"
@@ -236,32 +304,32 @@ const RegisterPage = () => {
                     borderColor: colors.inputBorder,
                   }}
                   items={
-                    universities?.map((u: { id: string; name: string }) => ({
+                    universities?.map((u: any) => ({
                       label: u.name,
                       value: u.id,
                     })) ?? []
                   }
-                  multiple={false}
+                  listMode="SCROLLVIEW"
                   open={state.openUniversity}
-                  placeholder="请选择大学"
-                  placeholderStyle={{ color: colors.subtitle }}
+                  placeholder="选择大学"
+                  placeholderStyle={{ color: colors.subtitle + "80" }}
                   setOpen={(open) =>
                     setState((prev) => ({
                       ...prev,
-                      openUniversity: open as unknown as boolean,
+                      openUniversity: open as any,
                     }))
                   }
                   setValue={(callback) => {
-                    const newValue = callback(value);
-                    onChange(newValue);
-                    onUniversityChange(newValue);
+                    const val = callback(value);
+                    onChange(val);
+                    onUniversityChange(val);
                   }}
                   style={[
                     styles.dropdown,
                     {
                       backgroundColor: colors.input,
                       borderColor: errors.universityId
-                        ? colors.inputBorderError
+                        ? colors.error
                         : colors.inputBorder,
                     },
                   ]}
@@ -278,46 +346,38 @@ const RegisterPage = () => {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
+          {/* 校区选择 */}
+          <View style={[styles.inputWrapper]}>
             <Controller
               control={control}
               name="campusId"
               render={({ field: { onChange, value } }) => (
                 <DropDownPicker
                   disabled={!watchUniversityId}
-                  disabledItemLabelStyle={{ color: colors.subtitle }}
                   dropDownContainerStyle={{
                     backgroundColor: colors.input,
                     borderColor: colors.inputBorder,
                   }}
                   items={
-                    campuses?.map((c: { id: string; name: string }) => ({
+                    campuses?.map((c: any) => ({
                       label: c.name,
                       value: c.id,
                     })) ?? []
                   }
-                  multiple={false}
+                  listMode="SCROLLVIEW"
                   open={state.openCampus}
-                  placeholder={
-                    watchUniversityId ? "请选择校区" : "请先选择大学"
-                  }
-                  placeholderStyle={{ color: colors.subtitle }}
+                  placeholder={watchUniversityId ? "选择校区" : "请先选择大学"}
+                  placeholderStyle={{ color: colors.subtitle + "80" }}
                   setOpen={(open) =>
-                    setState((prev) => ({
-                      ...prev,
-                      openCampus: open as unknown as boolean,
-                    }))
+                    setState((prev) => ({ ...prev, openCampus: open as any }))
                   }
-                  setValue={(callback) => {
-                    const newValue = callback(value);
-                    onChange(newValue);
-                  }}
+                  setValue={(callback) => onChange(callback(value))}
                   style={[
                     styles.dropdown,
                     {
                       backgroundColor: colors.input,
                       borderColor: errors.campusId
-                        ? colors.inputBorderError
+                        ? colors.error
                         : colors.inputBorder,
                       opacity: watchUniversityId ? 1 : 0.6,
                     },
@@ -338,102 +398,127 @@ const RegisterPage = () => {
           </View>
 
           <TouchableOpacity
-            activeOpacity={0.8}
+            activeOpacity={0.9}
             disabled={isPending}
             style={[
-              styles.button,
-              { backgroundColor: colors.button },
-              isPending && { backgroundColor: colors.buttonDisabled },
+              styles.registerButton,
+              {
+                backgroundColor: isPending
+                  ? colors.buttonDisabled
+                  : colors.button,
+              },
             ]}
             onPress={handleSubmit(onSubmit)}
           >
             {isPending ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={colors.card} />
             ) : (
-              <Text style={styles.buttonText}>注册</Text>
+              <Text style={[styles.registerButtonText, { color: colors.card }]}>
+                提交注册
+              </Text>
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.switchButton}
-            onPress={() => router.replace("/(auth)/login")}
-          >
-            <Text style={[styles.switchText, { color: colors.switchText }]}>
-              已有账号？点击登录
+          <View style={styles.footer}>
+            <Text style={[styles.footerText, { color: colors.subtitle }]}>
+              已有账号？
             </Text>
-          </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.replace("/(auth)/login")}>
+              <Text style={[styles.switchText, { color: colors.switchText }]}>
+                {" "}
+                点击登录
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      </ScrollView>
     </TouchableWithoutFeedback>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 40,
+    paddingHorizontal: 32,
   },
-  card: {
-    borderRadius: 16,
-    padding: 24,
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+  header: {
+    alignItems: "center",
+    marginBottom: 32,
+  },
+  logoPlaceholder: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
   },
   title: {
     fontSize: 28,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginBottom: 8,
+    fontWeight: "800",
   },
   subtitle: {
-    fontSize: 16,
-    textAlign: "center",
-    marginBottom: 24,
+    fontSize: 15,
+    marginTop: 4,
+    fontWeight: "500",
   },
-  input: {
-    borderWidth: 1,
-    borderRadius: 12,
-    height: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    textAlignVertical: "center",
-    includeFontPadding: false,
+  form: {
+    width: "100%",
   },
-  dropdown: {
-    borderWidth: 1,
-    borderRadius: 12,
-    height: 48,
-    paddingHorizontal: 12,
+  inputWrapper: {
+    marginBottom: 20,
+    position: "relative",
   },
   inputContainer: {
-    flexDirection: "column",
-    gap: 4,
-    height: 80,
-  },
-  button: {
-    borderRadius: 12,
-    height: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 16,
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    alignItems: "center",
+    height: 52,
+  },
+  dropdown: {
+    borderRadius: 16,
+    height: 52,
+    borderWidth: 1,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: "500",
+  },
+  errorText: {
+    position: "absolute",
+    bottom: -18,
+    left: 8,
+    fontSize: 11,
+    fontWeight: "500",
+  },
+  registerButton: {
+    height: 52,
+    borderRadius: 16,
     justifyContent: "center",
-    marginBottom: 16,
-  },
-  buttonDisabled: {},
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  switchButton: {
     alignItems: "center",
+    marginTop: 10,
+  },
+  registerButtonText: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 24,
+  },
+  footerText: {
+    fontSize: 14,
   },
   switchText: {
     fontSize: 14,
-  },
-  errorText: {
-    fontSize: 12,
+    fontWeight: "700",
   },
 });
 

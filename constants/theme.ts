@@ -1,31 +1,34 @@
 const LOGIN_THEME = {
   light: {
-    container: "#FFF8F3",
+    container: "#FFF8F3", // 温暖的奶油底色
     card: "#fff",
     input: "#fff",
-    inputBorder: "#E1E8ED",
+    inputBorder: "#D1D9E0", // 稍微加深，增加精致感
     inputBorderError: "#FF6B6B",
     title: "#2D3436",
     subtitle: "#636E72",
     text: "#2D3436",
     error: "#FF6B6B",
-    button: "#FF6B6B",
+    button: "#FF6B6B", // 主色：珊瑚红
     buttonDisabled: "#FFB6B6",
-    switchText: "#4ECDC4",
+    // 优化后的 switchText：使用更稳重的深灰，或者直接用主色 FF6B6B
+    switchText: "#FF6B6B",
+    buttonText: "#FFFFFF",
   },
   dark: {
     container: "#1A1A2E",
     card: "#16213E",
-    input: "#0F3460",
-    inputBorder: "#4A5568",
+    input: "#1F2937", // 稍微浅一点的深色，增加层级
+    inputBorder: "#374151",
     inputBorderError: "#FF6B6B",
     title: "#E8E8E8",
     subtitle: "#A0A0A0",
     text: "#E8E8E8",
     error: "#FF6B6B",
-    button: "#E94560",
+    button: "#E94560", // 深色模式主色：更具冲击力的玫红
     buttonDisabled: "#8B3A3A",
-    switchText: "#4ECDC4",
+    switchText: "#E94560",
+    buttonText: "#FFFFFF",
   },
 } as const;
 
@@ -34,7 +37,7 @@ const REGISTER_THEME = {
     container: "#FFF8F3",
     card: "#fff",
     input: "#fff",
-    inputBorder: "#E1E8ED",
+    inputBorder: "#D1D9E0",
     inputBorderError: "#FF6B6B",
     title: "#2D3436",
     subtitle: "#636E72",
@@ -42,13 +45,14 @@ const REGISTER_THEME = {
     error: "#FF6B6B",
     button: "#FF6B6B",
     buttonDisabled: "#FFB6B6",
-    switchText: "#4ECDC4",
+    switchText: "#FF6B6B",
+    buttonText: "#FFFFFF",
   },
   dark: {
     container: "#1A1A2E",
     card: "#16213E",
-    input: "#0F3460",
-    inputBorder: "#4A5568",
+    input: "#1F2937",
+    inputBorder: "#374151",
     inputBorderError: "#FF6B6B",
     title: "#E8E8E8",
     subtitle: "#A0A0A0",
@@ -56,7 +60,8 @@ const REGISTER_THEME = {
     error: "#FF6B6B",
     button: "#E94560",
     buttonDisabled: "#8B3A3A",
-    switchText: "#4ECDC4",
+    switchText: "#E94560",
+    buttonText: "#FFFFFF",
   },
 } as const;
 
