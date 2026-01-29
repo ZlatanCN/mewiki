@@ -6,13 +6,16 @@ import {
   ScrollView,
   useColorScheme,
 } from "react-native";
+import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useLogout } from "@/hooks/auth/use-logout";
 import { PROFILE_THEME } from "@/constants/theme";
 import { MenuItem } from "@/components/ui/menu-item";
+import { useUser } from "@/hooks/auth";
 
 const ProfilePage = () => {
   const { mutate: logout } = useLogout();
+  const { data: user } = useUser();
   const colorScheme = useColorScheme();
   const colors =
     colorScheme === "dark" ? PROFILE_THEME.dark : PROFILE_THEME.light;
@@ -40,10 +43,19 @@ const ProfilePage = () => {
             },
           ]}
         >
-          <Ionicons color={colors.iconHighlight} name="paw" size={40} />
+          {user?.avatar_url ? (
+            <Image
+              contentFit="cover"
+              source={user?.avatar_url}
+              style={styles.avatar}
+              transition={200} // 增加加载过渡动画
+            />
+          ) : (
+            <Ionicons color={colors.iconHighlight} name="paw" size={40} />
+          )}
         </View>
         <Text style={[styles.username, { color: colors.title }]}>
-          Mewiki 用户
+          {user?.name || "Mewiki 用户"}
         </Text>
         <Text style={[styles.userEmail, { color: colors.subtitle }]}>
           欢迎来到猫咪保护社区
@@ -99,15 +111,20 @@ const styles = StyleSheet.create({
   avatarContainer: {
     width: 100,
     height: 100,
-    borderRadius: 50,
+    borderRadius: 50, // 完美的圆形
     borderWidth: 8,
     justifyContent: "center",
     alignItems: "center",
-    // 阴影参数保留，颜色通过 inline style 注入
+    overflow: "hidden", // 关键：裁切内部图片
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
+  },
+  avatar: {
+    width: "100%", // 撑满父容器
+    height: "100%",
+    borderRadius: 50, // 再次加圆角确保兼容性
   },
   username: {
     fontSize: 22,
