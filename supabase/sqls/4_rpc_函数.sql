@@ -147,7 +147,7 @@ BEGIN
                 SELECT ci.id, ci.url, ci.thumbnail_url, ci.width, ci.height
                 FROM cat_images ci
                 WHERE ci.cat_id = cats.id
-                ORDER BY ci.sort_order ASC
+                ORDER BY ci.sort_order ASC, ci.created_at DESC
             ) img
         ) as cover_images,
         (
@@ -536,5 +536,50 @@ BEGIN
   END IF;
   
   RETURN TRUE;
+END;
+$$;
+
+DROP FUNCTION IF EXISTS add_cat_image(uuid, text, text, int, int);
+CREATE OR REPLACE FUNCTION add_cat_image(
+  p_cat_id uuid,
+  p_url text,
+  p_thumbnail_url text,
+  p_width int,
+  p_height int
+)
+RETURNS JSON
+LANGUAGE plpgsql
+SECURITY DEFINER 
+SET search_path = public
+AS $$
+DECLARE
+  v_user_id uuid;
+  v_lock_id bigint;
+  v_new_id uuid;  -- 用于接收 RETURNING 的 ID
+BEGIN
+  -- 权限校验
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Unauthorized';
+  END IF;
+
+  -- 获取 Advisory Lock
+  v_lock_id := ('x' || substr(md5(p_cat_id::text), 1, 16))::bit(64)::bigint;
+  PERFORM pg_advisory_xact_lock(v_lock_id);
+
+  -- 腾空位
+  UPDATE public.cat_images
+  SET sort_order = sort_order + 1
+  WHERE cat_id = p_cat_id;
+
+  -- 插入新图，并用 RETURNING 获取 ID
+  INSERT INTO public.cat_images (
+    cat_id, url, thumbnail_url, width, height, sort_order
+  ) VALUES (
+    p_cat_id, p_url, p_thumbnail_url, p_width, p_height, 0
+  )
+  RETURNING id INTO v_new_id;  -- ✅ 关键修复：获取 UUID
+
+  RETURN json_build_object('success', true, 'id', v_new_id);
 END;
 $$;

@@ -10,6 +10,7 @@ import { Image } from "expo-image";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ReplyItem } from "./reply-item";
 import { CommentWithStats } from "@/types/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
@@ -39,7 +40,16 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: user?.avatar_url ?? "" }} style={styles.avatar} />
+      {user?.avatar_url ? (
+        <Image source={user.avatar_url} style={styles.avatar} />
+      ) : (
+        <Ionicons
+          color={theme.iconHighlight}
+          name="paw"
+          size={36}
+          style={styles.avatar}
+        />
+      )}
       <View style={styles.contentContainer}>
         <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(comment)}>
           <Text style={[styles.userName, { color: theme.content }]}>

@@ -359,6 +359,7 @@ export type Database = {
       };
       universities: {
         Row: {
+          code: string;
           created_at: string | null;
           id: string;
           is_active: boolean | null;
@@ -366,6 +367,7 @@ export type Database = {
           updated_at: string | null;
         };
         Insert: {
+          code: string;
           created_at?: string | null;
           id?: string;
           is_active?: boolean | null;
@@ -373,6 +375,7 @@ export type Database = {
           updated_at?: string | null;
         };
         Update: {
+          code?: string;
           created_at?: string | null;
           id?: string;
           is_active?: boolean | null;
@@ -440,6 +443,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_cat_image: {
+        Args: {
+          p_cat_id: string;
+          p_height: number;
+          p_thumbnail_url: string;
+          p_url: string;
+          p_width: number;
+        };
+        Returns: Json;
+      };
       add_cat_tag: {
         Args: { p_cat_id: string; p_tag_name: string };
         Returns: {

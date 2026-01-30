@@ -89,6 +89,13 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
             style={[styles.content, { backgroundColor: theme.background }]}
             onPress={(e) => e.stopPropagation()}
           >
+            <View
+              style={[
+                styles.dragHandle,
+                { backgroundColor: theme.inputPlaceholder + "4D" },
+              ]}
+            />
+
             <View style={styles.header}>
               <Text style={[styles.title, { color: theme.title }]}>
                 新增标签
@@ -212,6 +219,13 @@ const styles = StyleSheet.create({
   btnText: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  dragHandle: {
+    width: 36,
+    height: 5,
+    borderRadius: 3,
+    alignSelf: "center",
+    marginBottom: 20,
   },
 });
 

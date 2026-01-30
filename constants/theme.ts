@@ -150,6 +150,7 @@ const COMMENT_ITEM_THEME = {
     likeInactive: "#999999",
     likeActive: "#FF6B6B",
     content: "#2D3436",
+    iconHighlight: "#FF6B6B",
   },
   dark: {
     repliesBackground: "#2D2D44",
@@ -159,6 +160,7 @@ const COMMENT_ITEM_THEME = {
     likeInactive: "#A0A0A0",
     likeActive: "#FF6B6B",
     content: "#E8E8E8",
+    iconHighlight: "#E94560",
   },
 } as const;
 
@@ -170,6 +172,7 @@ const REPLY_ITEM_THEME = {
     likeActive: "#FF6B6B",
     likeInactive: "#999999",
     atMention: "#666666",
+    iconHighlight: "#FF6B6B",
   },
   dark: {
     content: "#E8E8E8",
@@ -178,6 +181,7 @@ const REPLY_ITEM_THEME = {
     likeActive: "#FF6B6B",
     likeInactive: "#A0A0A0",
     atMention: "#A0A0A0",
+    iconHighlight: "#E94560",
   },
 } as const;
 
@@ -410,6 +414,41 @@ const MENU_ITEM_THEME = {
   },
 } as const;
 
+const CAT_IMAGE_UPLOAD_MODAL_THEME = {
+  light: {
+    overlay: "rgba(0, 0, 0, 0.4)",
+    background: "#fff",
+    title: "#2D3436",
+    inputBackground: "#F2F2F7",
+    inputText: "#2D3436",
+    inputPlaceholder: "#999999",
+    inputBorderError: "#FF6B6B",
+    errorText: "#FF6B6B",
+    cancelButton: "#F2F2F7",
+    cancelText: "#636E72",
+    confirmButton: "#FF6B6B",
+    confirmText: "#fff",
+    buttonDisabled: "#FFB6B6",
+    badgeBackground: "rgba(0, 0, 0, 0.5)", // 用于重选标签
+  },
+  dark: {
+    overlay: "rgba(0, 0, 0, 0.6)",
+    background: "#16213E",
+    title: "#E8E8E8",
+    inputBackground: "#0F3460",
+    inputText: "#E8E8E8",
+    inputPlaceholder: "#A0A0A0",
+    inputBorderError: "#FF6B6B",
+    errorText: "#FF6B6B",
+    cancelButton: "#2D2D44",
+    cancelText: "#A0A0A0",
+    confirmButton: "#E94560",
+    confirmText: "#fff",
+    buttonDisabled: "#8B3A3A",
+    badgeBackground: "rgba(0, 0, 0, 0.7)",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -432,4 +471,5 @@ export {
   EDITABLE_ATTRIBUTE_THEME,
   PROFILE_THEME,
   MENU_ITEM_THEME,
+  CAT_IMAGE_UPLOAD_MODAL_THEME,
 };

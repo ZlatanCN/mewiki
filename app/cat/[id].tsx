@@ -6,6 +6,7 @@ import {
   View,
   Text,
   ScrollView,
+  TouchableOpacity,
 } from "react-native";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,6 +16,7 @@ import {
   KeyboardController,
 } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
+import { Ionicons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
 import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
@@ -34,11 +36,13 @@ import { UserWithStats } from "@/types/user";
 import { AddTagModal } from "@/components/cat/add-tag-modal";
 import { ExpandableTagList } from "@/components/cat/expandable-tag-list";
 import { EditableAttribute } from "@/components/cat/editable-attribute";
+import { CatImageUploadModal } from "@/components/cat/cat-image-upload-modal";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
   openAddTagModal: boolean;
   tagEditMode: boolean;
+  openUploadModal: boolean;
 };
 
 const CatDetailPage = () => {
@@ -49,6 +53,7 @@ const CatDetailPage = () => {
     replyingTo: null,
     openAddTagModal: false,
     tagEditMode: false,
+    openUploadModal: false,
   });
   const deleteTagMutation = useDeleteCatTag(id);
   const { data: cat, isLoading: catLoading } = useCat(id);
@@ -241,7 +246,22 @@ const CatDetailPage = () => {
             />
           </ExpandableTagList>
 
-          {/* 描述 */}
+          <TouchableOpacity
+            style={styles.addPhotoButton}
+            onPress={() =>
+              setState((prev) => ({ ...prev, openUploadModal: true }))
+            }
+          >
+            <Ionicons
+              color={colors.sendButton}
+              name="camera-outline"
+              size={20}
+            />
+            <Text style={[styles.addPhotoText, { color: colors.sendButton }]}>
+              添加照片
+            </Text>
+          </TouchableOpacity>
+
           {cat.description && (
             <Text style={[styles.description, { color: colors.text }]}>
               {cat.description}
@@ -289,12 +309,19 @@ const CatDetailPage = () => {
         onSubmit={handleSubmit(onSubmit)}
       />
 
-      {/* 新增 Tag 表单 - 底部滑出 */}
       <AddTagModal
         catId={id}
         visible={state.openAddTagModal}
         onClose={() =>
           setState((prev) => ({ ...prev, openAddTagModal: false }))
+        }
+      />
+
+      <CatImageUploadModal
+        catId={id}
+        visible={state.openUploadModal}
+        onClose={() =>
+          setState((prev) => ({ ...prev, openUploadModal: false }))
         }
       />
     </KeyboardAvoidingView>
@@ -385,6 +412,23 @@ const styles = StyleSheet.create({
   },
   attributeText: {
     fontSize: 13,
+    fontWeight: "600",
+  },
+  addPhotoButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E5E5E5",
+    borderStyle: "dashed",
+    marginTop: 16,
+    gap: 8,
+  },
+  addPhotoText: {
+    fontSize: 14,
     fontWeight: "600",
   },
 });

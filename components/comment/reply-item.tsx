@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   useColorScheme,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
@@ -28,7 +29,16 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
 
   return (
     <View style={styles.replyItem}>
-      <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
+      {user?.avatar_url ? (
+        <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
+      ) : (
+        <Ionicons
+          color={theme.iconHighlight}
+          name="paw"
+          size={28}
+          style={styles.avatar}
+        />
+      )}
       <View style={styles.contentContainer}>
         <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(reply)}>
           <Text style={[styles.userName, { color: theme.content }]}>
