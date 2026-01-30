@@ -20,7 +20,7 @@ import { Image } from "expo-image";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
 import { CAT_IMAGE_UPLOAD_MODAL_THEME } from "@/constants/theme";
-import { useUploadCatImage } from "@/hooks/cat/use-upload-cat-image";
+import { useUploadCatImage } from "@/hooks/cat";
 
 type CatImageUploadModalProps = {
   catId: string;

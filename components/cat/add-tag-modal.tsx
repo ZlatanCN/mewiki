@@ -1,23 +1,23 @@
-import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
+import { useEffect, useRef } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
   Modal,
   Platform,
   Pressable,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Text,
-  View,
   useColorScheme,
+  View,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { useEffect, useRef } from "react";
-import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useMessage } from "../ui/message";
 import { TagForm, tagSchema } from "@/lib/validations";
+import { useAddTag } from "@/hooks/cat";
 import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
-import { useAddTag } from "@/hooks/cat/use-add-cat-tag";
 
 type AddTagModalProps = {
   catId: string;

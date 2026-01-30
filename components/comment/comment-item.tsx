@@ -1,22 +1,22 @@
+import { Ionicons } from "@expo/vector-icons";
+import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale/zh-CN";
+import { Image } from "expo-image";
+import { useState } from "react";
 import {
+  ActivityIndicator,
   StyleSheet,
-  View,
   Text,
   TouchableOpacity,
   useColorScheme,
-  ActivityIndicator,
+  View,
 } from "react-native";
-import { Image } from "expo-image";
-import { formatDistanceToNow } from "date-fns";
-import { zhCN } from "date-fns/locale/zh-CN";
-import { useState } from "react";
-import { Ionicons } from "@expo/vector-icons";
 import { ReplyItem } from "./reply-item";
+import { UserWithStats } from "@/types/user";
 import { CommentWithStats } from "@/types/comment";
+import { useReplies } from "@/hooks/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
 import { LikeButton } from "@/components/ui/like-button";
-import { useReplies } from "@/hooks/comment";
-import { UserWithStats } from "@/types/user";
 
 type CommentItemProps = {
   comment: CommentWithStats;
