@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 
-type AttributeField = "gender" | "is_neutered";
+type AttributeField = "gender" | "is_neutered" | "status";
 type Config = {
   title: string;
   dbField: AttributeField;
@@ -9,7 +9,15 @@ type Config = {
     {
       label: string;
       icon: keyof typeof Ionicons.glyphMap;
-      colorKey: "male" | "female" | "neutral" | "unneutered";
+      colorKey:
+        | "male"
+        | "female"
+        | "neutral"
+        | "unneutered"
+        | "campus"
+        | "reserved"
+        | "graduated"
+        | "deceased";
     }
   >;
   options: { label: string; value: string | boolean; icon: string }[];
@@ -40,6 +48,22 @@ const CAT_ATTRIBUTES_CONFIG: Record<AttributeField, Config> = {
     options: [
       { label: "已绝育", value: true, icon: "shield-checkmark" },
       { label: "未绝育", value: false, icon: "alert-circle" },
+    ],
+  },
+  status: {
+    title: "修改状态",
+    dbField: "status",
+    mapping: {
+      campus: { label: "在校", icon: "home", colorKey: "campus" },
+      reserved: { label: "预约", icon: "time", colorKey: "reserved" },
+      graduated: { label: "毕业", icon: "school", colorKey: "graduated" },
+      deceased: { label: "喵星", icon: "heart-dislike", colorKey: "deceased" },
+    },
+    options: [
+      { label: "在校", value: "campus", icon: "home" },
+      { label: "预约", value: "reserved", icon: "time" },
+      { label: "毕业", value: "graduated", icon: "school" },
+      { label: "喵星", value: "deceased", icon: "heart-dislike" },
     ],
   },
 } as const;
