@@ -162,7 +162,7 @@ const CatDetailPage = () => {
 
         {/* 猫咪信息 */}
         <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
-          {/* 名字行 */}
+          {/* 名字与点赞 */}
           <View style={styles.nameRow}>
             <View style={styles.nameRowLeft}>
               <Text style={[styles.catName, { color: colors.text }]}>
@@ -180,7 +180,14 @@ const CatDetailPage = () => {
           {/* 位置 */}
           <EditableLocation cat={cat} />
 
-          {/* 基础属性行 */}
+          {/* 描述 */}
+          {cat.description && (
+            <Text style={[styles.description, { color: colors.text }]}>
+              {cat.description}
+            </Text>
+          )}
+
+          {/* 基础属性 */}
           <View style={styles.attributesRow}>
             <EditableAttribute
               field="status"
@@ -277,13 +284,6 @@ const CatDetailPage = () => {
               添加照片
             </Text>
           </TouchableOpacity>
-
-          {/* 描述 */}
-          {cat.description && (
-            <Text style={[styles.description, { color: colors.text }]}>
-              {cat.description}
-            </Text>
-          )}
         </View>
 
         {/* 评论列表 */}
