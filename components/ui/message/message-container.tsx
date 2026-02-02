@@ -1,6 +1,6 @@
-import { MessageItem } from "@/components/ui/message/message-context";
 import { StyleSheet } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
+import { MessageItem } from "@/components/ui/message/message-context";
 import { Message } from "@/components/ui/message/message";
 
 type MessageContainerProps = {
@@ -13,9 +13,9 @@ const MessageContainer = ({
   removeMessage,
 }: MessageContainerProps) => {
   return (
-    <Animated.View style={styles.container} layout={LinearTransition}>
+    <Animated.View layout={LinearTransition} style={styles.container}>
       {messages.map((item) => (
-        <Message key={item.id} item={item} onRemove={removeMessage} />
+        <Message item={item} key={item.id} onRemove={removeMessage} />
       ))}
     </Animated.View>
   );

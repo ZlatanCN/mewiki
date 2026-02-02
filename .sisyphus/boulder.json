@@ -1,8 +1,10 @@
 {
-  "active_plan": "/home/zhujiayou/mewiki/.sisyphus/plans/cat-image-upload.md",
-  "started_at": "2026-01-30T03:29:35.738Z",
-  "session_ids": [
-    "ses_3f335fee2ffelcVQuTH1J8GD73"
-  ],
-  "plan_name": "cat-image-upload"
+  "active_plan": "/home/zhujiayou/mewiki/.sisyphus/plans/merge-status-editable-attribute.md",
+  "started_at": "2026-02-02T06:41:10.469Z",
+  "completed_at": "2026-02-02T06:55:00.000Z",
+  "session_ids": ["ses_3e310850effeSOgYIGJxoZdJGX"],
+  "plan_name": "merge-status-editable-attribute",
+  "status": "completed",
+  "tasks_completed": 4,
+  "tasks_total": 4
 }

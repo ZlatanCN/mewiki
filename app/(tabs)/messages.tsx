@@ -4,7 +4,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 export default function MessagesPage() {
   return (
     <View style={styles.container}>
-      <MaterialIcons name="message" size={48} color="#FFE66D" />
+      <MaterialIcons color="#FFE66D" name="message" size={48} />
       <Text style={styles.title}>消息中心</Text>
       <Text style={styles.subtitle}>即将上线</Text>
     </View>

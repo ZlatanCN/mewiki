@@ -16,10 +16,10 @@ type MessageProps = {
 };
 
 const ICONS = {
-  success: <Ionicons name="checkmark-circle" size={24} color={"#00B894"} />,
-  error: <Entypo name="circle-with-cross" size={24} color={"#E17055"} />,
-  warning: <Ionicons name="warning" size={24} color={"#FDCB6E"} />,
-  info: <Ionicons name="information-circle" size={24} color={"#0984E3"} />,
+  success: <Ionicons color={"#00B894"} name="checkmark-circle" size={24} />,
+  error: <Entypo color={"#E17055"} name="circle-with-cross" size={24} />,
+  warning: <Ionicons color={"#FDCB6E"} name="warning" size={24} />,
+  info: <Ionicons color={"#0984E3"} name="information-circle" size={24} />,
 } as const;
 
 const COLORS = {
@@ -90,8 +90,8 @@ const Message = ({ item, onRemove }: MessageProps) => {
   return (
     <View style={styles.messageContainer}>
       <Animated.View
-        layout={LinearTransition}
         exiting={exiting}
+        layout={LinearTransition}
         style={[
           styles.content,
           { backgroundColor: colors.background },
