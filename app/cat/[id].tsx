@@ -194,6 +194,15 @@ const CatDetailPage = () => {
               }
             />
             <EditableAttribute
+              field="breed"
+              value={cat.breed}
+              onUpdate={(payload) =>
+                updateCatMutation.mutate(payload, {
+                  onSuccess: () => message.success("更新品种成功"),
+                })
+              }
+            />
+            <EditableAttribute
               field="gender"
               value={cat.gender}
               onUpdate={(payload) =>

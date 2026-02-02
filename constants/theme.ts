@@ -328,14 +328,15 @@ const SEARCH_BAR_THEME = {
 
 const EDITABLE_ATTRIBUTE_THEME = {
   light: {
+    // ... 你原有的 gender 和 status 颜色
     maleBg: "#E0F2FE",
     maleText: "#0284C7",
     femaleBg: "#FCE7F3",
     femaleText: "#DB2777",
-    neuteredBg: "#DCFCE7", // 浅绿
-    neuteredText: "#166534", // 深绿
-    unneuteredBg: "#FFEDD5", // 浅橙
-    unneuteredText: "#9A3412", // 深橙
+    neuteredBg: "#DCFCE7",
+    neuteredText: "#166534",
+    unneuteredBg: "#FFEDD5",
+    unneuteredText: "#9A3412",
     neutralBg: "#F1F5F9",
     neutralText: "#636E72",
     campusBg: "#D1FAE5",
@@ -346,6 +347,33 @@ const EDITABLE_ATTRIBUTE_THEME = {
     graduatedText: "#D97706",
     deceasedBg: "#F3F4F6",
     deceasedText: "#4B5563",
+
+    // --- 新增品种颜色 (Breeds) ---
+    dragonLiBg: "#E7E5E4",
+    dragonLiText: "#44403C", // 灰褐（狸花）
+    gingerTabbyBg: "#FFEDD5",
+    gingerTabbyText: "#9A3412", // 暖橙（橘猫）
+    tuxedoCatBg: "#F1F5F9",
+    tuxedoCatText: "#1E293B", // 蓝黑（奶牛）
+    calicoCatBg: "#FEF3C7",
+    calicoCatText: "#92400E", // 琥珀（三花）
+    tortoiseshellCatBg: "#F5F5F4",
+    tortoiseshellCatText: "#292524", // 深褐（玳瑁）
+    pureWhiteBg: "#F8FAFC",
+    pureWhiteText: "#64748B", // 纯白（白猫）
+    pureBlackBg: "#334155",
+    pureBlackText: "#F1F5F9", // 炭黑（黑猫）
+    shandongLionBg: "#FFF7ED",
+    shandongLionText: "#C2410C", // 金黄（狮子猫）
+    auspiciousBlackBg: "#450A0A",
+    auspiciousBlackText: "#FECACA", // 红黑（玄猫）
+    jianzhouQuadEarBg: "#ECFDF5",
+    jianzhouQuadEarText: "#065F46", // 墨绿（简州）
+    yellowTabbyBg: "#FEF9C3",
+    yellowTabbyText: "#854D0E", // 明黄（黄狸）
+    mixedBreedBg: "#F3F4F6",
+    mixedBreedText: "#374151", // 中性灰（其他）
+
     background: "#FFF8F3",
     card: "#ffffff",
     text: "#2D3436",
@@ -355,6 +383,7 @@ const EDITABLE_ATTRIBUTE_THEME = {
     indicator: "#DDDDDD",
   },
   dark: {
+    // ... 你原有的 gender 和 status 颜色
     maleBg: "#0C4A6E",
     maleText: "#7DD3FC",
     femaleBg: "#701A75",
@@ -373,6 +402,33 @@ const EDITABLE_ATTRIBUTE_THEME = {
     graduatedText: "#FBBF24",
     deceasedBg: "#374151",
     deceasedText: "#9CA3AF",
+
+    // --- 新增品种颜色 (Breeds) ---
+    dragonLiBg: "#44403C",
+    dragonLiText: "#D6D3D1",
+    gingerTabbyBg: "#7C2D12",
+    gingerTabbyText: "#FDBA74",
+    tuxedoCatBg: "#1E293B",
+    tuxedoCatText: "#CBD5E1",
+    calicoCatBg: "#78350F",
+    calicoCatText: "#FCD34D",
+    tortoiseshellCatBg: "#292524",
+    tortoiseshellCatText: "#D6D3D1",
+    pureWhiteBg: "#475569",
+    pureWhiteText: "#F8FAFC",
+    pureBlackBg: "#0F172A",
+    pureBlackText: "#E2E8F0",
+    shandongLionBg: "#9A3412",
+    shandongLionText: "#FFEDD5",
+    auspiciousBlackBg: "#7F1D1D",
+    auspiciousBlackText: "#F87171",
+    jianzhouQuadEarBg: "#064E3B",
+    jianzhouQuadEarText: "#6EE7B7",
+    yellowTabbyBg: "#713F12",
+    yellowTabbyText: "#FEF08A",
+    mixedBreedBg: "#374151",
+    mixedBreedText: "#D1D5DB",
+
     background: "#1A1A2E",
     card: "#16213E",
     text: "#E8E8E8",

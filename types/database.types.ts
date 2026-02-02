@@ -161,6 +161,7 @@ export type Database = {
       };
       cats: {
         Row: {
+          breed: Database["public"]["Enums"]["cat_breed"];
           campus_id: string | null;
           created_at: string;
           created_by: string | null;
@@ -177,6 +178,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          breed?: Database["public"]["Enums"]["cat_breed"];
           campus_id?: string | null;
           created_at?: string;
           created_by?: string | null;
@@ -193,6 +195,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          breed?: Database["public"]["Enums"]["cat_breed"];
           campus_id?: string | null;
           created_at?: string;
           created_by?: string | null;
@@ -494,6 +497,7 @@ export type Database = {
       get_cat_by_id: {
         Args: { p_cat_id: string };
         Returns: {
+          breed: Database["public"]["Enums"]["cat_breed"];
           campus: Json;
           campus_id: string;
           cover_images: Json;
@@ -524,6 +528,7 @@ export type Database = {
           p_search?: string;
         };
         Returns: {
+          breed: Database["public"]["Enums"]["cat_breed"];
           campus: Json;
           campus_id: string;
           cover_images: Json;
@@ -591,6 +596,7 @@ export type Database = {
       update_cat: {
         Args: { p_cat_id: string; p_updates: Json };
         Returns: {
+          breed: Database["public"]["Enums"]["cat_breed"];
           campus_id: string | null;
           created_at: string;
           created_by: string | null;
@@ -615,6 +621,19 @@ export type Database = {
       };
     };
     Enums: {
+      cat_breed:
+        | "dragonLi"
+        | "gingerTabby"
+        | "tuxedoCat"
+        | "calicoCat"
+        | "tortoiseshellCat"
+        | "pureWhite"
+        | "pureBlack"
+        | "shandongLion"
+        | "auspiciousBlack"
+        | "jianzhouQuadEar"
+        | "yellowTabby"
+        | "mixedBreed";
       cat_gender: "male" | "female" | "unknown";
       cat_status: "campus" | "reserved" | "graduated" | "deceased";
     };
@@ -747,6 +766,20 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      cat_breed: [
+        "dragonLi",
+        "gingerTabby",
+        "tuxedoCat",
+        "calicoCat",
+        "tortoiseshellCat",
+        "pureWhite",
+        "pureBlack",
+        "shandongLion",
+        "auspiciousBlack",
+        "jianzhouQuadEar",
+        "yellowTabby",
+        "mixedBreed",
+      ],
       cat_gender: ["male", "female", "unknown"],
       cat_status: ["campus", "reserved", "graduated", "deceased"],
     },
