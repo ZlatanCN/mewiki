@@ -169,7 +169,17 @@ const CatDetailPage = () => {
               <Text style={[styles.catName, { color: colors.text }]}>
                 {cat.name}
               </Text>
-              <StatusBadge size="large" status={cat.status} />
+              <EditableAttribute
+                field="status"
+                value={cat.status}
+                onUpdate={(payload) =>
+                  updateCatMutation.mutate(payload, {
+                    onSuccess: () => {
+                      message.success("更新状态成功");
+                    },
+                  })
+                }
+              />
             </View>
             <LikeButton
               count={cat.likes_count}
