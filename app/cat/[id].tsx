@@ -22,7 +22,6 @@ import { CommentForm, commentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { CommentWithStats } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
-import { StatusBadge } from "@/components/cat/status-badge";
 import { TagItem } from "@/components/cat/tag-item";
 import { EditableLocation } from "@/components/cat/editable-location";
 import { CommentItem } from "@/components/comment/comment-item";
@@ -169,17 +168,6 @@ const CatDetailPage = () => {
               <Text style={[styles.catName, { color: colors.text }]}>
                 {cat.name}
               </Text>
-              <EditableAttribute
-                field="status"
-                value={cat.status}
-                onUpdate={(payload) =>
-                  updateCatMutation.mutate(payload, {
-                    onSuccess: () => {
-                      message.success("更新状态成功");
-                    },
-                  })
-                }
-              />
             </View>
             <LikeButton
               count={cat.likes_count}
@@ -194,6 +182,17 @@ const CatDetailPage = () => {
 
           {/* 基础属性行 */}
           <View style={styles.attributesRow}>
+            <EditableAttribute
+              field="status"
+              value={cat.status}
+              onUpdate={(payload) =>
+                updateCatMutation.mutate(payload, {
+                  onSuccess: () => {
+                    message.success("更新状态成功");
+                  },
+                })
+              }
+            />
             <EditableAttribute
               field="gender"
               value={cat.gender}
