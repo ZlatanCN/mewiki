@@ -23,7 +23,7 @@ import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { CommentWithStats } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
 import { TagItem } from "@/components/cat/tag-item";
-import { EditableLocation } from "@/components/cat/editable-location";
+import { EditableText } from "@/components/cat/editable-text";
 import { CommentItem } from "@/components/comment/comment-item";
 import { CommentInput } from "@/components/comment/comment-input";
 import { LikeButton } from "@/components/ui/like-button";
@@ -178,14 +178,39 @@ const CatDetailPage = () => {
           </View>
 
           {/* 位置 */}
-          <EditableLocation cat={cat} />
+          <EditableText
+            icon="location-outline"
+            isPending={updateCatMutation.isPending}
+            value={cat.location_name}
+            onUpdate={(newValue) =>
+              updateCatMutation.mutate(
+                { location_name: newValue },
+                {
+                  onSuccess: () => {
+                    message.success("更新位置成功");
+                  },
+                },
+              )
+            }
+          />
 
           {/* 描述 */}
-          {cat.description && (
-            <Text style={[styles.description, { color: colors.text }]}>
-              {cat.description}
-            </Text>
-          )}
+          <EditableText
+            multiline
+            isPending={updateCatMutation.isPending}
+            placeholder="添加猫咪的故事、性格说明..."
+            value={cat.description || ""}
+            onUpdate={(newValue) =>
+              updateCatMutation.mutate(
+                { description: newValue },
+                {
+                  onSuccess: () => {
+                    message.success("更新描述成功");
+                  },
+                },
+              )
+            }
+          />
 
           {/* 基础属性 */}
           <View style={styles.attributesRow}>

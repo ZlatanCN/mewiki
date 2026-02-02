@@ -235,18 +235,20 @@ const CAT_DETAIL_THEME = {
   },
 } as const;
 
-const EDITABLE_LOCATION_THEME = {
+const EDITABLE_TEXT_THEME = {
   light: {
     text: "#2D3436",
     subtitle: "#636E72",
     locationIcon: "#8E8E93",
     inputBorder: "#8E8E93",
+    multilineBg: "rgba(0, 0, 0, 0.03)", // 稍微加深一点增强卡片感
   },
   dark: {
     text: "#E8E8E8",
     subtitle: "#A0A0A0",
     locationIcon: "#8E8E93",
     inputBorder: "#8E8E93",
+    multilineBg: "rgba(255, 255, 255, 0.05)", // 深色模式使用浅白色透明
   },
 } as const;
 
@@ -536,7 +538,7 @@ export {
   REPLY_ITEM_THEME,
   COMMENT_INPUT_THEME,
   CAT_DETAIL_THEME,
-  EDITABLE_LOCATION_THEME,
+  EDITABLE_TEXT_THEME,
   SEARCH_BAR_THEME,
   TAG_ITEM_THEME,
   ADD_TAG_MODAL_THEME,
