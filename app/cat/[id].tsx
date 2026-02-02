@@ -77,7 +77,6 @@ const CatDetailPage = () => {
     try {
       await addCommentMutation.mutateAsync({
         content: values.content,
-        // 根据 RPC 要求传递父级和根级 ID
         parentId: state.replyingTo?.id,
         rootId: state.replyingTo?.root_comment_id || state.replyingTo?.id,
       });
@@ -147,7 +146,7 @@ const CatDetailPage = () => {
   return (
     <KeyboardAvoidingView
       behavior={"padding"}
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={[styles.container, { backgroundColor: colors.background }]}
     >
       <ScrollView
         keyboardDismissMode="on-drag"
@@ -164,7 +163,7 @@ const CatDetailPage = () => {
 
         {/* 猫咪信息 */}
         <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
-          {/* 名字行：名字 + 状态 + 点赞按钮 */}
+          {/* 名字行 */}
           <View style={styles.nameRow}>
             <View style={styles.nameRowLeft}>
               <Text style={[styles.catName, { color: colors.text }]}>
@@ -183,9 +182,8 @@ const CatDetailPage = () => {
           {/* 位置 */}
           <EditableLocation cat={cat} />
 
-          {/* 基础属性行 (Gender & Neutered) */}
+          {/* 基础属性行 */}
           <View style={styles.attributesRow}>
-            {/* 性别 Chip (Gender) */}
             <EditableAttribute
               field="gender"
               value={cat.gender}
@@ -197,7 +195,6 @@ const CatDetailPage = () => {
                 })
               }
             />
-            {/* 绝育 Chip (Is Neutered) */}
             <EditableAttribute
               field="is_neutered"
               value={cat.is_neutered}
@@ -246,8 +243,9 @@ const CatDetailPage = () => {
             />
           </ExpandableTagList>
 
+          {/* 添加照片 */}
           <TouchableOpacity
-            style={styles.addPhotoButton}
+            style={[styles.addPhotoButton, { borderColor: colors.photoBorder }]}
             onPress={() =>
               setState((prev) => ({ ...prev, openUploadModal: true }))
             }
@@ -262,6 +260,7 @@ const CatDetailPage = () => {
             </Text>
           </TouchableOpacity>
 
+          {/* 描述 */}
           {cat.description && (
             <Text style={[styles.description, { color: colors.text }]}>
               {cat.description}
@@ -296,7 +295,7 @@ const CatDetailPage = () => {
         </View>
       </ScrollView>
 
-      {/* 评论输入框 - 固定在底部 */}
+      {/* 评论输入框 */}
       <CommentInput
         isPending={addCommentMutation.isPending}
         replyingToName={replyingToName}
@@ -422,7 +421,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E5E5E5",
     borderStyle: "dashed",
     marginTop: 16,
     gap: 8,

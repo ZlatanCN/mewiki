@@ -39,7 +39,6 @@ const CatImageUploadModal = ({
   const message = useMessage();
   const uploadMutation = useUploadCatImage(catId);
   const colorScheme = useColorScheme();
-
   const [state, setState] = useState<{
     selectedImage: {
       uri: string;

@@ -206,7 +206,6 @@ const COMMENT_INPUT_THEME = {
 
 const CAT_DETAIL_THEME = {
   light: {
-    // ... 你原有的
     background: "#FFF8F3",
     card: "#fff",
     text: "#2D3436",
@@ -218,6 +217,7 @@ const CAT_DETAIL_THEME = {
     inputBorder: "#E1E8ED",
     sendButton: "#FF6B6B",
     addTag: "#2D3436",
+    photoBorder: "#E5E5E5", // 添加照片按钮的边框
   },
   dark: {
     background: "#1A1A2E",
@@ -231,6 +231,7 @@ const CAT_DETAIL_THEME = {
     inputBorder: "#2D2D44",
     sendButton: "#FF6B6B",
     addTag: "#E8E8E8",
+    photoBorder: "#2D2D44",
   },
 } as const;
 

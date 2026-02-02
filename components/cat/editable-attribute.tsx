@@ -46,14 +46,12 @@ const EditableAttribute = ({
 
   const handlePress = async () => {
     Keyboard.dismiss();
-    // 轻微触感反馈 (Selection)，这种震动比 Medium 更优雅
     await selectionAsync();
     setState((prevState) => ({ ...prevState, modalVisible: true }));
   };
 
   const handleSelect = async (newValue: any) => {
     if (newValue !== value) {
-      // 触感反馈表示确认修改
       await notificationAsync(NotificationFeedbackType.Success);
       onUpdate({ [config.dbField]: newValue });
     }
@@ -63,7 +61,7 @@ const EditableAttribute = ({
   return (
     <>
       <TouchableOpacity
-        activeOpacity={0.6} // 稍微加强点击时的视觉缩减
+        activeOpacity={0.6}
         style={[styles.chip, { backgroundColor: bg }]}
         onPress={handlePress}
       >
@@ -169,7 +167,6 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: "600" },
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
     justifyContent: "flex-end",
   },
   modalContent: {
