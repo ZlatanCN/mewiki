@@ -534,6 +534,41 @@ const CAT_IMAGE_UPLOAD_MODAL_THEME = {
   },
 } as const;
 
+const ADD_CAT_MODAL_THEME = {
+  light: {
+    background: "#FFF8F3",
+    overlay: "rgba(0, 0, 0, 0.5)",
+    title: "#2D3436",
+    subtitle: "#636E72",
+    inputBackground: "#FFFFFF",
+    inputText: "#2D3436",
+    inputPlaceholder: "#A0A0A0",
+    inputBorderError: "#FF6B6B",
+    confirmButton: "#FF6B6B",
+    confirmText: "#FFFFFF",
+    cancelButton: "#F5F5F5",
+    cancelText: "#636E72",
+    buttonDisabled: "#FFB6B6",
+    badgeBackground: "rgba(0, 0, 0, 0.6)",
+  },
+  dark: {
+    background: "#1A1A2E",
+    overlay: "rgba(0, 0, 0, 0.7)",
+    title: "#E8E8E8",
+    subtitle: "#A0A0A0",
+    inputBackground: "#1F2937",
+    inputText: "#E8E8E8",
+    inputPlaceholder: "#6B7280",
+    inputBorderError: "#FF6B6B",
+    confirmButton: "#E94560",
+    confirmText: "#FFFFFF",
+    cancelButton: "#374151",
+    cancelText: "#A0A0A0",
+    buttonDisabled: "#8B3A3A",
+    badgeBackground: "rgba(0, 0, 0, 0.6)",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -557,4 +592,5 @@ export {
   PROFILE_THEME,
   MENU_ITEM_THEME,
   CAT_IMAGE_UPLOAD_MODAL_THEME,
+  ADD_CAT_MODAL_THEME,
 };
