@@ -5,25 +5,34 @@ import {
   StyleSheet,
   useColorScheme,
   RefreshControl,
+  TouchableOpacity,
 } from "react-native";
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { HOME_THEME } from "@/constants/theme";
+import { Ionicons } from "@expo/vector-icons";
+import { useQueryClient } from "@tanstack/react-query";
+import { HOME_THEME, ADD_CAT_MODAL_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
 import { SearchBar } from "@/components/ui/search-bar";
+import { AddCatModal } from "@/components/cat/add-cat-modal";
 import { useCats } from "@/hooks/cat";
+import { useUser } from "@/hooks/auth";
 import { useDebounce } from "@/hooks";
 import { CatWithStats } from "@/types/cat";
 
 type HomePageState = {
   searchInput: string;
+  isModalVisible: boolean;
 };
 
 const HomePage = () => {
   const colorScheme = useColorScheme();
   const listRef = useRef<FlashListRef<CatWithStats>>(null);
+  const queryClient = useQueryClient();
+  const { data: user } = useUser();
   const [state, setState] = useState<HomePageState>({
     searchInput: "",
+    isModalVisible: false,
   });
   const debouncedSearch = useDebounce(state.searchInput, 300);
   const {
@@ -37,6 +46,10 @@ const HomePage = () => {
   } = useCats(debouncedSearch);
 
   const theme = colorScheme === "dark" ? HOME_THEME.dark : HOME_THEME.light;
+  const modalTheme =
+    colorScheme === "dark"
+      ? ADD_CAT_MODAL_THEME.dark
+      : ADD_CAT_MODAL_THEME.light;
   const cats = data?.pages.flat() ?? [];
   const isRefreshing = isFetching && !isLoading;
 
@@ -100,6 +113,31 @@ const HomePage = () => {
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
       />
+
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => setState((prev) => ({ ...prev, isModalVisible: true }))}
+      >
+        <Ionicons
+          name="add-circle"
+          size={56}
+          color={modalTheme.confirmButton}
+        />
+      </TouchableOpacity>
+
+      {user?.campus_id && (
+        <AddCatModal
+          campusId={user.campus_id}
+          visible={state.isModalVisible}
+          onClose={() =>
+            setState((prev) => ({ ...prev, isModalVisible: false }))
+          }
+          onSuccess={() => {
+            setState((prev) => ({ ...prev, isModalVisible: false }));
+            queryClient.invalidateQueries({ queryKey: ["cats"] });
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -129,6 +167,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     textAlign: "center",
+  },
+  fab: {
+    position: "absolute",
+    right: 20,
+    bottom: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: "center",
+    alignItems: "center",
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
   },
 });
 
