@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -188,7 +187,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
-    paddingBottom: Platform.OS === "ios" ? 44 : 24,
   },
   header: { marginBottom: 20 },
   title: {

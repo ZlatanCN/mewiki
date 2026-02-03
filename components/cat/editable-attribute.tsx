@@ -252,11 +252,11 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 32,
     paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 40,
+    paddingBottom: 24,
     // 限制 Modal 最大高度，防止冲出屏幕
     maxHeight: SCREEN_HEIGHT * 0.85,
     // 核心修复：确保 Modal 展开时有一个舒适的基础高度
-    minHeight: SCREEN_HEIGHT * 0.6,
+    minHeight: SCREEN_HEIGHT * 0.55,
   },
   modalHeader: {
     alignItems: "center",

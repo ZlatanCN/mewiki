@@ -13,6 +13,7 @@ import {
   KeyboardController,
   useKeyboardController,
 } from "react-native-keyboard-controller";
+import { selectionAsync } from "expo-haptics";
 import { useMessage } from "@/components/ui/message";
 import { EDITABLE_TEXT_THEME } from "@/constants/theme";
 
@@ -46,7 +47,6 @@ const EditableText = ({
   const lastTapRef = useRef<number>(0);
   const isSubmittingRef = useRef(false);
 
-  // 内部集成主题颜色
   const colors =
     colorScheme === "dark"
       ? EDITABLE_TEXT_THEME.dark
@@ -59,6 +59,7 @@ const EditableText = ({
     if (timeDelta < 300) {
       if (!state.isEditing) {
         await KeyboardController.dismiss();
+        await selectionAsync();
         setState((prev) => ({ ...prev, isEditing: true, tempValue: value }));
       }
     }
@@ -95,7 +96,6 @@ const EditableText = ({
 
   useEffect(() => {
     if (state.isEditing && inputRef.current) {
-      // 延迟聚焦确保键盘控制器就绪
       const timer = setTimeout(() => {
         inputRef.current?.focus();
         setEnabled(false);
@@ -110,100 +110,101 @@ const EditableText = ({
     <View
       style={[
         multiline ? styles.multilineContainer : styles.singlelineContainer,
-        multiline && { backgroundColor: colors.multilineBg }, // 使用主题背景色
+        multiline && { backgroundColor: colors.multilineBg },
       ]}
     >
-      <View style={styles.headerRow}>
+      {/* 只有在单行模式且有 icon 时，才需要处理横向布局 */}
+      <View style={multiline ? styles.headerRow : styles.singlelineContent}>
         {icon && (
           <Ionicons
             color={colors.locationIcon}
-            name={icon as any}
+            name={icon}
             size={16}
             style={styles.icon}
           />
         )}
-      </View>
 
-      {state.isEditing ? (
-        <TextInput
-          editable={!isPending}
-          multiline={multiline}
-          placeholder={placeholder}
-          placeholderTextColor={colors.subtitle}
-          ref={inputRef}
-          returnKeyType={multiline ? "default" : "done"}
-          selectTextOnFocus={true}
-          style={[
-            multiline ? styles.multilineInput : styles.singlelineInput,
-            {
-              color: colors.text,
-              borderBottomColor: state.isEditing
-                ? colors.inputBorder
-                : "transparent",
-            },
-          ]}
-          value={state.tempValue}
-          onBlur={handleSubmit}
-          onChangeText={(text) =>
-            setState((prev) => ({ ...prev, tempValue: text }))
-          }
-          // onSubmitEditing={multiline ? undefined : handleSubmit}
-        />
-      ) : (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.touchArea}
-          onPress={handleTap}
-        >
-          <Text
+        {state.isEditing ? (
+          <TextInput
+            editable={!isPending}
+            multiline={multiline}
+            placeholder={placeholder}
+            placeholderTextColor={colors.subtitle}
+            ref={inputRef}
+            returnKeyType={multiline ? "default" : "done"}
+            selectTextOnFocus={true}
             style={[
-              multiline ? styles.multilineText : styles.singlelineText,
-              { color: value ? colors.text : colors.subtitle },
+              multiline ? styles.multilineInput : styles.singlelineInput,
+              {
+                color: colors.text,
+                borderBottomColor: state.isEditing
+                  ? colors.inputBorder
+                  : "transparent",
+              },
             ]}
+            value={state.tempValue}
+            onBlur={handleSubmit}
+            onChangeText={(text) =>
+              setState((prev) => ({ ...prev, tempValue: text }))
+            }
+          />
+        ) : (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.touchArea}
+            onPress={handleTap}
           >
-            {value || placeholder}
-          </Text>
-        </TouchableOpacity>
-      )}
+            <Text
+              style={[
+                multiline ? styles.multilineText : styles.singlelineText,
+                { color: value ? colors.text : colors.subtitle },
+              ]}
+            >
+              {value || placeholder}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  // 单行模式 (位置/标题)
+  // 单行模式样式
   singlelineContainer: {
-    flexDirection: "row",
-    alignItems: "center",
     marginTop: 8,
     minHeight: 24,
+    justifyContent: "center",
+  },
+  singlelineContent: {
+    flexDirection: "row",
+    alignItems: "center", // 核心修复：确保 icon 和文字垂直居中
   },
   singlelineText: {
     fontSize: 15,
     lineHeight: 20,
+    includeFontPadding: false, // 移除安卓端字体默认内边距
+    textAlignVertical: "center",
   },
   singlelineInput: {
     fontSize: 15,
     flex: 1,
     borderBottomWidth: 1,
     lineHeight: 20,
+    paddingVertical: 0, // 移除 TextInput 默认内边距
+    height: 24, // 显式设置高度
   },
 
-  // 多行模式 (描述/备注)
+  // 多行模式样式
   multilineContainer: {
     marginTop: 16,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.02)", // 轻微背景色区分内容区
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 4,
-  },
-  editHint: {
-    fontSize: 11,
-    opacity: 0.6,
-    fontWeight: "600",
+    marginBottom: 8,
   },
   multilineText: {
     fontSize: 15,
@@ -212,14 +213,19 @@ const styles = StyleSheet.create({
   multilineInput: {
     fontSize: 15,
     lineHeight: 24,
+    paddingVertical: 0,
+    textAlignVertical: "top",
   },
 
   // 公用
   icon: {
     marginRight: 6,
+    // 微调 icon 偏移，有时 icon 自身绘图不是绝对居中的
+    marginTop: 1,
   },
   touchArea: {
     flex: 1,
+    justifyContent: "center",
   },
 });
 

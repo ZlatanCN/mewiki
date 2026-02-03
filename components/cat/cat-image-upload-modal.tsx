@@ -9,6 +9,7 @@ import {
   View,
   useColorScheme,
   ActivityIndicator,
+  Dimensions,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import {
@@ -30,6 +31,7 @@ type CatImageUploadModalProps = {
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const CatImageUploadModal = ({
   visible,
@@ -308,7 +310,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     paddingHorizontal: 24,
     paddingTop: 12,
-    paddingBottom: Platform.OS === "ios" ? 44 : 24,
+    paddingBottom: 24,
   },
   dragHandle: {
     width: 36,
@@ -321,9 +323,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: "800" },
   subtitle: { fontSize: 13, marginTop: 4 },
   imagePicker: {
-    height: 240,
+    height: SCREEN_HEIGHT * 0.45,
     borderRadius: 20,
-    overflow: "hidden",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   previewContainer: { width: "100%", height: "100%" },
-  selectedImage: { width: "100%", height: "100%" },
+  selectedImage: { width: "100%", height: "100%", borderRadius: 20 },
   rePickBadge: {
     position: "absolute",
     right: 12,
