@@ -19,9 +19,6 @@ const TabLayout = () => {
           backgroundColor: theme.background,
           borderTopColor: theme.border,
         },
-        tabBarPosition: "bottom",
-        tabBarVariant: "uikit",
-        tabBarLabelPosition: "below-icon",
       }}
     >
       <Tabs.Screen

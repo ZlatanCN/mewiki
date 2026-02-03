@@ -90,10 +90,7 @@ const SearchBar = ({
 };
 
 const styles = StyleSheet.create({
-  container: {
-    margin: 4,
-    paddingBottom: 4,
-  },
+  container: {},
   expandedContainer: {
     flexDirection: "row",
     alignItems: "center",

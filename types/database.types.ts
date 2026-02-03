@@ -479,6 +479,42 @@ export type Database = {
           user_info: Json;
         }[];
       };
+      create_cat: {
+        Args: {
+          p_breed: Database["public"]["Enums"]["cat_breed"];
+          p_campus_id: string;
+          p_description: string;
+          p_gender: Database["public"]["Enums"]["cat_gender"];
+          p_is_neutered: boolean;
+          p_location_name: string;
+          p_name: string;
+          p_status?: Database["public"]["Enums"]["cat_status"];
+          p_university_id?: string;
+        };
+        Returns: {
+          breed: Database["public"]["Enums"]["cat_breed"];
+          campus_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          gender: Database["public"]["Enums"]["cat_gender"];
+          id: string;
+          is_neutered: boolean;
+          last_active_at: string | null;
+          likes_count: number | null;
+          location_name: string | null;
+          name: string;
+          status: Database["public"]["Enums"]["cat_status"];
+          university_id: string | null;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "cats";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       get_active_campuses: {
         Args: { target_university_id: string };
         Returns: {

@@ -1,14 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Enums } from "@/types/database.types";
 
 // --- 1. 定义底层常量数据 ---
 
-const GENDERS = [
+const GENDERS: {
+  label: string;
+  value: Enums<"cat_gender">;
+  icon: keyof typeof Ionicons.glyphMap;
+  colorKey: string;
+}[] = [
   { label: "弟弟", value: "male", icon: "male", colorKey: "male" },
   { label: "妹妹", value: "female", icon: "female", colorKey: "female" },
   { label: "未知", value: "unknown", icon: "help-circle", colorKey: "neutral" },
 ] as const;
 
-const NEUTERED = [
+const NEUTERED: {
+  label: string;
+  value: boolean;
+  icon: keyof typeof Ionicons.glyphMap;
+  colorKey: string;
+}[] = [
   {
     label: "已绝育",
     value: true,
@@ -23,7 +34,12 @@ const NEUTERED = [
   },
 ] as const;
 
-const STATUS = [
+const STATUS: {
+  label: string;
+  value: Enums<"cat_status">;
+  icon: keyof typeof Ionicons.glyphMap;
+  colorKey: string;
+}[] = [
   { label: "在校", value: "campus", icon: "home", colorKey: "campus" },
   { label: "预约", value: "reserved", icon: "time", colorKey: "reserved" },
   { label: "毕业", value: "graduated", icon: "school", colorKey: "graduated" },
@@ -36,7 +52,12 @@ const STATUS = [
 ] as const;
 
 // BREEDS 的 value 与 colorKey 保持完全一致
-const BREEDS = [
+const BREEDS: {
+  label: string;
+  value: Enums<"cat_breed">;
+  icon: keyof typeof Ionicons.glyphMap;
+  colorKey: string;
+}[] = [
   { label: "狸花", value: "dragonLi", icon: "paw", colorKey: "dragonLi" },
   { label: "橘猫", value: "gingerTabby", icon: "paw", colorKey: "gingerTabby" },
   { label: "奶牛", value: "tuxedoCat", icon: "paw", colorKey: "tuxedoCat" },

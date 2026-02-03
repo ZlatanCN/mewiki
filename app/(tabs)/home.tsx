@@ -11,7 +11,8 @@ import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { HOME_THEME, ADD_CAT_MODAL_THEME } from "@/constants/theme";
+import { useRouter } from "expo-router";
+import { HOME_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
 import { SearchBar } from "@/components/ui/search-bar";
 import { AddCatModal } from "@/components/cat/add-cat-modal";
@@ -26,6 +27,7 @@ type HomePageState = {
 };
 
 const HomePage = () => {
+  const router = useRouter();
   const colorScheme = useColorScheme();
   const listRef = useRef<FlashListRef<CatWithStats>>(null);
   const queryClient = useQueryClient();
@@ -46,10 +48,6 @@ const HomePage = () => {
   } = useCats(debouncedSearch);
 
   const theme = colorScheme === "dark" ? HOME_THEME.dark : HOME_THEME.light;
-  const modalTheme =
-    colorScheme === "dark"
-      ? ADD_CAT_MODAL_THEME.dark
-      : ADD_CAT_MODAL_THEME.light;
   const cats = data?.pages.flat() ?? [];
   const isRefreshing = isFetching && !isLoading;
 
@@ -62,8 +60,12 @@ const HomePage = () => {
 
   if (isError) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>加载失败</Text>
+      <View
+        style={[styles.errorContainer, { backgroundColor: theme.background }]}
+      >
+        <Text style={[styles.errorText, { color: theme.error }]}>
+          加载失败，请检查网络
+        </Text>
       </View>
     );
   }
@@ -97,33 +99,49 @@ const HomePage = () => {
           ) : null
         }
         ListHeaderComponent={
-          <SearchBar
-            isSearching={isFetching}
-            value={state.searchInput}
-            onChangeText={handleSearchChange}
-          />
+          <View style={styles.headerRow}>
+            <View style={styles.searchWrapper}>
+              <SearchBar
+                isSearching={isFetching}
+                value={state.searchInput}
+                onChangeText={handleSearchChange}
+              />
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[
+                styles.addButton,
+                {
+                  backgroundColor: theme.background,
+                  borderColor: theme.border,
+                },
+              ]}
+              onPress={() =>
+                setState((prev) => ({ ...prev, isModalVisible: true }))
+              }
+            >
+              <Ionicons
+                color={theme.icon} // 使用搜索栏同色图标
+                name="add" // 使用更细、更简洁的加号
+                size={24}
+              />
+            </TouchableOpacity>
+          </View>
         }
         masonry={true}
         numColumns={2}
         ref={listRef}
         refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={refetch} />
+          <RefreshControl
+            refreshing={isRefreshing}
+            tintColor={theme.confirmButton}
+            onRefresh={refetch}
+          />
         }
         renderItem={({ item }) => <CatCard cat={item} />}
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
       />
-
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={() => setState((prev) => ({ ...prev, isModalVisible: true }))}
-      >
-        <Ionicons
-          name="add-circle"
-          size={56}
-          color={modalTheme.confirmButton}
-        />
-      </TouchableOpacity>
 
       {user?.campus_id && (
         <AddCatModal
@@ -147,7 +165,7 @@ const styles = StyleSheet.create({
   listContent: { padding: 8 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   errorContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  errorText: { color: "#FF4757" },
+  errorText: { fontSize: 14, fontWeight: "500" },
   emptyWrapper: {
     flex: 1,
     justifyContent: "center",
@@ -168,16 +186,23 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
-  fab: {
-    position: "absolute",
-    right: 20,
-    bottom: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingBottom: 4,
+    margin: 4,
+    gap: 4,
+  },
+  searchWrapper: {
+    flex: 1,
+  },
+  addButton: {
+    height: 50, // 与 SearchBar 高度严格一致
+    width: 50, // 正方形按钮
+    borderRadius: 16, // 与 SearchBar 圆角严格一致
+    borderWidth: 1, // 与 SearchBar 边框粗细一致
     justifyContent: "center",
     alignItems: "center",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
   },
 });
 

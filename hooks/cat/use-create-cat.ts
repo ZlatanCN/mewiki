@@ -75,4 +75,3 @@ const useCreateCat = () => {
 };
 
 export { useCreateCat };
-export type { CreateCatInput };

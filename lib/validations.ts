@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BREEDS, GENDERS } from "@/constants/cat-attributes";
 
 const loginSchema = z.object({
   email: z.string().min(1, "请填写邮箱").email("请输入有效的邮箱地址"),
@@ -36,23 +37,13 @@ const tagSchema = z.object({
 const createCatSchema = z.object({
   name: z.string().min(1, "请填写猫咪名字").max(50, "名字最多50个字符"),
   breed: z.enum(
-    [
-      "dragonLi",
-      "gingerTabby",
-      "tuxedoCat",
-      "calicoCat",
-      "tortoiseshellCat",
-      "pureWhite",
-      "pureBlack",
-      "shandongLion",
-      "auspiciousBlack",
-      "jianzhouQuadEar",
-      "yellowTabby",
-      "mixedBreed",
-    ],
+    BREEDS.map((breed) => breed.value),
     { message: "请选择猫咪品种" },
   ),
-  gender: z.enum(["male", "female", "unknown"], { message: "请选择性别" }),
+  gender: z.enum(
+    GENDERS.map((gender) => gender.value),
+    { message: "请选择性别" },
+  ),
   is_neutered: z.boolean(),
   location_name: z
     .string()

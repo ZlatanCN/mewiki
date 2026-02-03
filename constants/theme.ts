@@ -67,14 +67,30 @@ const REGISTER_THEME = {
 
 const HOME_THEME = {
   light: {
-    background: "#FFF8F3", // 温暖的奶油色
-    text: "#4A4A4A", // 深木炭色，比纯黑更柔和
-    placeholder: "#A0A0A0", // 中灰色，用于次要文本
+    background: "#FFF8F3",
+    text: "#4A4A4A",
+    placeholder: "#A0A0A0",
+    // --- 新增 ---
+    error: "#FF4757",
+    shadow: "rgba(0, 0, 0, 0.15)",
+    fabBackground: "#ffffff", // 让 FAB 内部背景也受控
+    card: "#ffffff",
+    confirmButton: "#FF6B6B",
+    border: "#F1E1D5",
+    icon: "#636E72",
   },
   dark: {
-    background: "#1A1A2E", // 深邃蓝背景
-    text: "#E0E0E0", // 浅灰色文字
-    placeholder: "#666666", // 暗灰色
+    background: "#1A1A2E",
+    text: "#E0E0E0",
+    placeholder: "#666666",
+    // --- 新增 ---
+    error: "#FF6B6B",
+    shadow: "rgba(0, 0, 0, 0.4)",
+    fabBackground: "#16213E",
+    card: "#16213E",
+    confirmButton: "#E94560",
+    border: "#252545",
+    icon: "#A0A0A0",
   },
 } as const;
 

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,22 +28,11 @@ import {
   ADD_TAG_MODAL_THEME,
   CAT_IMAGE_UPLOAD_MODAL_THEME,
 } from "@/constants/theme";
+import { Enums } from "@/types/database.types";
+import { BREEDS } from "@/constants/cat-attributes";
 
-type CatBreed =
-  | "dragonLi"
-  | "gingerTabby"
-  | "tuxedoCat"
-  | "calicoCat"
-  | "tortoiseshellCat"
-  | "pureWhite"
-  | "pureBlack"
-  | "shandongLion"
-  | "auspiciousBlack"
-  | "jianzhouQuadEar"
-  | "yellowTabby"
-  | "mixedBreed";
-
-type CatGender = "male" | "female" | "unknown";
+type CatBreed = Enums<"cat_breed">;
+type CatGender = Enums<"cat_gender">;
 
 type SelectedImage = {
   uri: string;
@@ -61,21 +49,6 @@ type AddCatModalProps = {
   onSuccess?: () => void;
 };
 
-const BREED_OPTIONS: { value: CatBreed; label: string }[] = [
-  { value: "dragonLi", label: "狸花猫" },
-  { value: "gingerTabby", label: "橘猫" },
-  { value: "tuxedoCat", label: "奶牛猫" },
-  { value: "calicoCat", label: "三花猫" },
-  { value: "tortoiseshellCat", label: "玳瑁猫" },
-  { value: "pureWhite", label: "纯白猫" },
-  { value: "pureBlack", label: "纯黑猫" },
-  { value: "shandongLion", label: "山东狮子猫" },
-  { value: "auspiciousBlack", label: "玄猫" },
-  { value: "jianzhouQuadEar", label: "简州四耳猫" },
-  { value: "yellowTabby", label: "黄狸猫" },
-  { value: "mixedBreed", label: "其他" },
-];
-
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -88,12 +61,6 @@ const AddCatModal = ({
   const message = useMessage();
   const colorScheme = useColorScheme();
   const createCatMutation = useCreateCat();
-
-  const theme =
-    colorScheme === "dark"
-      ? ADD_TAG_MODAL_THEME.dark
-      : ADD_TAG_MODAL_THEME.light;
-
   const [state, setState] = useState<{
     selectedImage: SelectedImage | null;
     showBreedDropdown: boolean;
@@ -101,7 +68,6 @@ const AddCatModal = ({
     selectedImage: null,
     showBreedDropdown: false,
   });
-
   const {
     control,
     handleSubmit,
@@ -123,9 +89,21 @@ const AddCatModal = ({
     mode: "onChange",
   });
 
+  const theme =
+    colorScheme === "dark"
+      ? ADD_TAG_MODAL_THEME.dark
+      : ADD_TAG_MODAL_THEME.light;
   const watchBreed = watch("breed");
   const watchGender = watch("gender");
   const watchIsNeutered = watch("is_neutered");
+  const isFormComplete =
+    isValid &&
+    state.selectedImage !== null &&
+    watch("name") &&
+    watch("breed") &&
+    watch("gender") &&
+    watch("location_name") &&
+    watch("description");
 
   const pickImage = async () => {
     try {
@@ -233,17 +211,8 @@ const AddCatModal = ({
 
   const getBreedLabel = (breed: CatBreed | undefined) => {
     if (!breed) return "请选择品种";
-    return BREED_OPTIONS.find((b) => b.value === breed)?.label || breed;
+    return BREEDS.find((b) => b.value === breed)?.label || breed;
   };
-
-  const isFormComplete =
-    isValid &&
-    state.selectedImage !== null &&
-    watch("name") &&
-    watch("breed") &&
-    watch("gender") &&
-    watch("location_name") &&
-    watch("description");
 
   return (
     <Modal
@@ -258,12 +227,14 @@ const AddCatModal = ({
         style={[styles.overlay, { backgroundColor: theme.overlay }]}
         onPress={handleClose}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.container}
-        >
+        <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
           <Pressable
-            style={[styles.content, { backgroundColor: theme.background }]}
+            style={[
+              styles.content,
+              {
+                backgroundColor: theme.background,
+              },
+            ]}
             onPress={(e) => e.stopPropagation()}
           >
             <View
@@ -280,9 +251,9 @@ const AddCatModal = ({
             </View>
 
             <ScrollView
+              contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}
               style={styles.scrollView}
-              contentContainerStyle={styles.scrollContent}
             >
               {/* 照片选择 */}
               <TouchableOpacity
@@ -459,7 +430,7 @@ const AddCatModal = ({
                       { backgroundColor: theme.inputBackground },
                     ]}
                   >
-                    {BREED_OPTIONS.map((option) => (
+                    {BREEDS.map((option) => (
                       <TouchableOpacity
                         key={option.value}
                         style={[
@@ -501,8 +472,8 @@ const AddCatModal = ({
                     { value: "unknown" as CatGender, label: "未知" },
                   ].map((option) => (
                     <TouchableOpacity
-                      key={option.value}
                       disabled={createCatMutation.isPending}
+                      key={option.value}
                       style={[
                         styles.genderButton,
                         {
@@ -616,9 +587,9 @@ const AddCatModal = ({
                       描述 *
                     </Text>
                     <TextInput
+                      multiline
                       editable={!createCatMutation.isPending}
                       maxLength={500}
-                      multiline
                       numberOfLines={4}
                       placeholder="描述一下这只猫咪的特点、性格、出没规律等"
                       placeholderTextColor={theme.inputPlaceholder}
@@ -676,8 +647,8 @@ const AddCatModal = ({
                 onPress={handleSubmit(onConfirm)}
               >
                 <Text
-                  style={[styles.btnText, { color: theme.confirmText }]}
                   selectable
+                  style={[styles.btnText, { color: theme.confirmText }]}
                 >
                   {createCatMutation.isPending ? "创建中..." : "确定"}
                 </Text>
@@ -697,8 +668,8 @@ const styles = StyleSheet.create({
   },
   container: { width: "100%" },
   content: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingHorizontal: 24,
     paddingTop: 12,
     paddingBottom: 24,
@@ -711,11 +682,8 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: 20,
   },
-  header: { marginBottom: 20, alignItems: "center" },
-  title: {
-    fontSize: 18,
-    fontWeight: "700",
-  },
+  header: { marginBottom: 24, alignItems: "center" },
+  title: { fontSize: 18, fontWeight: "800" },
   scrollView: {
     maxHeight: 500,
   },

@@ -184,16 +184,14 @@ const styles = StyleSheet.create({
   },
   container: { width: "100%" },
   content: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 24,
   },
-  header: { marginBottom: 20 },
-  title: {
-    fontSize: 18,
-    fontWeight: "700",
-    textAlign: "center",
-  },
+  header: { marginBottom: 24, alignItems: "center" },
+  title: { fontSize: 18, fontWeight: "800" },
   input: {
     borderRadius: 12,
     padding: 16,
