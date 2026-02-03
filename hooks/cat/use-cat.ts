@@ -9,6 +9,7 @@ const useCat = (id: string | null) => {
       return getCatById(id);
     },
     enabled: !!id,
+    staleTime: 0,
   });
 };
 
