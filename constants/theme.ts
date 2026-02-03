@@ -383,6 +383,11 @@ const EDITABLE_ATTRIBUTE_THEME = {
     confirmButton: "#FF6B6B",
     overlay: "rgba(0, 0, 0, 0.4)",
     indicator: "#DDDDDD",
+    // --- 新增 UI 交互颜色 ---
+    itemBg: "rgba(0,0,0,0.02)",
+    selectedItemBg: "#F1F5F9", // 对应之前的 colors.neutralBg
+    searchBg: "#F1F5F9",
+    cancelBtnBg: "#F1F5F9",
   },
   dark: {
     // ... 你原有的 gender 和 status 颜色
@@ -438,6 +443,11 @@ const EDITABLE_ATTRIBUTE_THEME = {
     confirmButton: "#E94560",
     overlay: "rgba(0, 0, 0, 0.6)",
     indicator: "#555555",
+    // --- 新增 UI 交互颜色 ---
+    itemBg: "rgba(255,255,255,0.02)",
+    selectedItemBg: "rgba(255,255,255,0.05)",
+    searchBg: "#334155", // 对应之前的 colors.neutralBg
+    cancelBtnBg: "#334155",
   },
 } as const;
 

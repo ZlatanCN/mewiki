@@ -122,7 +122,7 @@ const EditableAttribute = ({
             <View
               style={[
                 styles.searchContainer,
-                { backgroundColor: colors.neutralBg },
+                { backgroundColor: colors.searchBg },
               ]}
             >
               <Ionicons color={colors.subtitle} name="search" size={18} />
@@ -158,12 +158,8 @@ const EditableAttribute = ({
                         styles.gridItem,
                         {
                           backgroundColor: isSelected
-                            ? colorScheme === "dark"
-                              ? "rgba(255,255,255,0.05)"
-                              : colors.neutralBg
-                            : colorScheme === "dark"
-                              ? "rgba(255,255,255,0.02)"
-                              : "rgba(0,0,0,0.02)",
+                            ? colors.selectedItemBg
+                            : colors.itemBg,
                         },
                         isSelected && {
                           borderColor: colors.confirmButton,
@@ -213,7 +209,10 @@ const EditableAttribute = ({
 
             <TouchableOpacity
               activeOpacity={0.8}
-              style={[styles.cancelBtn, { backgroundColor: colors.neutralBg }]}
+              style={[
+                styles.cancelBtn,
+                { backgroundColor: colors.cancelBtnBg },
+              ]}
               onPress={closeModal}
             >
               <Text style={[styles.cancelBtnText, { color: colors.subtitle }]}>
