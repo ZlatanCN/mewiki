@@ -33,18 +33,50 @@ const tagSchema = z.object({
     }),
 });
 
+const createCatSchema = z.object({
+  name: z.string().min(1, "请填写猫咪名字").max(50, "名字最多50个字符"),
+  breed: z.enum(
+    [
+      "dragonLi",
+      "gingerTabby",
+      "tuxedoCat",
+      "calicoCat",
+      "tortoiseshellCat",
+      "pureWhite",
+      "pureBlack",
+      "shandongLion",
+      "auspiciousBlack",
+      "jianzhouQuadEar",
+      "yellowTabby",
+      "mixedBreed",
+    ],
+    { message: "请选择猫咪品种" },
+  ),
+  gender: z.enum(["male", "female", "unknown"], { message: "请选择性别" }),
+  is_neutered: z.boolean(),
+  location_name: z
+    .string()
+    .min(1, "请填写位置信息")
+    .max(100, "位置名称最多100字符"),
+  description: z.string().min(1, "请填写描述").max(500, "描述最多500字"),
+  campus_id: z.string().min(1, "请选择校区"),
+});
+
 type LoginForm = z.infer<typeof loginSchema>;
 type RegisterForm = z.infer<typeof registerSchema>;
 type CommentForm = z.infer<typeof commentSchema>;
 type TagForm = z.infer<typeof tagSchema>;
+type CreateCatForm = z.infer<typeof createCatSchema>;
 
 export {
   loginSchema,
   registerSchema,
   commentSchema,
   tagSchema,
+  createCatSchema,
   LoginForm,
   RegisterForm,
   CommentForm,
   TagForm,
+  CreateCatForm,
 };

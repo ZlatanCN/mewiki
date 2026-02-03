@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { Tag } from "@/types/tag";
 import { CatWithStats } from "@/types/cat";
+import { Enums } from "@/types/database.types";
 
 const getCats = async ({
   pageParam = 0,
@@ -95,6 +96,30 @@ const deleteCatTag = async (catId: string, tagId: string) => {
   return data;
 };
 
+const createCat = async (data: {
+  name: string;
+  breed: Enums<"cat_breed">;
+  gender: Enums<"cat_gender">;
+  is_neutered: boolean;
+  location_name: string;
+  description: string;
+  campus_id: string;
+}) => {
+  const { data: result, error } = await supabase.rpc("create_cat", {
+    p_name: data.name,
+    p_breed: data.breed,
+    p_gender: data.gender,
+    p_is_neutered: data.is_neutered,
+    p_location_name: data.location_name,
+    p_description: data.description,
+    p_campus_id: data.campus_id,
+  });
+
+  if (error) throw error;
+
+  return result[0];
+};
+
 export {
   getCats,
   getCatById,
@@ -102,4 +127,5 @@ export {
   updateCat,
   addCatTag,
   deleteCatTag,
+  createCat,
 };
