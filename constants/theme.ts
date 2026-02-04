@@ -550,38 +550,44 @@ const CAT_IMAGE_UPLOAD_MODAL_THEME = {
   },
 } as const;
 
-const ADD_CAT_MODAL_THEME = {
+const ADD_CAT_THEME = {
   light: {
-    background: "#FFF8F3",
-    overlay: "rgba(0, 0, 0, 0.5)",
+    overlay: "rgba(0, 0, 0, 0.4)",
+    background: "#fff",
     title: "#2D3436",
-    subtitle: "#636E72",
-    inputBackground: "#FFFFFF",
+    inputBackground: "#F2F2F7",
     inputText: "#2D3436",
-    inputPlaceholder: "#A0A0A0",
+    inputPlaceholder: "#999999",
     inputBorderError: "#FF6B6B",
-    confirmButton: "#FF6B6B",
-    confirmText: "#FFFFFF",
-    cancelButton: "#F5F5F5",
+    errorText: "#FF6B6B",
+    cancelButton: "#F2F2F7",
     cancelText: "#636E72",
+    confirmButton: "#FF6B6B", // 统一使用你主题中的主红色
+    confirmText: "#fff",
     buttonDisabled: "#FFB6B6",
-    badgeBackground: "rgba(0, 0, 0, 0.6)",
+    badgeBackground: "rgba(0, 0, 0, 0.5)", // 用于重选标签
+    switchThumbActive: "#fff",
+    switchThumbInactive: "#f4f3f4",
+    switchTrackInactive: "#D1D1D6", // 灰色轨道
   },
   dark: {
-    background: "#1A1A2E",
-    overlay: "rgba(0, 0, 0, 0.7)",
+    overlay: "rgba(0, 0, 0, 0.6)",
+    background: "#16213E",
     title: "#E8E8E8",
-    subtitle: "#A0A0A0",
-    inputBackground: "#1F2937",
+    inputBackground: "#0F3460",
     inputText: "#E8E8E8",
-    inputPlaceholder: "#6B7280",
+    inputPlaceholder: "#A0A0A0",
     inputBorderError: "#FF6B6B",
-    confirmButton: "#E94560",
-    confirmText: "#FFFFFF",
-    cancelButton: "#374151",
+    errorText: "#FF6B6B",
+    cancelButton: "#2D2D44",
     cancelText: "#A0A0A0",
+    confirmButton: "#E94560", // 统一使用你 dark 模式的按钮色
+    confirmText: "#fff",
     buttonDisabled: "#8B3A3A",
-    badgeBackground: "rgba(0, 0, 0, 0.6)",
+    badgeBackground: "rgba(0, 0, 0, 0.7)",
+    switchThumbActive: "#fff",
+    switchThumbInactive: "#CED4DA",
+    switchTrackInactive: "#2D2D44",
   },
 } as const;
 
@@ -608,5 +614,5 @@ export {
   PROFILE_THEME,
   MENU_ITEM_THEME,
   CAT_IMAGE_UPLOAD_MODAL_THEME,
-  ADD_CAT_MODAL_THEME,
+  ADD_CAT_THEME,
 };

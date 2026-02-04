@@ -14,7 +14,7 @@ const registerSchema = loginSchema
     campusId: z.string().min(1, "请选择校区"),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "两次输入的密码不一致",
+    error: "两次输入的密码不一致",
     path: ["confirmPassword"],
   });
 
@@ -30,7 +30,7 @@ const tagSchema = z.object({
     .max(10, "标签名最多10个字符")
     .trim() // 自动去除前后空格
     .refine((val) => val !== "+ 添加标签", {
-      message: "无效的标签名",
+      error: "无效的标签名",
     }),
 });
 
@@ -38,11 +38,11 @@ const createCatSchema = z.object({
   name: z.string().min(1, "请填写猫咪名字").max(50, "名字最多50个字符"),
   breed: z.enum(
     BREEDS.map((breed) => breed.value),
-    { message: "请选择猫咪品种" },
+    { error: "请选择猫咪品种" },
   ),
   gender: z.enum(
     GENDERS.map((gender) => gender.value),
-    { message: "请选择性别" },
+    { error: "请选择性别" },
   ),
   is_neutered: z.boolean(),
   location_name: z
@@ -51,6 +51,16 @@ const createCatSchema = z.object({
     .max(100, "位置名称最多100字符"),
   description: z.string().min(1, "请填写描述").max(500, "描述最多500字"),
   campus_id: z.string().min(1, "请选择校区"),
+  photo: z.object(
+    {
+      uri: z.string(),
+      type: z.string(),
+      size: z.number(),
+      width: z.number(),
+      height: z.number(),
+    },
+    { error: "请上传照片" },
+  ),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;

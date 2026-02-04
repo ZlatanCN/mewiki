@@ -10,12 +10,11 @@ import {
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { selectionAsync } from "expo-haptics";
 import { HOME_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
 import { SearchBar } from "@/components/ui/search-bar";
-import { AddCatModal } from "@/components/cat/add-cat-modal";
 import { useCats } from "@/hooks/cat";
 import { useUser } from "@/hooks/auth";
 import { useDebounce } from "@/hooks";
@@ -23,18 +22,15 @@ import { CatWithStats } from "@/types/cat";
 
 type HomePageState = {
   searchInput: string;
-  isModalVisible: boolean;
 };
 
 const HomePage = () => {
   const router = useRouter();
   const colorScheme = useColorScheme();
   const listRef = useRef<FlashListRef<CatWithStats>>(null);
-  const queryClient = useQueryClient();
   const { data: user } = useUser();
   const [state, setState] = useState<HomePageState>({
     searchInput: "",
-    isModalVisible: false,
   });
   const debouncedSearch = useDebounce(state.searchInput, 300);
   const {
@@ -116,9 +112,13 @@ const HomePage = () => {
                   borderColor: theme.border,
                 },
               ]}
-              onPress={() =>
-                setState((prev) => ({ ...prev, isModalVisible: true }))
-              }
+              onPress={async () => {
+                await selectionAsync();
+                router.push({
+                  pathname: "/cat/add",
+                  params: { campusId: user?.campus_id },
+                });
+              }}
             >
               <Ionicons
                 color={theme.icon} // 使用搜索栏同色图标
@@ -142,20 +142,6 @@ const HomePage = () => {
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
       />
-
-      {user?.campus_id && (
-        <AddCatModal
-          campusId={user.campus_id}
-          visible={state.isModalVisible}
-          onClose={() =>
-            setState((prev) => ({ ...prev, isModalVisible: false }))
-          }
-          onSuccess={() => {
-            setState((prev) => ({ ...prev, isModalVisible: false }));
-            queryClient.invalidateQueries({ queryKey: ["cats"] });
-          }}
-        />
-      )}
     </SafeAreaView>
   );
 };
