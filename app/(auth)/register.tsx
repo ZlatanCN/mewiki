@@ -21,6 +21,7 @@ import { REGISTER_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
 import { useRegister } from "@/hooks/auth";
 import { useCampuses, useUniversities } from "@/hooks/location";
+import { Logo } from "@/components/ui/logo";
 
 const RegisterPage = () => {
   const router = useRouter();
@@ -90,14 +91,7 @@ const RegisterPage = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View
-            style={[styles.logoPlaceholder, { backgroundColor: colors.button }]}
-          >
-            <Ionicons color={colors.card} name="paw" size={32} />
-          </View>
-          <Text style={[styles.title, { color: colors.title }]}>
-            Me<Text style={{ color: colors.button }}>wiki</Text>
-          </Text>
+          <Logo rounded={"lg"} size={100} />
           <Text style={[styles.subtitle, { color: colors.subtitle }]}>
             加入猫咪保护社区
           </Text>

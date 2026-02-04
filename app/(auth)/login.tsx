@@ -18,6 +18,7 @@ import { useMessage } from "@/components/ui/message";
 import { LOGIN_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
 import { useLogin } from "@/hooks/auth";
+import { Logo } from "@/components/ui/logo";
 
 const LoginPage = () => {
   const router = useRouter();
@@ -62,15 +63,7 @@ const LoginPage = () => {
       <View style={[styles.container, { backgroundColor: colors.container }]}>
         {/* 顶部品牌区 */}
         <View style={styles.header}>
-          <View
-            style={[styles.logoPlaceholder, { backgroundColor: colors.button }]}
-          >
-            {/* 图标颜色使用 colors.card 实现反白效果 */}
-            <Ionicons color={colors.card} name="paw" size={40} />
-          </View>
-          <Text style={[styles.title, { color: colors.button }]}>
-            Mew<Text style={{ color: colors.title }}>iki</Text>
-          </Text>
+          <Logo rounded={"lg"} size={200} />
           <Text style={[styles.subtitle, { color: colors.subtitle }]}>
             探索校园里的每一只小精灵
           </Text>
