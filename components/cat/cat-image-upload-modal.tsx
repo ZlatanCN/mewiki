@@ -12,16 +12,12 @@ import {
   Dimensions,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import {
-  launchImageLibraryAsync,
-  requestMediaLibraryPermissionsAsync,
-} from "expo-image-picker";
+
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
-import { Image } from "expo-image";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
 import { CAT_IMAGE_UPLOAD_MODAL_THEME } from "@/constants/theme";
 import { useUploadCatImage } from "@/hooks/cat";
+import { ImagePicker } from "@/components/ui/image-picker";
 
 type CatImageUploadModalProps = {
   catId: string;
@@ -57,49 +53,6 @@ const CatImageUploadModal = ({
     colorScheme === "dark"
       ? CAT_IMAGE_UPLOAD_MODAL_THEME.dark
       : CAT_IMAGE_UPLOAD_MODAL_THEME.light;
-
-  const pickImage = async () => {
-    try {
-      const permissionResult = await requestMediaLibraryPermissionsAsync();
-
-      if (!permissionResult.granted) {
-        message.error("需要访问相册权限才能选择图片");
-        return;
-      }
-
-      const result = await launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        quality: 0.8,
-      });
-
-      if (!result.canceled) {
-        const asset = result.assets[0];
-
-        if (!ALLOWED_TYPES.includes(asset.mimeType || "")) {
-          message.error("请选择 JPEG、PNG 或 WebP 格式的图片");
-          return;
-        }
-
-        if (asset.fileSize && asset.fileSize > MAX_FILE_SIZE) {
-          message.error("图片大小不能超过 10MB");
-          return;
-        }
-
-        setState({
-          selectedImage: {
-            uri: asset.uri,
-            type: asset.mimeType || "image/jpeg",
-            size: asset.fileSize || 0,
-            width: asset.width,
-            height: asset.height,
-          },
-        });
-      }
-    } catch (error: any) {
-      message.error(error.message || "选择图片失败");
-    }
-  };
 
   const onConfirm = async () => {
     if (!state.selectedImage) return;
@@ -176,80 +129,20 @@ const CatImageUploadModal = ({
               </Text>
             </View>
 
-            <TouchableOpacity
-              activeOpacity={0.8}
+            <ImagePicker
+              borderRadius={20}
               disabled={uploadMutation.isPending}
-              style={[
-                styles.imagePicker,
-                { backgroundColor: theme.inputBackground },
-                !state.selectedImage && [
-                  styles.imagePickerEmpty,
-                  { borderColor: theme.inputPlaceholder + "80" }, // 50% 透明度
-                ],
-              ]}
-              onPress={pickImage}
-            >
-              {state.selectedImage ? (
-                <View style={styles.previewContainer}>
-                  <Image
-                    contentFit="cover"
-                    source={state.selectedImage.uri}
-                    style={styles.selectedImage}
-                    transition={200}
-                  />
-                  {!uploadMutation.isPending && (
-                    <View
-                      style={[
-                        styles.rePickBadge,
-                        { backgroundColor: theme.badgeBackground },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        color={theme.confirmText}
-                        name="pencil"
-                        size={14}
-                      />
-                      <Text
-                        style={[
-                          styles.rePickText,
-                          { color: theme.confirmText },
-                        ]}
-                      >
-                        重选
-                      </Text>
-                    </View>
-                  )}
-                </View>
-              ) : (
-                <View style={styles.placeholderContainer}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      { backgroundColor: theme.confirmButton + "26" }, // 15% 透明度
-                    ]}
-                  >
-                    <MaterialCommunityIcons
-                      color={theme.confirmButton}
-                      name="camera-plus"
-                      size={32}
-                    />
-                  </View>
-                  <Text
-                    style={[styles.placeholderText, { color: theme.title }]}
-                  >
-                    点击上传照片
-                  </Text>
-                  <Text
-                    style={[
-                      styles.placeholderSubtext,
-                      { color: theme.inputPlaceholder },
-                    ]}
-                  >
-                    支持高质量图片，最大 10MB
-                  </Text>
-                </View>
-              )}
-            </TouchableOpacity>
+              placeholderSubtitle="支持高质量图片，最大 10MB"
+              placeholderTitle="点击上传照片"
+              rePickText="重选"
+              value={state.selectedImage}
+              onChange={(image) => {
+                setState((prevState) => ({
+                  ...prevState,
+                  selectedImage: image,
+                }));
+              }}
+            />
 
             <View style={styles.footer}>
               <TouchableOpacity

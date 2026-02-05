@@ -1,10 +1,10 @@
-import { View, ViewStyle } from "react-native";
+import { StyleProp, View, ViewStyle } from "react-native";
 import { Image } from "expo-image";
 
 type LogoProps = {
   size?: number;
-  style?: ViewStyle;
-  rounded?: "xs" | "sm" | "md" | "lg" | "xl";
+  style?: StyleProp<ViewStyle>;
+  rounded?: keyof typeof RADIUS_MAP;
 };
 
 const LOGO_ICON = require("../../assets/images/adaptive-icon.png");
@@ -18,25 +18,26 @@ const RADIUS_MAP = {
 } as const;
 
 const Logo = ({ size = 80, style, rounded }: LogoProps) => {
+  const radius = rounded ? RADIUS_MAP[rounded] : 0;
+
   return (
     <View
       style={[
         {
           width: size,
           height: size,
-          borderRadius: rounded ? RADIUS_MAP[rounded] : 0,
+          borderRadius: radius,
+          overflow: radius ? "hidden" : "visible",
         },
         style,
       ]}
     >
       <Image
+        accessibilityLabel={"logo"}
         contentFit="contain"
         source={LOGO_ICON}
-        style={{
-          width: "100%",
-          height: "100%",
-          borderRadius: rounded ? RADIUS_MAP[rounded] : 0,
-        }}
+        style={{ width: "100%", height: "100%" }}
+        transition={200}
       />
     </View>
   );

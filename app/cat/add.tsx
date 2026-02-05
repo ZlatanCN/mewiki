@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
-  Dimensions,
   ScrollView,
   StyleSheet,
   Switch,
@@ -20,12 +19,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import {
-  launchImageLibraryAsync,
-  requestMediaLibraryPermissionsAsync,
-} from "expo-image-picker";
-import { Image } from "expo-image";
-import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import DropDownPicker from "react-native-dropdown-picker";
 import { useMessage } from "@/components/ui/message";
@@ -33,10 +27,7 @@ import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
 import { ADD_CAT_THEME } from "@/constants/theme";
 import { BREEDS, GENDERS } from "@/constants/cat-attributes";
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+import { ImagePicker } from "@/components/ui/image-picker";
 
 const AddCatPage = () => {
   const router = useRouter();
@@ -72,43 +63,6 @@ const AddCatPage = () => {
 
   const theme =
     colorScheme === "dark" ? ADD_CAT_THEME.dark : ADD_CAT_THEME.light;
-
-  const pickImage = async (onChange: (value: any) => void) => {
-    try {
-      const permissionResult = await requestMediaLibraryPermissionsAsync();
-      if (!permissionResult.granted) {
-        message.error("需要访问相册权限");
-        return;
-      }
-
-      const result = await launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        quality: 0.8,
-      });
-
-      if (!result.canceled) {
-        const asset = result.assets[0];
-        if (!ALLOWED_TYPES.includes(asset.mimeType || "")) {
-          message.error("格式不支持");
-          return;
-        }
-        if (asset.fileSize && asset.fileSize > MAX_FILE_SIZE) {
-          message.error("图片太大");
-          return;
-        }
-        onChange({
-          uri: asset.uri,
-          type: asset.mimeType || "image/jpeg",
-          size: asset.fileSize || 0,
-          width: asset.width,
-          height: asset.height,
-        });
-      }
-    } catch (error: any) {
-      message.error(error.message || "选择失败");
-    }
-  };
 
   const onConfirm = async (data: CreateCatForm) => {
     await notificationAsync(NotificationFeedbackType.Success);
@@ -170,79 +124,15 @@ const AddCatPage = () => {
             control={control}
             name="photo"
             render={({ field: { onChange, value } }) => (
-              <TouchableOpacity
-                activeOpacity={0.8}
+              <ImagePicker
                 disabled={createCatMutation.isPending}
-                style={[
-                  styles.imagePicker,
-                  { backgroundColor: theme.inputBackground },
-                  !value && {
-                    borderStyle: "dashed",
-                    borderWidth: 2,
-                    borderColor: theme.inputPlaceholder + "40",
-                  },
-                ]}
-                onPress={() => pickImage(onChange)}
-              >
-                {value ? (
-                  <View style={styles.previewContainer}>
-                    <Image
-                      contentFit="cover"
-                      source={value.uri}
-                      style={styles.selectedImage}
-                      transition={200}
-                    />
-                    <View
-                      style={[
-                        styles.rePickBadge,
-                        { backgroundColor: theme.badgeBackground },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        color={theme.confirmText}
-                        name="pencil"
-                        size={14}
-                      />
-                      <Text
-                        style={[
-                          styles.rePickText,
-                          { color: theme.confirmText },
-                        ]}
-                      >
-                        更换
-                      </Text>
-                    </View>
-                  </View>
-                ) : (
-                  <View style={styles.placeholderContainer}>
-                    <View
-                      style={[
-                        styles.iconCircle,
-                        { backgroundColor: theme.confirmButton + "15" },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        color={theme.confirmButton}
-                        name="camera-plus"
-                        size={32}
-                      />
-                    </View>
-                    <Text
-                      style={[styles.placeholderText, { color: theme.title }]}
-                    >
-                      上传首照
-                    </Text>
-                    <Text
-                      style={[
-                        styles.placeholderSubtext,
-                        { color: theme.inputPlaceholder },
-                      ]}
-                    >
-                      清晰照片有助于更好地认识它
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+                hasError={!!errors.photo}
+                placeholderSubtitle="清晰照片有助于更好地认识它"
+                placeholderTitle="上传首照"
+                rePickText="更换"
+                value={value}
+                onChange={onChange}
+              />
             )}
           />
 
@@ -543,12 +433,6 @@ const styles = StyleSheet.create({
     borderWidth: 0,
   },
   textArea: { borderRadius: 16, padding: 18, fontSize: 16, minHeight: 120 },
-  imagePicker: {
-    height: SCREEN_HEIGHT * 0.45,
-    borderRadius: 24,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   previewContainer: { width: "100%", height: "100%" },
   selectedImage: { width: "100%", height: "100%" },
   rePickBadge: {

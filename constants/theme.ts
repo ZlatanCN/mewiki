@@ -591,6 +591,29 @@ const ADD_CAT_THEME = {
   },
 } as const;
 
+const IMAGE_PICKER_THEME = {
+  light: {
+    background: "#fff",
+    inputBackground: "#F2F2F7",
+    inputPlaceholder: "#999999",
+    inputBorderError: "#FF6B6B",
+    confirmButton: "#FF6B6B",
+    confirmText: "#fff",
+    badgeBackground: "rgba(0, 0, 0, 0.5)",
+    title: "#2D3436",
+  },
+  dark: {
+    background: "#16213E",
+    inputBackground: "#0F3460",
+    inputPlaceholder: "#A0A0A0",
+    inputBorderError: "#FF6B6B",
+    confirmButton: "#E94560",
+    confirmText: "#fff",
+    badgeBackground: "rgba(0, 0, 0, 0.7)",
+    title: "#E8E8E8",
+  },
+} as const;
+
 // 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
@@ -615,4 +638,5 @@ export {
   MENU_ITEM_THEME,
   CAT_IMAGE_UPLOAD_MODAL_THEME,
   ADD_CAT_THEME,
+  IMAGE_PICKER_THEME,
 };

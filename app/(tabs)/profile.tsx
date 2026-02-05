@@ -7,11 +7,11 @@ import {
   useColorScheme,
 } from "react-native";
 import { Image } from "expo-image";
+import { Ionicons } from "@expo/vector-icons";
 import { useLogout } from "@/hooks/auth/use-logout";
 import { PROFILE_THEME } from "@/constants/theme";
 import { MenuItem } from "@/components/ui/menu-item";
 import { useUser } from "@/hooks/auth";
-import { Logo } from "@/components/ui/logo";
 
 const ProfilePage = () => {
   const { mutate: logout } = useLogout();
@@ -51,7 +51,7 @@ const ProfilePage = () => {
               transition={200} // 增加加载过渡动画
             />
           ) : (
-            <Logo rounded={"lg"} />
+            <Ionicons color={colors.iconHighlight} name="paw" size={40} />
           )}
         </View>
         <Text style={[styles.username, { color: colors.title }]}>

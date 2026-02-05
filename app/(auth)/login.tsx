@@ -63,7 +63,7 @@ const LoginPage = () => {
       <View style={[styles.container, { backgroundColor: colors.container }]}>
         {/* 顶部品牌区 */}
         <View style={styles.header}>
-          <Logo rounded={"lg"} size={200} />
+          <Logo rounded={"lg"} size={150} />
           <Text style={[styles.subtitle, { color: colors.subtitle }]}>
             探索校园里的每一只小精灵
           </Text>
