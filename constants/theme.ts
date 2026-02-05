@@ -1,33 +1,32 @@
 const LOGIN_THEME = {
   light: {
-    container: "#FFF8F3", // 温暖的奶油底色
-    card: "#fff",
-    input: "#fff",
-    inputBorder: "#D1D9E0", // 稍微加深，增加精致感
+    container: "#FFF8F3",
+    card: "#ffffff",
+    input: "#ffffff",
+    inputBorder: "#F2F4F7",
     inputBorderError: "#FF6B6B",
-    title: "#2D3436",
+    title: "#1A2B48", // 使用深蓝黑
     subtitle: "#636E72",
-    text: "#2D3436",
+    text: "#1A2B48",
     error: "#FF6B6B",
-    button: "#FF6B6B", // 主色：珊瑚红
-    buttonDisabled: "#FFB6B6",
-    // 优化后的 switchText：使用更稳重的深灰，或者直接用主色 FF6B6B
-    switchText: "#FF6B6B",
+    button: "#F7A8B8", // 使用肉垫粉
+    buttonDisabled: "#FADADD",
+    switchText: "#F7A8B8",
     buttonText: "#FFFFFF",
   },
   dark: {
-    container: "#1A1A2E",
-    card: "#16213E",
-    input: "#1F2937", // 稍微浅一点的深色，增加层级
-    inputBorder: "#374151",
+    container: "#121C2E", // 基于深蓝黑加深的背景
+    card: "#1A2B48",
+    input: "#253552",
+    inputBorder: "#2D3E5E",
     inputBorderError: "#FF6B6B",
-    title: "#E8E8E8",
+    title: "#F2F4F7", // 云白色文字
     subtitle: "#A0A0A0",
-    text: "#E8E8E8",
+    text: "#F2F4F7",
     error: "#FF6B6B",
-    button: "#E94560", // 深色模式主色：更具冲击力的玫红
+    button: "#F7A8B8",
     buttonDisabled: "#8B3A3A",
-    switchText: "#E94560",
+    switchText: "#F7A8B8",
     buttonText: "#FFFFFF",
   },
 } as const;
@@ -35,32 +34,32 @@ const LOGIN_THEME = {
 const REGISTER_THEME = {
   light: {
     container: "#FFF8F3",
-    card: "#fff",
-    input: "#fff",
-    inputBorder: "#D1D9E0",
+    card: "#ffffff",
+    input: "#ffffff",
+    inputBorder: "#F2F4F7",
     inputBorderError: "#FF6B6B",
-    title: "#2D3436",
+    title: "#1A2B48",
     subtitle: "#636E72",
-    text: "#2D3436",
+    text: "#1A2B48",
     error: "#FF6B6B",
-    button: "#FF6B6B",
-    buttonDisabled: "#FFB6B6",
-    switchText: "#FF6B6B",
+    button: "#F7A8B8",
+    buttonDisabled: "#FADADD",
+    switchText: "#F7A8B8",
     buttonText: "#FFFFFF",
   },
   dark: {
-    container: "#1A1A2E",
-    card: "#16213E",
-    input: "#1F2937",
-    inputBorder: "#374151",
+    container: "#121C2E",
+    card: "#1A2B48",
+    input: "#253552",
+    inputBorder: "#2D3E5E",
     inputBorderError: "#FF6B6B",
-    title: "#E8E8E8",
+    title: "#F2F4F7",
     subtitle: "#A0A0A0",
-    text: "#E8E8E8",
+    text: "#F2F4F7",
     error: "#FF6B6B",
-    button: "#E94560",
+    button: "#F7A8B8",
     buttonDisabled: "#8B3A3A",
-    switchText: "#E94560",
+    switchText: "#F7A8B8",
     buttonText: "#FFFFFF",
   },
 } as const;
@@ -68,90 +67,88 @@ const REGISTER_THEME = {
 const HOME_THEME = {
   light: {
     background: "#FFF8F3",
-    text: "#4A4A4A",
+    text: "#1A2B48",
     placeholder: "#A0A0A0",
-    // --- 新增 ---
     error: "#FF4757",
-    shadow: "rgba(0, 0, 0, 0.15)",
-    fabBackground: "#ffffff", // 让 FAB 内部背景也受控
+    shadow: "rgba(26, 43, 72, 0.1)", // 使用深蓝黑阴影
+    fabBackground: "#ffffff",
     card: "#ffffff",
-    confirmButton: "#FF6B6B",
+    confirmButton: "#F7A8B8",
     border: "#F1E1D5",
-    icon: "#636E72",
+    icon: "#1A2B48",
   },
   dark: {
-    background: "#1A1A2E",
-    text: "#E0E0E0",
+    background: "#121C2E",
+    text: "#F2F4F7",
     placeholder: "#666666",
-    // --- 新增 ---
     error: "#FF6B6B",
     shadow: "rgba(0, 0, 0, 0.4)",
-    fabBackground: "#16213E",
-    card: "#16213E",
-    confirmButton: "#E94560",
-    border: "#252545",
-    icon: "#A0A0A0",
+    fabBackground: "#1A2B48",
+    card: "#1A2B48",
+    confirmButton: "#F7A8B8",
+    border: "#2D3E5E",
+    icon: "#F2F4F7",
   },
 } as const;
 
 const CAT_CARD_THEME = {
   light: {
-    card: "#fff",
-    name: "#2D3436",
+    card: "#ffffff",
+    name: "#1A2B48",
     location: "#636E72",
   },
   dark: {
-    card: "#1E1E2E",
-    name: "#E8E8E8",
+    card: "#1A2B48",
+    name: "#F2F4F7",
     location: "#A0A0A0",
   },
 } as const;
 
 const TABS_THEME = {
   light: {
-    active: "#FF6B6B",
+    active: "#F7A8B8",
     inactive: "#999999",
     background: "#FFF8F3",
-    border: "#E1E8ED",
+    border: "#F1E1D5",
   },
   dark: {
-    active: "#FF6B6B",
+    active: "#F7A8B8",
     inactive: "#666666",
-    background: "#1A1A2E",
-    border: "#2D2D44",
+    background: "#121C2E",
+    border: "#2D3E5E",
   },
 } as const;
 
 const STATUS_BADGE_THEME = {
   light: {
-    campus: { background: "#10B981", text: "#fff" },
-    reserved: { background: "#8B5CF6", text: "#fff" },
-    graduated: { background: "#F59E0B", text: "#fff" },
+    campus: { background: "#A8D5BA", text: "#1A2B48" }, // 使用 Logo 树木绿
+    reserved: { background: "#F7A8B8", text: "#fff" }, // 使用肉垫粉
+    graduated: { background: "#F2F4F7", text: "#1A2B48" },
     deceased: { background: "#6B7280", text: "#fff" },
   },
   dark: {
-    campus: { background: "#10B981", text: "#fff" },
-    reserved: { background: "#A78BFA", text: "#fff" },
-    graduated: { background: "#FBBF24", text: "#000" },
+    campus: { background: "#A8D5BA", text: "#1A2B48" },
+    reserved: { background: "#F7A8B8", text: "#fff" },
+    graduated: { background: "#2D3E5E", text: "#F2F4F7" },
     deceased: { background: "#9CA3AF", text: "#fff" },
   },
 } as const;
 
 const LIKE_BUTTON_THEME = {
-  light: { inactive: "#636E72", heart: "#FF4757" },
-  dark: { inactive: "#E5E7EB", heart: "#FF6B6B" },
+  light: { inactive: "#1A2B48", heart: "#F7A8B8" },
+  dark: { inactive: "#F2F4F7", heart: "#F7A8B8" },
 } as const;
 
 const CAT_IMAGE_CAROUSEL_THEME = {
   light: {
     indicator: "rgba(255, 255, 255, 0.5)",
-    indicatorActive: "#fff",
-    indexTextBackground: "rgba(0, 0, 0, 0.3)",
+    indicatorActive: "#F7A8B8",
+    indexTextBackground: "rgba(26, 43, 72, 0.4)",
     indexTextColor: "#fff",
   },
   dark: {
     indicator: "rgba(255, 255, 255, 0.3)",
-    indicatorActive: "#fff",
+    indicatorActive: "#F7A8B8",
     indexTextBackground: "rgba(0, 0, 0, 0.5)",
     indexTextColor: "#fff",
   },
@@ -159,159 +156,159 @@ const CAT_IMAGE_CAROUSEL_THEME = {
 
 const COMMENT_ITEM_THEME = {
   light: {
-    repliesBackground: "#F5F5F5",
-    replyUserName: "#666666",
+    repliesBackground: "#F2F4F7",
+    replyUserName: "#1A2B48",
     time: "#999999",
-    actionText: "#666666",
+    actionText: "#636E72",
     likeInactive: "#999999",
-    likeActive: "#FF6B6B",
-    content: "#2D3436",
-    iconHighlight: "#FF6B6B",
+    likeActive: "#F7A8B8",
+    content: "#1A2B48",
+    iconHighlight: "#F7A8B8",
   },
   dark: {
-    repliesBackground: "#2D2D44",
-    replyUserName: "#A0A0A0",
+    repliesBackground: "#253552",
+    replyUserName: "#F2F4F7",
     time: "#A0A0A0",
     actionText: "#A0A0A0",
     likeInactive: "#A0A0A0",
-    likeActive: "#FF6B6B",
-    content: "#E8E8E8",
-    iconHighlight: "#E94560",
+    likeActive: "#F7A8B8",
+    content: "#F2F4F7",
+    iconHighlight: "#F7A8B8",
   },
 } as const;
 
 const REPLY_ITEM_THEME = {
   light: {
-    content: "#2D3436",
+    content: "#1A2B48",
     time: "#999999",
-    actionText: "#666666",
-    likeActive: "#FF6B6B",
+    actionText: "#636E72",
+    likeActive: "#F7A8B8",
     likeInactive: "#999999",
-    atMention: "#666666",
-    iconHighlight: "#FF6B6B",
+    atMention: "#F7A8B8",
+    iconHighlight: "#F7A8B8",
   },
   dark: {
-    content: "#E8E8E8",
+    content: "#F2F4F7",
     time: "#A0A0A0",
     actionText: "#A0A0A0",
-    likeActive: "#FF6B6B",
+    likeActive: "#F7A8B8",
     likeInactive: "#A0A0A0",
-    atMention: "#A0A0A0",
-    iconHighlight: "#E94560",
+    atMention: "#F7A8B8",
+    iconHighlight: "#F7A8B8",
   },
 } as const;
 
 const COMMENT_INPUT_THEME = {
   light: {
-    container: "#fff",
-    text: "#2D3436",
+    container: "#ffffff",
+    text: "#1A2B48",
     subtitle: "#636E72",
-    inputBackground: "#F5F5F5",
-    inputBorder: "#E1E8ED",
-    sendButton: "#FF6B6B",
+    inputBackground: "#F2F4F7",
+    inputBorder: "#F1E1D5",
+    sendButton: "#F7A8B8",
   },
   dark: {
-    container: "#16213E",
-    text: "#E8E8E8",
+    container: "#1A2B48",
+    text: "#F2F4F7",
     subtitle: "#A0A0A0",
-    inputBackground: "#2D2D44",
-    inputBorder: "#2D2D44",
-    sendButton: "#FF6B6B",
+    inputBackground: "#253552",
+    inputBorder: "#2D3E5E",
+    sendButton: "#F7A8B8",
   },
 } as const;
 
 const CAT_DETAIL_THEME = {
   light: {
     background: "#FFF8F3",
-    card: "#fff",
-    text: "#2D3436",
+    card: "#ffffff",
+    text: "#1A2B48",
     subtitle: "#636E72",
-    locationIcon: "#8E8E93",
-    loading: "#FF6B6B",
-    heart: "#FF4757",
-    inputBackground: "#F5F5F5",
-    inputBorder: "#E1E8ED",
-    sendButton: "#FF6B6B",
-    addTag: "#2D3436",
-    photoBorder: "#E5E5E5", // 添加照片按钮的边框
+    locationIcon: "#1A2B48",
+    loading: "#F7A8B8",
+    heart: "#F7A8B8",
+    inputBackground: "#F2F4F7",
+    inputBorder: "#F1E1D5",
+    sendButton: "#F7A8B8",
+    addTag: "#1A2B48",
+    photoBorder: "#F1E1D5",
   },
   dark: {
-    background: "#1A1A2E",
-    card: "#16213E",
-    text: "#E8E8E8",
+    background: "#121C2E",
+    card: "#1A2B48",
+    text: "#F2F4F7",
     subtitle: "#A0A0A0",
-    locationIcon: "#8E8E93",
-    loading: "#E94560",
-    heart: "#FF6B6B",
-    inputBackground: "#2D2D44",
-    inputBorder: "#2D2D44",
-    sendButton: "#FF6B6B",
-    addTag: "#E8E8E8",
-    photoBorder: "#2D2D44",
+    locationIcon: "#F2F4F7",
+    loading: "#F7A8B8",
+    heart: "#F7A8B8",
+    inputBackground: "#253552",
+    inputBorder: "#2D3E5E",
+    sendButton: "#F7A8B8",
+    addTag: "#F2F4F7",
+    photoBorder: "#2D3E5E",
   },
 } as const;
 
 const EDITABLE_TEXT_THEME = {
   light: {
-    text: "#2D3436",
+    text: "#1A2B48",
     subtitle: "#636E72",
-    locationIcon: "#8E8E93",
-    inputBorder: "#8E8E93",
-    multilineBg: "rgba(0, 0, 0, 0.03)", // 稍微加深一点增强卡片感
+    locationIcon: "#1A2B48",
+    inputBorder: "#F7A8B8",
+    multilineBg: "rgba(247, 168, 184, 0.05)",
   },
   dark: {
-    text: "#E8E8E8",
+    text: "#F2F4F7",
     subtitle: "#A0A0A0",
-    locationIcon: "#8E8E93",
-    inputBorder: "#8E8E93",
-    multilineBg: "rgba(255, 255, 255, 0.05)", // 深色模式使用浅白色透明
+    locationIcon: "#F2F4F7",
+    inputBorder: "#F7A8B8",
+    multilineBg: "rgba(255, 255, 255, 0.05)",
   },
 } as const;
 
 const TAG_ITEM_THEME = {
   light: {
-    opacity: "30",
-    deleteIcon: "#FF6B6B",
-    deleteIconBackground: "#fff",
-    deleteIconShadow: "rgba(0, 0, 0, 0.2)",
+    opacity: "25",
+    deleteIcon: "#F7A8B8",
+    deleteIconBackground: "#ffffff",
+    deleteIconShadow: "rgba(26, 43, 72, 0.2)",
   },
   dark: {
     opacity: "80",
-    deleteIcon: "#FF6B6B",
-    deleteIconBackground: "#1A1A2E",
+    deleteIcon: "#F7A8B8",
+    deleteIconBackground: "#1A2B48",
     deleteIconShadow: "rgba(0, 0, 0, 0.5)",
   },
 } as const;
 
 const ADD_TAG_MODAL_THEME = {
   light: {
-    overlay: "rgba(0, 0, 0, 0.4)",
-    background: "#fff",
-    title: "#2D3436",
-    inputBackground: "#F2F2F7",
-    inputText: "#2D3436",
+    overlay: "rgba(26, 43, 72, 0.4)",
+    background: "#ffffff",
+    title: "#1A2B48",
+    inputBackground: "#F2F4F7",
+    inputText: "#1A2B48",
     inputPlaceholder: "#999999",
     inputBorderError: "#FF6B6B",
     errorText: "#FF6B6B",
-    cancelButton: "#F2F2F7",
+    cancelButton: "#F2F4F7",
     cancelText: "#636E72",
-    confirmButton: "#FF6B6B", // 统一使用你主题中的主红色
-    confirmText: "#fff",
-    buttonDisabled: "#FFB6B6",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
+    buttonDisabled: "#FADADD",
   },
   dark: {
     overlay: "rgba(0, 0, 0, 0.6)",
-    background: "#16213E",
-    title: "#E8E8E8",
-    inputBackground: "#0F3460",
-    inputText: "#E8E8E8",
+    background: "#1A2B48",
+    title: "#F2F4F7",
+    inputBackground: "#253552",
+    inputText: "#F2F4F7",
     inputPlaceholder: "#A0A0A0",
     inputBorderError: "#FF6B6B",
     errorText: "#FF6B6B",
-    cancelButton: "#2D2D44",
+    cancelButton: "#2D3E5E",
     cancelText: "#A0A0A0",
-    confirmButton: "#E94560", // 统一使用你 dark 模式的按钮色
-    confirmText: "#fff",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
     buttonDisabled: "#8B3A3A",
   },
 } as const;
@@ -323,30 +320,25 @@ const EXPANDABLE_TAG_LIST_THEME = {
 
 const SEARCH_BAR_THEME = {
   light: {
-    // 采用与首页一致的淡橙暖色背景
     background: "#FFF8F3",
-    icon: "#636E72",
+    icon: "#1A2B48",
     placeholder: "#B2BEC3",
-    text: "#2D3436",
-    // 边框稍微加深一点，增强输入框的轮廓感
+    text: "#1A2B48",
     border: "#F1E1D5",
     clearIcon: "#B2BEC3",
   },
   dark: {
-    // 采用与首页一致的深蓝色背景
-    background: "#1A1A2E",
-    icon: "#A0A0A0",
+    background: "#121C2E",
+    icon: "#F2F4F7",
     placeholder: "#636E72",
-    text: "#E8E8E8",
-    // 深色模式下的边框颜色
-    border: "#252545",
+    text: "#F2F4F7",
+    border: "#2D3E5E",
     clearIcon: "#A0A0A0",
   },
 } as const;
 
 const EDITABLE_ATTRIBUTE_THEME = {
   light: {
-    // ... 你原有的 gender 和 status 颜色
     maleBg: "#E0F2FE",
     maleText: "#0284C7",
     femaleBg: "#FCE7F3",
@@ -355,58 +347,53 @@ const EDITABLE_ATTRIBUTE_THEME = {
     neuteredText: "#166534",
     unneuteredBg: "#FFEDD5",
     unneuteredText: "#9A3412",
-    neutralBg: "#F1F5F9",
+    neutralBg: "#F2F4F7",
     neutralText: "#636E72",
-    campusBg: "#D1FAE5",
-    campusText: "#059669",
-    reservedBg: "#EDE9FE",
-    reservedText: "#7C3AED",
+    campusBg: "#A8D5BA", // Logo Green
+    campusText: "#1A2B48",
+    reservedBg: "#FADADD", // Logo Pink Light
+    reservedText: "#F7A8B8",
     graduatedBg: "#FEF3C7",
     graduatedText: "#D97706",
     deceasedBg: "#F3F4F6",
     deceasedText: "#4B5563",
-
-    // --- 新增品种颜色 (Breeds) ---
     dragonLiBg: "#E7E5E4",
-    dragonLiText: "#44403C", // 灰褐（狸花）
+    dragonLiText: "#44403C",
     gingerTabbyBg: "#FFEDD5",
-    gingerTabbyText: "#9A3412", // 暖橙（橘猫）
-    tuxedoCatBg: "#F1F5F9",
-    tuxedoCatText: "#1E293B", // 蓝黑（奶牛）
+    gingerTabbyText: "#9A3412",
+    tuxedoCatBg: "#F2F4F7",
+    tuxedoCatText: "#1A2B48",
     calicoCatBg: "#FEF3C7",
-    calicoCatText: "#92400E", // 琥珀（三花）
+    calicoCatText: "#92400E",
     tortoiseshellCatBg: "#F5F5F4",
-    tortoiseshellCatText: "#292524", // 深褐（玳瑁）
+    tortoiseshellCatText: "#292524",
     pureWhiteBg: "#F8FAFC",
-    pureWhiteText: "#64748B", // 纯白（白猫）
-    pureBlackBg: "#334155",
-    pureBlackText: "#F1F5F9", // 炭黑（黑猫）
+    pureWhiteText: "#64748B",
+    pureBlackBg: "#1A2B48",
+    pureBlackText: "#F2F4F7",
     shandongLionBg: "#FFF7ED",
-    shandongLionText: "#C2410C", // 金黄（狮子猫）
+    shandongLionText: "#C2410C",
     auspiciousBlackBg: "#450A0A",
-    auspiciousBlackText: "#FECACA", // 红黑（玄猫）
+    auspiciousBlackText: "#FECACA",
     jianzhouQuadEarBg: "#ECFDF5",
-    jianzhouQuadEarText: "#065F46", // 墨绿（简州）
+    jianzhouQuadEarText: "#065F46",
     yellowTabbyBg: "#FEF9C3",
-    yellowTabbyText: "#854D0E", // 明黄（黄狸）
-    mixedBreedBg: "#F3F4F6",
-    mixedBreedText: "#374151", // 中性灰（其他）
-
+    yellowTabbyText: "#854D0E",
+    mixedBreedBg: "#F2F4F7",
+    mixedBreedText: "#374151",
     background: "#FFF8F3",
     card: "#ffffff",
-    text: "#2D3436",
+    text: "#1A2B48",
     subtitle: "#636E72",
-    confirmButton: "#FF6B6B",
-    overlay: "rgba(0, 0, 0, 0.4)",
+    confirmButton: "#F7A8B8",
+    overlay: "rgba(26, 43, 72, 0.4)",
     indicator: "#DDDDDD",
-    // --- 新增 UI 交互颜色 ---
-    itemBg: "rgba(0,0,0,0.02)",
-    selectedItemBg: "#F1F5F9", // 对应之前的 colors.neutralBg
-    searchBg: "#F1F5F9",
-    cancelBtnBg: "#F1F5F9",
+    itemBg: "rgba(26,43,72,0.02)",
+    selectedItemBg: "#F2F4F7",
+    searchBg: "#F2F4F7",
+    cancelBtnBg: "#F2F4F7",
   },
   dark: {
-    // ... 你原有的 gender 和 status 颜色
     maleBg: "#0C4A6E",
     maleText: "#7DD3FC",
     femaleBg: "#701A75",
@@ -415,7 +402,7 @@ const EDITABLE_ATTRIBUTE_THEME = {
     neuteredText: "#6EE7B7",
     unneuteredBg: "#7C2D12",
     unneuteredText: "#FDBA74",
-    neutralBg: "#334155",
+    neutralBg: "#253552",
     neutralText: "#A0A0A0",
     campusBg: "#064E3B",
     campusText: "#34D399",
@@ -425,13 +412,11 @@ const EDITABLE_ATTRIBUTE_THEME = {
     graduatedText: "#FBBF24",
     deceasedBg: "#374151",
     deceasedText: "#9CA3AF",
-
-    // --- 新增品种颜色 (Breeds) ---
     dragonLiBg: "#44403C",
     dragonLiText: "#D6D3D1",
     gingerTabbyBg: "#7C2D12",
     gingerTabbyText: "#FDBA74",
-    tuxedoCatBg: "#1E293B",
+    tuxedoCatBg: "#1A2B48",
     tuxedoCatText: "#CBD5E1",
     calicoCatBg: "#78350F",
     calicoCatText: "#FCD34D",
@@ -439,7 +424,7 @@ const EDITABLE_ATTRIBUTE_THEME = {
     tortoiseshellCatText: "#D6D3D1",
     pureWhiteBg: "#475569",
     pureWhiteText: "#F8FAFC",
-    pureBlackBg: "#0F172A",
+    pureBlackBg: "#0B1526",
     pureBlackText: "#E2E8F0",
     shandongLionBg: "#9A3412",
     shandongLionText: "#FFEDD5",
@@ -451,19 +436,17 @@ const EDITABLE_ATTRIBUTE_THEME = {
     yellowTabbyText: "#FEF08A",
     mixedBreedBg: "#374151",
     mixedBreedText: "#D1D5DB",
-
-    background: "#1A1A2E",
-    card: "#16213E",
-    text: "#E8E8E8",
+    background: "#121C2E",
+    card: "#1A2B48",
+    text: "#F2F4F7",
     subtitle: "#A0A0A0",
-    confirmButton: "#E94560",
+    confirmButton: "#F7A8B8",
     overlay: "rgba(0, 0, 0, 0.6)",
     indicator: "#555555",
-    // --- 新增 UI 交互颜色 ---
     itemBg: "rgba(255,255,255,0.02)",
     selectedItemBg: "rgba(255,255,255,0.05)",
-    searchBg: "#334155", // 对应之前的 colors.neutralBg
-    cancelBtnBg: "#334155",
+    searchBg: "#253552",
+    cancelBtnBg: "#253552",
   },
 } as const;
 
@@ -472,79 +455,79 @@ const PROFILE_THEME = {
     container: "#FFF8F3",
     card: "#FFFFFF",
     headerBg: "#FFFFFF",
-    avatarBg: "#FFFFFF", // 新增
-    title: "#2D3436",
+    avatarBg: "#F2F4F7",
+    title: "#1A2B48",
     subtitle: "#636E72",
     iconDefault: "#636E72",
-    iconHighlight: "#FF6B6B",
-    logout: "#FF6B6B",
-    border: "#F1F2F6",
-    shadow: "#000000", // 新增
+    iconHighlight: "#F7A8B8",
+    logout: "#F7A8B8",
+    border: "#F1E1D5",
+    shadow: "#1A2B48",
   },
   dark: {
-    container: "#1A1A2E",
-    card: "#16213E",
-    headerBg: "#16213E",
-    avatarBg: "#1A1A2E", // 新增
-    title: "#E8E8E8",
+    container: "#121C2E",
+    card: "#1A2B48",
+    headerBg: "#1A2B48",
+    avatarBg: "#121C2E",
+    title: "#F2F4F7",
     subtitle: "#A0A0A0",
     iconDefault: "#A0A0A0",
-    iconHighlight: "#E94560",
-    logout: "#E94560",
-    border: "#1F2937",
-    shadow: "#000000", // 深色模式通常阴影更深或透明度更低
+    iconHighlight: "#F7A8B8",
+    logout: "#F7A8B8",
+    border: "#253552",
+    shadow: "#000000",
   },
 } as const;
 
 const MENU_ITEM_THEME = {
   light: {
     card: "#FFFFFF",
-    border: "#F1F2F6",
-    logout: "#FF6B6B",
-    iconDefault: "#636E72",
-    title: "#2D3436",
+    border: "#F1E1D5",
+    logout: "#F7A8B8",
+    iconDefault: "#1A2B48",
+    title: "#1A2B48",
     subtitle: "#636E72",
   },
   dark: {
-    card: "#16213E",
-    border: "#1F2937",
-    logout: "#E94560",
-    iconDefault: "#A0A0A0",
-    title: "#E8E8E8",
+    card: "#1A2B48",
+    border: "#253552",
+    logout: "#F7A8B8",
+    iconDefault: "#F2F4F7",
+    title: "#F2F4F7",
     subtitle: "#A0A0A0",
   },
 } as const;
 
 const CAT_IMAGE_UPLOAD_MODAL_THEME = {
   light: {
-    overlay: "rgba(0, 0, 0, 0.4)",
-    background: "#fff",
-    title: "#2D3436",
-    inputBackground: "#F2F2F7",
-    inputText: "#2D3436",
+    overlay: "rgba(26, 43, 72, 0.4)",
+    background: "#ffffff",
+    title: "#1A2B48",
+    inputBackground: "#F2F4F7",
+    inputText: "#1A2B48",
     inputPlaceholder: "#999999",
     inputBorderError: "#FF6B6B",
     errorText: "#FF6B6B",
-    cancelButton: "#F2F2F7",
+    cancelButton: "#F2F4F7",
     cancelText: "#636E72",
-    confirmButton: "#FF6B6B",
-    confirmText: "#fff",
-    buttonDisabled: "#FFB6B6",
-    badgeBackground: "rgba(0, 0, 0, 0.5)", // 用于重选标签
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
+    buttonDisabled: "#FADADD",
+    badgeBackground: "rgba(26, 43, 72, 0.5)",
   },
   dark: {
     overlay: "rgba(0, 0, 0, 0.6)",
-    background: "#16213E",
-    title: "#E8E8E8",
-    inputBackground: "#0F3460",
-    inputText: "#E8E8E8",
+    background: "#1A2B48",
+    title: "#F2F4F7",
+    inputBackground: "#253552",
+    inputText: "#F2F4F7",
     inputPlaceholder: "#A0A0A0",
     inputBorderError: "#FF6B6B",
     errorText: "#FF6B6B",
-    cancelButton: "#2D2D44",
+    cancelButton: "#2D3E5E",
     cancelText: "#A0A0A0",
-    confirmButton: "#E94560",
-    confirmText: "#fff",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
     buttonDisabled: "#8B3A3A",
     badgeBackground: "rgba(0, 0, 0, 0.7)",
   },
@@ -552,69 +535,68 @@ const CAT_IMAGE_UPLOAD_MODAL_THEME = {
 
 const ADD_CAT_THEME = {
   light: {
-    overlay: "rgba(0, 0, 0, 0.4)",
-    background: "#fff",
-    title: "#2D3436",
-    inputBackground: "#F2F2F7",
-    inputText: "#2D3436",
+    overlay: "rgba(26, 43, 72, 0.4)",
+    background: "#ffffff",
+    title: "#1A2B48",
+    inputBackground: "#F2F4F7",
+    inputText: "#1A2B48",
     inputPlaceholder: "#999999",
     inputBorderError: "#FF6B6B",
     errorText: "#FF6B6B",
-    cancelButton: "#F2F2F7",
+    cancelButton: "#F2F4F7",
     cancelText: "#636E72",
-    confirmButton: "#FF6B6B", // 统一使用你主题中的主红色
-    confirmText: "#fff",
-    buttonDisabled: "#FFB6B6",
-    badgeBackground: "rgba(0, 0, 0, 0.5)", // 用于重选标签
-    switchThumbActive: "#fff",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
+    buttonDisabled: "#FADADD",
+    badgeBackground: "rgba(26, 43, 72, 0.5)",
+    switchThumbActive: "#ffffff",
     switchThumbInactive: "#f4f3f4",
-    switchTrackInactive: "#D1D1D6", // 灰色轨道
+    switchTrackInactive: "#D1D1D6",
   },
   dark: {
     overlay: "rgba(0, 0, 0, 0.6)",
-    background: "#16213E",
-    title: "#E8E8E8",
-    inputBackground: "#0F3460",
-    inputText: "#E8E8E8",
+    background: "#1A2B48",
+    title: "#F2F4F7",
+    inputBackground: "#253552",
+    inputText: "#F2F4F7",
     inputPlaceholder: "#A0A0A0",
     inputBorderError: "#FF6B6B",
     errorText: "#FF6B6B",
-    cancelButton: "#2D2D44",
+    cancelButton: "#2D3E5E",
     cancelText: "#A0A0A0",
-    confirmButton: "#E94560", // 统一使用你 dark 模式的按钮色
-    confirmText: "#fff",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
     buttonDisabled: "#8B3A3A",
     badgeBackground: "rgba(0, 0, 0, 0.7)",
-    switchThumbActive: "#fff",
+    switchThumbActive: "#ffffff",
     switchThumbInactive: "#CED4DA",
-    switchTrackInactive: "#2D2D44",
+    switchTrackInactive: "#2D3E5E",
   },
 } as const;
 
 const IMAGE_PICKER_THEME = {
   light: {
-    background: "#fff",
-    inputBackground: "#F2F2F7",
+    background: "#ffffff",
+    inputBackground: "#F2F4F7",
     inputPlaceholder: "#999999",
     inputBorderError: "#FF6B6B",
-    confirmButton: "#FF6B6B",
-    confirmText: "#fff",
-    badgeBackground: "rgba(0, 0, 0, 0.5)",
-    title: "#2D3436",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
+    badgeBackground: "rgba(26, 43, 72, 0.5)",
+    title: "#1A2B48",
   },
   dark: {
-    background: "#16213E",
-    inputBackground: "#0F3460",
+    background: "#1A2B48",
+    inputBackground: "#253552",
     inputPlaceholder: "#A0A0A0",
     inputBorderError: "#FF6B6B",
-    confirmButton: "#E94560",
-    confirmText: "#fff",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
     badgeBackground: "rgba(0, 0, 0, 0.7)",
-    title: "#E8E8E8",
+    title: "#F2F4F7",
   },
 } as const;
 
-// 统一在文件末尾具名导出
 export {
   LOGIN_THEME,
   REGISTER_THEME,
