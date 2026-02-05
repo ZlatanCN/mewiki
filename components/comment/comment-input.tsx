@@ -102,9 +102,7 @@ const CommentInput = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 32,
+    padding: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   inputRow: {

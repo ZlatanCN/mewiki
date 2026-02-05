@@ -7,6 +7,7 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  Keyboard,
 } from "react-native";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -284,6 +285,7 @@ const CatDetailPage = () => {
               }}
               onPress={async () => {
                 await selectionAsync();
+                Keyboard.dismiss();
                 setState((prevState) => ({
                   ...prevState,
                   tagEditMode: false,

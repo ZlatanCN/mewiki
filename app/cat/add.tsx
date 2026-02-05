@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -108,7 +109,7 @@ const AddCatPage = () => {
 
       <KeyboardAvoidingView
         behavior={"padding"}
-        keyboardVerticalOffset={insets.top + 12}
+        keyboardVerticalOffset={Platform.OS === "ios" ? insets.top + 20 : 0}
         style={{ flex: 1 }}
       >
         <ScrollView
@@ -172,7 +173,7 @@ const AddCatPage = () => {
             />
 
             {/* 品种 (Breed) - DropDownPicker */}
-            <View style={[styles.fieldContainer, { zIndex: 1000 }]}>
+            <View style={[styles.fieldContainer]}>
               <Text style={[styles.label, { color: theme.title }]}>品种 *</Text>
               <Controller
                 control={control}

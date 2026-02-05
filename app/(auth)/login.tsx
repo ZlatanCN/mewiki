@@ -7,12 +7,8 @@ import {
   ActivityIndicator,
   View,
   useColorScheme,
+  ScrollView,
 } from "react-native";
-// 引入键盘控制器组件
-import {
-  KeyboardAvoidingView,
-  KeyboardAwareScrollView,
-} from "react-native-keyboard-controller";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -62,14 +58,8 @@ const LoginPage = () => {
   };
 
   return (
-    // 使用 KeyboardAvoidingView 包裹全局，behavior 建议在 iOS 上设为 padding
-    <KeyboardAvoidingView
-      behavior="padding"
-      style={[styles.container, { backgroundColor: colors.container }]}
-    >
-      {/* KeyboardAwareScrollView 自动处理输入框被遮挡的问题，并支持点击空白处收起键盘 */}
-      <KeyboardAwareScrollView
-        bottomOffset={62} // 按钮下方的缓冲距离
+    <View style={[styles.container, { backgroundColor: colors.container }]}>
+      <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
@@ -216,8 +206,8 @@ const LoginPage = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </KeyboardAwareScrollView>
-    </KeyboardAvoidingView>
+      </ScrollView>
+    </View>
   );
 };
 
