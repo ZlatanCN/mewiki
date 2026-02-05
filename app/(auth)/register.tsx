@@ -7,10 +7,12 @@ import {
   ActivityIndicator,
   View,
   useColorScheme,
-  Keyboard,
-  TouchableWithoutFeedback,
-  ScrollView,
 } from "react-native";
+// 引入键盘控制器组件
+import {
+  KeyboardAvoidingView,
+  KeyboardAwareScrollView,
+} from "react-native-keyboard-controller";
 import DropDownPicker from "react-native-dropdown-picker";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
@@ -81,13 +83,14 @@ const RegisterPage = () => {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      {/* 注册表单项多，建议嵌套 ScrollView 以适配小屏幕 */}
-      <ScrollView
-        contentContainerStyle={[
-          styles.container,
-          { backgroundColor: colors.container },
-        ]}
+    <KeyboardAvoidingView
+      behavior={"padding"}
+      style={[styles.container, { backgroundColor: colors.container }]}
+    >
+      <KeyboardAwareScrollView
+        bottomOffset={62}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -127,7 +130,6 @@ const RegisterPage = () => {
                     enterKeyHint="next"
                     placeholder="昵称"
                     placeholderTextColor={colors.subtitle + "80"}
-                    returnKeyType="next"
                     style={[styles.input, { color: colors.text }]}
                     value={value}
                     onBlur={onBlur}
@@ -174,7 +176,6 @@ const RegisterPage = () => {
                     placeholder="邮箱"
                     placeholderTextColor={colors.subtitle + "80"}
                     ref={emailInputRef}
-                    returnKeyType="next"
                     style={[styles.input, { color: colors.text }]}
                     value={value}
                     onBlur={onBlur}
@@ -221,7 +222,6 @@ const RegisterPage = () => {
                     placeholder="密码"
                     placeholderTextColor={colors.subtitle + "80"}
                     ref={passwordInputRef}
-                    returnKeyType="next"
                     style={[styles.input, { color: colors.text }]}
                     value={value}
                     onBlur={onBlur}
@@ -270,7 +270,6 @@ const RegisterPage = () => {
                     placeholder="确认密码"
                     placeholderTextColor={colors.subtitle + "80"}
                     ref={confirmPasswordInputRef}
-                    returnKeyType="next"
                     style={[styles.input, { color: colors.text }]}
                     value={value}
                     onBlur={onBlur}
@@ -286,7 +285,7 @@ const RegisterPage = () => {
             )}
           </View>
 
-          {/* 大学选择 */}
+          {/* 大学选择 - 注意 zIndex */}
           <View style={[styles.inputWrapper]}>
             <Controller
               control={control}
@@ -296,6 +295,7 @@ const RegisterPage = () => {
                   dropDownContainerStyle={{
                     backgroundColor: colors.input,
                     borderColor: colors.inputBorder,
+                    elevation: 5,
                   }}
                   items={
                     universities?.map((u: any) => ({
@@ -311,6 +311,7 @@ const RegisterPage = () => {
                     setState((prev) => ({
                       ...prev,
                       openUniversity: open as any,
+                      openCampus: false,
                     }))
                   }
                   setValue={(callback) => {
@@ -329,7 +330,7 @@ const RegisterPage = () => {
                   ]}
                   textStyle={{ color: colors.text }}
                   value={value}
-                  zIndex={1000}
+                  zIndex={2000}
                 />
               )}
             />
@@ -340,7 +341,7 @@ const RegisterPage = () => {
             )}
           </View>
 
-          {/* 校区选择 */}
+          {/* 校区选择 - 注意 zIndex */}
           <View style={[styles.inputWrapper]}>
             <Controller
               control={control}
@@ -351,6 +352,7 @@ const RegisterPage = () => {
                   dropDownContainerStyle={{
                     backgroundColor: colors.input,
                     borderColor: colors.inputBorder,
+                    elevation: 4,
                   }}
                   items={
                     campuses?.map((c: any) => ({
@@ -363,7 +365,11 @@ const RegisterPage = () => {
                   placeholder={watchUniversityId ? "选择校区" : "请先选择大学"}
                   placeholderStyle={{ color: colors.subtitle + "80" }}
                   setOpen={(open) =>
-                    setState((prev) => ({ ...prev, openCampus: open as any }))
+                    setState((prev) => ({
+                      ...prev,
+                      openCampus: open as any,
+                      openUniversity: false,
+                    }))
                   }
                   setValue={(callback) => onChange(callback(value))}
                   style={[
@@ -380,7 +386,7 @@ const RegisterPage = () => {
                     color: watchUniversityId ? colors.text : colors.subtitle,
                   }}
                   value={value}
-                  zIndex={999}
+                  zIndex={1000}
                 />
               )}
             />
@@ -425,36 +431,28 @@ const RegisterPage = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
-    </TouchableWithoutFeedback>
+      </KeyboardAwareScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+  },
+  scrollContent: {
     paddingTop: 60,
     paddingBottom: 40,
     paddingHorizontal: 32,
+    flexGrow: 1,
   },
   header: {
     alignItems: "center",
     marginBottom: 32,
   },
-  logoPlaceholder: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-  },
   subtitle: {
     fontSize: 15,
-    marginTop: 4,
+    marginTop: 16,
     fontWeight: "500",
   },
   form: {

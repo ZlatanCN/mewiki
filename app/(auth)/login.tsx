@@ -7,9 +7,12 @@ import {
   ActivityIndicator,
   View,
   useColorScheme,
-  TouchableWithoutFeedback,
-  Keyboard,
 } from "react-native";
+// 引入键盘控制器组件
+import {
+  KeyboardAvoidingView,
+  KeyboardAwareScrollView,
+} from "react-native-keyboard-controller";
 import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -59,8 +62,17 @@ const LoginPage = () => {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={[styles.container, { backgroundColor: colors.container }]}>
+    // 使用 KeyboardAvoidingView 包裹全局，behavior 建议在 iOS 上设为 padding
+    <KeyboardAvoidingView
+      behavior="padding"
+      style={[styles.container, { backgroundColor: colors.container }]}
+    >
+      {/* KeyboardAwareScrollView 自动处理输入框被遮挡的问题，并支持点击空白处收起键盘 */}
+      <KeyboardAwareScrollView
+        bottomOffset={62} // 按钮下方的缓冲距离
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* 顶部品牌区 */}
         <View style={styles.header}>
           <Logo rounded={"lg"} size={150} />
@@ -71,7 +83,6 @@ const LoginPage = () => {
 
         {/* 表单区 */}
         <View style={styles.form}>
-          {/* Email 字段 */}
           <View style={styles.inputWrapper}>
             <Text style={[styles.label, { color: colors.subtitle }]}>
               邮箱地址
@@ -113,7 +124,6 @@ const LoginPage = () => {
                 </View>
               )}
             />
-            {/* 错误提示 - 使用绝对定位防止布局跳动 */}
             {errors.email && (
               <Text style={[styles.errorText, { color: colors.error }]}>
                 {errors.email.message}
@@ -121,7 +131,6 @@ const LoginPage = () => {
             )}
           </View>
 
-          {/* Password 字段 */}
           <View style={styles.inputWrapper}>
             <Text style={[styles.label, { color: colors.subtitle }]}>
               登录密码
@@ -164,7 +173,6 @@ const LoginPage = () => {
                 </View>
               )}
             />
-            {/* 错误提示 - 使用绝对定位防止布局跳动 */}
             {errors.password && (
               <Text style={[styles.errorText, { color: colors.error }]}>
                 {errors.password.message}
@@ -208,46 +216,37 @@ const LoginPage = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
-    </TouchableWithoutFeedback>
+      </KeyboardAwareScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     paddingHorizontal: 32,
-    justifyContent: "center",
+    justifyContent: "center", // 保持内容居中
+    paddingBottom: 40,
   },
   header: {
     alignItems: "center",
     marginBottom: 40,
   },
-  logoPlaceholder: {
-    width: 80,
-    height: 80,
-    borderRadius: 24,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: "800",
-    letterSpacing: -0.5,
-  },
   subtitle: {
     fontSize: 15,
-    marginTop: 8,
+    marginTop: 16,
     fontWeight: "500",
-    opacity: 0.8,
+    textAlign: "center",
   },
   form: {
     width: "100%",
   },
   inputWrapper: {
-    marginBottom: 24, // 增加间距，为绝对定位的错误信息留出空间
-    position: "relative", // 必须开启定位
+    marginBottom: 24,
+    position: "relative",
   },
   label: {
     fontSize: 13,
@@ -272,8 +271,8 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   errorText: {
-    position: "absolute", // 关键：绝对定位，不占据物理空间
-    bottom: -18, // 将错误信息定位在容器下方空白处
+    position: "absolute",
+    bottom: -18,
     left: 8,
     fontSize: 12,
     fontWeight: "500",

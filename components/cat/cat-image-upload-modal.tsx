@@ -9,10 +9,8 @@ import {
   View,
   useColorScheme,
   ActivityIndicator,
-  Dimensions,
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useMessage } from "@/components/ui/message";
 import { CAT_IMAGE_UPLOAD_MODAL_THEME } from "@/constants/theme";
@@ -24,10 +22,6 @@ type CatImageUploadModalProps = {
   visible: boolean;
   onClose: () => void;
 };
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const CatImageUploadModal = ({
   visible,
@@ -215,12 +209,6 @@ const styles = StyleSheet.create({
   header: { marginBottom: 24, alignItems: "center" },
   title: { fontSize: 18, fontWeight: "800" },
   subtitle: { fontSize: 13, marginTop: 4 },
-  imagePicker: {
-    height: SCREEN_HEIGHT * 0.45,
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   imagePickerEmpty: {
     borderWidth: 2,
     borderStyle: "dashed",
