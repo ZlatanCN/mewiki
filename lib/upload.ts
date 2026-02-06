@@ -1,3 +1,4 @@
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { supabase } from "./supabase";
 
 type SignedUrlResponse = {
@@ -48,4 +49,28 @@ const uploadToR2 = async (
   }
 };
 
-export { getSignedUploadUrl, uploadToR2 };
+const processImage = async (uri: string, originalWidth: number) => {
+  // 1. 创建操作上下文 (Context)
+  const context = ImageManipulator.manipulate(uri);
+
+  // 2. 只有当原图宽度大于 1200px 时，才执行链式调用的 resize
+  if (originalWidth > 1200) {
+    context.resize({ width: 1200 });
+  }
+
+  // 3. 渲染图片 (在后台线程执行所有已编排的任务)
+  const renderedImage = await context.renderAsync();
+
+  // 4. 保存结果并应用压缩选项 (SaveOptions)
+  const result = await renderedImage.saveAsync({
+    compress: 0.7,
+    format: SaveFormat.WEBP,
+  });
+
+  return {
+    ...result,
+    type: "image/webp",
+  };
+};
+
+export { getSignedUploadUrl, uploadToR2, processImage };

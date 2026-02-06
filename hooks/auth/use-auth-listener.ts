@@ -18,6 +18,8 @@ const useAuthListener = () => {
       //   queryClient.setQueryData(["auth-user"], null);
       // }
 
+      console.log("AuthChangeEvent:", event);
+
       if (event === "SIGNED_OUT") {
         queryClient.setQueryData(["auth-user"], null);
       }

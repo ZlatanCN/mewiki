@@ -41,7 +41,12 @@ const LoginPage = () => {
     login(data, {
       onSuccess: () => {
         message.success("欢迎回来！");
-        router.replace("/");
+
+        const timer = setTimeout(() => {
+          router.replace("/");
+        }, 800);
+
+        return () => clearTimeout(timer);
       },
       onError: (error) => {
         let errorMessage = error.message;

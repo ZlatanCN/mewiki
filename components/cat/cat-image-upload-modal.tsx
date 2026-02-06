@@ -53,10 +53,8 @@ const CatImageUploadModal = ({
       {
         catId,
         fileUri: data.image.uri,
-        fileType: data.image.type,
         fileSize: data.image.size,
         width: data.image.width,
-        height: data.image.height,
       },
       {
         onSuccess: () => {

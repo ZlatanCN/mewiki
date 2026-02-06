@@ -7,6 +7,8 @@ type LogoProps = {
   rounded?: keyof typeof RADIUS_MAP;
 };
 
+const LOGO_ICON = require("../../assets/images/adaptive-icon.png");
+
 const RADIUS_MAP = {
   xs: 4,
   sm: 8,
@@ -33,7 +35,7 @@ const Logo = ({ size = 80, style, rounded }: LogoProps) => {
       <Image
         accessibilityLabel={"logo"}
         contentFit="contain"
-        source={{ uri: "adaptive-icon" }}
+        source={LOGO_ICON}
         style={{ width: "100%", height: "100%" }}
         transition={300}
       />

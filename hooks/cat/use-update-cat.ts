@@ -1,5 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { InfiniteData } from "@tanstack/query-core";
+import {
+  useMutation,
+  useQueryClient,
+  InfiniteData,
+} from "@tanstack/react-query";
 import { CatWithStats } from "@/types/cat";
 import { updateCat } from "@/services/cats";
 

@@ -79,7 +79,7 @@ const ImagePicker = ({
       const result = await launchImageLibraryAsync({
         mediaTypes: ["images"],
         allowsEditing: true,
-        quality: 0.8,
+        quality: 1,
       });
 
       if (!result.canceled) {
@@ -104,7 +104,7 @@ const ImagePicker = ({
 
         onChange({
           uri: asset.uri,
-          type: asset.mimeType || "image/jpeg",
+          type: asset.mimeType || "image/webp",
           size: asset.fileSize || 0,
           width: asset.width,
           height: asset.height,

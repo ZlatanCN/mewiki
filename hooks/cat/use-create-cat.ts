@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Image } from "react-native";
 import { createCat } from "@/services/cats";
-import { getSignedUploadUrl, uploadToR2 } from "@/lib/upload";
+import { getSignedUploadUrl, processImage, uploadToR2 } from "@/lib/upload";
 import { supabase } from "@/lib/supabase";
 import { CreateCatForm } from "@/lib/validations";
 
@@ -19,30 +19,23 @@ const useCreateCat = () => {
 
   return useMutation({
     mutationFn: async (input: CreateCatInput) => {
-      let finalWidth = input.photoWidth;
-      let finalHeight = input.photoHeight;
-
-      if (!finalWidth || !finalHeight) {
-        const size = await new Promise<{ width: number; height: number }>(
-          (resolve, reject) => {
-            Image.getSize(
-              input.photoUri,
-              (w, h) => resolve({ width: w, height: h }),
-              reject,
-            );
-          },
-        );
-        finalWidth = size.width;
-        finalHeight = size.height;
+      let originalWidth = input.photoWidth;
+      if (!originalWidth) {
+        const size = await new Promise<{ width: number }>((resolve, reject) => {
+          Image.getSize(input.photoUri, (w) => resolve({ width: w }), reject);
+        });
+        originalWidth = size.width;
       }
 
+      const processed = await processImage(input.photoUri, originalWidth);
+
       const { signedUrl, publicUrl } = await getSignedUploadUrl(
-        input.photoType,
+        processed.type,
         input.photoSize,
         "cats",
       );
 
-      await uploadToR2(signedUrl, input.photoUri, input.photoType);
+      await uploadToR2(signedUrl, processed.uri, processed.type);
 
       const cat = await createCat({
         name: input.name,
@@ -58,8 +51,8 @@ const useCreateCat = () => {
         p_cat_id: cat.id,
         p_url: publicUrl,
         p_thumbnail_url: publicUrl,
-        p_width: finalWidth,
-        p_height: finalHeight,
+        p_width: processed.width,
+        p_height: processed.height,
       });
 
       if (rpcError) {

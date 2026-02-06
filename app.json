@@ -53,12 +53,6 @@
           "photosPermission": "我们需要访问您的相册以允许您上传猫咪的照片。",
           "cameraPermission": "我们需要访问您的相机以允许您直接拍摄猫咪照片。"
         }
-      ],
-      [
-        "expo-asset",
-        {
-          "assets": [ "./assets/images/adaptive-icon.png"]
-        }
       ]
     ],
     "experiments": {

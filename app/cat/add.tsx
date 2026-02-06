@@ -468,8 +468,8 @@ const styles = StyleSheet.create({
   formGroup: { gap: 20 },
   fieldContainer: { gap: 10 },
   inputWrapper: {
-    marginBottom: 24,
     position: "relative",
+    gap: 10,
   },
   errorText: {
     position: "absolute",

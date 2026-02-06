@@ -600,9 +600,11 @@ const IMAGE_PICKER_THEME = {
 const INDEX_THEME = {
   light: {
     loading: "#F7A8B8",
+    background: "#FFF8F3",
   },
   dark: {
     loading: "#F7A8B8",
+    background: "#121C2E",
   },
 } as const;
 

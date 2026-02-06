@@ -16,7 +16,6 @@ import { HOME_THEME } from "@/constants/theme";
 import { CatCard } from "@/components/cat/cat-card";
 import { SearchBar } from "@/components/ui/search-bar";
 import { useCats } from "@/hooks/cat";
-import { useUser } from "@/hooks/auth";
 import { useDebounce } from "@/hooks";
 import { CatWithStats } from "@/types/cat";
 
@@ -28,7 +27,6 @@ const HomePage = () => {
   const router = useRouter();
   const colorScheme = useColorScheme();
   const listRef = useRef<FlashListRef<CatWithStats>>(null);
-  const { data: user } = useUser();
   const [state, setState] = useState<HomePageState>({
     searchInput: "",
   });

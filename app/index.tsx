@@ -1,5 +1,10 @@
 import { Redirect } from "expo-router";
-import { View, ActivityIndicator, useColorScheme } from "react-native";
+import {
+  View,
+  ActivityIndicator,
+  useColorScheme,
+  StyleSheet,
+} from "react-native";
 import { useUser } from "@/hooks/auth";
 import { INDEX_THEME } from "@/constants/theme";
 
@@ -9,11 +14,9 @@ const IndexPage = () => {
 
   const theme = colorScheme === "dark" ? INDEX_THEME.dark : INDEX_THEME.light;
 
-  console.log("user", user);
-
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+      <View style={[styles.container, { backgroundColor: theme.background }]}>
         <ActivityIndicator color={theme.loading} size="large" />
       </View>
     );
@@ -25,5 +28,13 @@ const IndexPage = () => {
 
   return <Redirect href="/(tabs)/home" />;
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
 
 export default IndexPage;
