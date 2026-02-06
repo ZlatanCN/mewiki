@@ -9,6 +9,8 @@ const IndexPage = () => {
 
   const theme = colorScheme === "dark" ? INDEX_THEME.dark : INDEX_THEME.light;
 
+  console.log("user", user);
+
   if (isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>

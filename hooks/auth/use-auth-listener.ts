@@ -9,14 +9,14 @@ const useAuthListener = () => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (
-        event === "SIGNED_IN" ||
-        event === "TOKEN_REFRESHED" ||
-        event === "USER_UPDATED"
-      ) {
-        // 重点：不要直接 setQueryData 基础 session，而是让 useUser 重新去抓取完整信息
-        await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
-      }
+      // if (
+      //   event === "SIGNED_IN" ||
+      //   event === "TOKEN_REFRESHED" ||
+      //   event === "USER_UPDATED"
+      // ) {
+      //   // 重点：不要直接 setQueryData 基础 session，而是让 useUser 重新去抓取完整信息
+      //   queryClient.setQueryData(["auth-user"], null);
+      // }
 
       if (event === "SIGNED_OUT") {
         queryClient.setQueryData(["auth-user"], null);

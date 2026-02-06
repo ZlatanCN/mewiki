@@ -31,6 +31,11 @@ const getCurrentUser = async () => {
     return null;
   }
 
+  console.log("Current User:", {
+    ...session.user,
+    ...userData[0],
+  });
+
   return {
     ...session.user,
     ...userData[0],
