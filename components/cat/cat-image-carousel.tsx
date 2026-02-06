@@ -96,6 +96,10 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
     };
   }, []);
 
+  if (!images || images.length === 0) {
+    return null;
+  }
+
   return (
     <View style={styles.container}>
       <FlashList
@@ -105,7 +109,16 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
         keyExtractor={(item) => item.id}
         ref={flashListRef}
         renderItem={({ item }) => (
-          <Image contentFit={"cover"} source={item.url} style={styles.image} />
+          <Image
+            contentFit="cover"
+            placeholder="LEHV6nWB2yk8pyo0adR*.7kCMdnj"
+            source={item.url}
+            style={styles.image}
+            transition={300}
+            onError={(error) => {
+              console.error("Image load failed:", error);
+            }}
+          />
         )}
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleMomentumScrollEnd}

@@ -597,6 +597,15 @@ const IMAGE_PICKER_THEME = {
   },
 } as const;
 
+const INDEX_THEME = {
+  light: {
+    loading: "#F7A8B8",
+  },
+  dark: {
+    loading: "#F7A8B8",
+  },
+} as const;
+
 export {
   LOGIN_THEME,
   REGISTER_THEME,
@@ -621,4 +630,5 @@ export {
   CAT_IMAGE_UPLOAD_MODAL_THEME,
   ADD_CAT_THEME,
   IMAGE_PICKER_THEME,
+  INDEX_THEME,
 };

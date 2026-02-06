@@ -22,12 +22,16 @@ const AppRoot = () => {
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="cat/[id]" />
+        <Stack.Screen
+          name="cat/[id]"
+          options={{
+            gestureEnabled: true,
+          }}
+        />
         <Stack.Screen
           name="cat/add"
           options={{
             presentation: "modal",
-            headerShown: false,
             gestureEnabled: true,
           }}
         />

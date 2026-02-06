@@ -37,7 +37,7 @@ const Logo = ({ size = 80, style, rounded }: LogoProps) => {
         contentFit="contain"
         source={LOGO_ICON}
         style={{ width: "100%", height: "100%" }}
-        transition={200}
+        transition={300}
       />
     </View>
   );

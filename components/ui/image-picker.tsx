@@ -144,7 +144,7 @@ const ImagePicker = ({
             contentFit="cover"
             source={value.uri}
             style={[styles.selectedImage, { borderRadius }]}
-            transition={200}
+            transition={300}
           />
 
           {!disabled && (

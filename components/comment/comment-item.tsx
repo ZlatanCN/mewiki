@@ -41,7 +41,11 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
   return (
     <View style={styles.container}>
       {user?.avatar_url ? (
-        <Image source={user.avatar_url} style={styles.avatar} />
+        <Image
+          source={user.avatar_url}
+          style={styles.avatar}
+          transition={300}
+        />
       ) : (
         <Ionicons
           color={theme.iconHighlight}

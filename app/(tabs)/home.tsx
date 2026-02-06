@@ -114,10 +114,7 @@ const HomePage = () => {
               ]}
               onPress={async () => {
                 await selectionAsync();
-                router.push({
-                  pathname: "/cat/add",
-                  params: { campusId: user?.campus_id },
-                });
+                router.push("/cat/add");
               }}
             >
               <Ionicons

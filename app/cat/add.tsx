@@ -19,13 +19,14 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import DropDownPicker from "react-native-dropdown-picker";
 import { useMessage } from "@/components/ui/message";
 import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
+import { useUser } from "@/hooks/auth";
 import { ADD_CAT_THEME } from "@/constants/theme";
 import { BREEDS, GENDERS } from "@/constants/cat-attributes";
 import { ImagePicker } from "@/components/ui/image-picker";
@@ -37,7 +38,7 @@ const AddCatPage = () => {
   const colorScheme = useColorScheme();
   const queryClient = useQueryClient();
   const createCatMutation = useCreateCat();
-  const { campusId } = useLocalSearchParams<{ campusId: string }>();
+  const { data: user } = useUser();
   const scrollViewRef = useRef<ScrollView>(null);
   const descriptionInputRef = useRef<TextInput>(null);
   const [state, setState] = useState({
@@ -46,7 +47,7 @@ const AddCatPage = () => {
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<CreateCatForm>({
     resolver: zodResolver(createCatSchema),
     defaultValues: {
@@ -56,7 +57,7 @@ const AddCatPage = () => {
       is_neutered: false,
       location_name: "",
       description: "",
-      campus_id: campusId || "",
+      campus_id: user?.campus_id || "",
       photo: undefined,
     },
     mode: "onChange",
@@ -75,7 +76,7 @@ const AddCatPage = () => {
         photoSize: data.photo.size,
         photoWidth: data.photo.width,
         photoHeight: data.photo.height,
-        campus_id: campusId || data.campus_id,
+        campus_id: user?.campus_id || data.campus_id,
       },
       {
         onSuccess: () => {
@@ -121,32 +122,39 @@ const AddCatPage = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* 照片选择 (Photo Picker) */}
-          <Controller
-            control={control}
-            name="photo"
-            render={({ field: { onChange, value } }) => (
-              <ImagePicker
-                disabled={createCatMutation.isPending}
-                hasError={!!errors.photo}
-                placeholderSubtitle="清晰照片有助于更好地认识它"
-                placeholderTitle="上传首照"
-                rePickText="更换"
-                value={value}
-                onChange={onChange}
-              />
+          <View style={styles.inputWrapper}>
+            <Controller
+              control={control}
+              name="photo"
+              render={({ field: { onChange, value } }) => (
+                <ImagePicker
+                  disabled={createCatMutation.isPending}
+                  hasError={!!errors.photo}
+                  placeholderSubtitle="清晰照片有助于更好地认识它"
+                  placeholderTitle="上传首照"
+                  rePickText="更换"
+                  value={value}
+                  onChange={onChange}
+                />
+              )}
+            />
+            {errors.photo && (
+              <Text
+                style={[styles.errorText, { color: theme.inputBorderError }]}
+              >
+                {errors.photo.message}
+              </Text>
             )}
-          />
+          </View>
 
           <View style={styles.formGroup}>
             {/* 名字 (Name) */}
-            <Controller
-              control={control}
-              name="name"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View style={styles.fieldContainer}>
-                  <Text style={[styles.label, { color: theme.title }]}>
-                    名字 *
-                  </Text>
+            <View style={styles.inputWrapper}>
+              <Text style={[styles.label, { color: theme.title }]}>名字 *</Text>
+              <Controller
+                control={control}
+                name="name"
+                render={({ field: { onChange, onBlur, value } }) => (
                   <TextInput
                     autoCapitalize="none"
                     enterKeyHint="next"
@@ -158,9 +166,9 @@ const AddCatPage = () => {
                       {
                         backgroundColor: theme.inputBackground,
                         color: theme.inputText,
-                      },
-                      errors.name && {
-                        borderColor: theme.inputBorderError,
+                        borderColor: errors.name
+                          ? theme.inputBorderError
+                          : "transparent",
                         borderWidth: 1,
                       },
                     ]}
@@ -168,12 +176,19 @@ const AddCatPage = () => {
                     onBlur={onBlur}
                     onChangeText={onChange}
                   />
-                </View>
+                )}
+              />
+              {errors.name && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.name.message}
+                </Text>
               )}
-            />
+            </View>
 
             {/* 品种 (Breed) - DropDownPicker */}
-            <View style={[styles.fieldContainer]}>
+            <View style={styles.inputWrapper}>
               <Text style={[styles.label, { color: theme.title }]}>品种 *</Text>
               <Controller
                 control={control}
@@ -222,17 +237,22 @@ const AddCatPage = () => {
                   />
                 )}
               />
+              {errors.breed && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.breed.message}
+                </Text>
+              )}
             </View>
 
             {/* 性别 (Gender) */}
-            <Controller
-              control={control}
-              name="gender"
-              render={({ field: { onChange, value } }) => (
-                <View style={styles.fieldContainer}>
-                  <Text style={[styles.label, { color: theme.title }]}>
-                    性别 *
-                  </Text>
+            <View style={styles.inputWrapper}>
+              <Text style={[styles.label, { color: theme.title }]}>性别 *</Text>
+              <Controller
+                control={control}
+                name="gender"
+                render={({ field: { onChange, value } }) => (
                   <View style={styles.genderContainer}>
                     {GENDERS.map((g) => (
                       <TouchableOpacity
@@ -244,6 +264,10 @@ const AddCatPage = () => {
                               value === g.value
                                 ? theme.confirmButton
                                 : theme.inputBackground,
+                            borderColor: errors.gender
+                              ? theme.inputBorderError
+                              : "transparent",
+                            borderWidth: 1,
                           },
                         ]}
                         onPress={() => onChange(g.value)}
@@ -264,9 +288,16 @@ const AddCatPage = () => {
                       </TouchableOpacity>
                     ))}
                   </View>
-                </View>
+                )}
+              />
+              {errors.gender && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.gender.message}
+                </Text>
               )}
-            />
+            </View>
 
             {/* 绝育 (Neutered) */}
             <Controller
@@ -296,14 +327,14 @@ const AddCatPage = () => {
             />
 
             {/* 位置 (Location) */}
-            <Controller
-              control={control}
-              name="location_name"
-              render={({ field: { onChange, value } }) => (
-                <View style={styles.fieldContainer}>
-                  <Text style={[styles.label, { color: theme.title }]}>
-                    常驻位置 *
-                  </Text>
+            <View style={styles.inputWrapper}>
+              <Text style={[styles.label, { color: theme.title }]}>
+                常驻位置 *
+              </Text>
+              <Controller
+                control={control}
+                name="location_name"
+                render={({ field: { onChange, value } }) => (
                   <TextInput
                     enterKeyHint="next"
                     placeholder="例如：教学楼A区草坪"
@@ -314,9 +345,9 @@ const AddCatPage = () => {
                       {
                         backgroundColor: theme.inputBackground,
                         color: theme.inputText,
-                      },
-                      errors.location_name && {
-                        borderColor: theme.inputBorderError,
+                        borderColor: errors.location_name
+                          ? theme.inputBorderError
+                          : "transparent",
                         borderWidth: 1,
                       },
                     ]}
@@ -324,19 +355,24 @@ const AddCatPage = () => {
                     onChangeText={onChange}
                     onSubmitEditing={() => descriptionInputRef.current?.focus()}
                   />
-                </View>
+                )}
+              />
+              {errors.location_name && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.location_name.message}
+                </Text>
               )}
-            />
+            </View>
 
             {/* 描述 (Description) */}
-            <Controller
-              control={control}
-              name="description"
-              render={({ field: { onChange, value } }) => (
-                <View style={styles.fieldContainer}>
-                  <Text style={[styles.label, { color: theme.title }]}>
-                    描述 *
-                  </Text>
+            <View style={styles.inputWrapper}>
+              <Text style={[styles.label, { color: theme.title }]}>描述 *</Text>
+              <Controller
+                control={control}
+                name="description"
+                render={({ field: { onChange, value } }) => (
                   <TextInput
                     multiline
                     numberOfLines={4}
@@ -348,9 +384,9 @@ const AddCatPage = () => {
                       {
                         backgroundColor: theme.inputBackground,
                         color: theme.inputText,
-                      },
-                      errors.description && {
-                        borderColor: theme.inputBorderError,
+                        borderColor: errors.description
+                          ? theme.inputBorderError
+                          : "transparent",
                         borderWidth: 1,
                       },
                     ]}
@@ -363,9 +399,16 @@ const AddCatPage = () => {
                       }, 100);
                     }}
                   />
-                </View>
+                )}
+              />
+              {errors.description && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.description.message}
+                </Text>
               )}
-            />
+            </View>
           </View>
         </ScrollView>
 
@@ -385,14 +428,13 @@ const AddCatPage = () => {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            disabled={!isValid || createCatMutation.isPending}
+            disabled={createCatMutation.isPending}
             style={[
               styles.confirmBtn,
               {
-                backgroundColor:
-                  !isValid || createCatMutation.isPending
-                    ? theme.buttonDisabled
-                    : theme.confirmButton,
+                backgroundColor: createCatMutation.isPending
+                  ? theme.buttonDisabled
+                  : theme.confirmButton,
               },
             ]}
             onPress={handleSubmit(onConfirm)}
@@ -425,6 +467,17 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 20, gap: 24 },
   formGroup: { gap: 20 },
   fieldContainer: { gap: 10 },
+  inputWrapper: {
+    marginBottom: 24,
+    position: "relative",
+  },
+  errorText: {
+    position: "absolute",
+    bottom: -18,
+    left: 8,
+    fontSize: 12,
+    fontWeight: "500",
+  },
   label: { fontSize: 15, fontWeight: "700" },
   input: { borderRadius: 16, padding: 18, fontSize: 16 },
   dropdown: {

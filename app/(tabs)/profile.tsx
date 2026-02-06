@@ -48,7 +48,7 @@ const ProfilePage = () => {
               contentFit="cover"
               source={user?.avatar_url}
               style={styles.avatar}
-              transition={200} // 增加加载过渡动画
+              transition={300} // 增加加载过渡动画
             />
           ) : (
             <Ionicons color={colors.iconHighlight} name="paw" size={40} />
@@ -62,21 +62,21 @@ const ProfilePage = () => {
         </Text>
       </View>
 
-      <View style={styles.section}>
-        <MenuItem icon="edit" title="编辑资料" onPress={() => {}} />
-        <MenuItem icon="favorite-outline" title="我的收藏" onPress={() => {}} />
-        <MenuItem isLast icon="history" title="历史记录" onPress={() => {}} />
-      </View>
+      {/*<View style={styles.section}>*/}
+      {/*  <MenuItem icon="edit" title="编辑资料" onPress={() => {}} />*/}
+      {/*  <MenuItem icon="favorite-outline" title="我的收藏" onPress={() => {}} />*/}
+      {/*  <MenuItem isLast icon="history" title="历史记录" onPress={() => {}} />*/}
+      {/*</View>*/}
 
-      <View style={styles.section}>
-        <MenuItem icon="settings" title="通用设置" onPress={() => {}} />
-        <MenuItem
-          isLast
-          icon="help-outline"
-          title="帮助与反馈"
-          onPress={() => {}}
-        />
-      </View>
+      {/*<View style={styles.section}>*/}
+      {/*  <MenuItem icon="settings" title="通用设置" onPress={() => {}} />*/}
+      {/*  <MenuItem*/}
+      {/*    isLast*/}
+      {/*    icon="help-outline"*/}
+      {/*    title="帮助与反馈"*/}
+      {/*    onPress={() => {}}*/}
+      {/*  />*/}
+      {/*</View>*/}
 
       <View style={styles.section}>
         <MenuItem

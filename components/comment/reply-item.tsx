@@ -30,7 +30,11 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
   return (
     <View style={styles.replyItem}>
       {user?.avatar_url ? (
-        <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
+        <Image
+          source={{ uri: user.avatar_url }}
+          style={styles.avatar}
+          transition={300}
+        />
       ) : (
         <Ionicons
           color={theme.iconHighlight}
