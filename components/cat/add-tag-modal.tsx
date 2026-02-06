@@ -3,6 +3,7 @@ import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
+  ActivityIndicator,
   Modal,
   Pressable,
   StyleSheet,
@@ -14,7 +15,7 @@ import {
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useMessage } from "../ui/message";
-import { TagForm, tagSchema } from "@/lib/validations";
+import { createTagSchema, CreateTagForm } from "@/lib/validations";
 import { useAddTag } from "@/hooks/cat";
 import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
 
@@ -30,9 +31,9 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
     control,
     handleSubmit,
     reset,
-    formState: { errors, isValid },
-  } = useForm<TagForm>({
-    resolver: zodResolver(tagSchema),
+    formState: { errors },
+  } = useForm<CreateTagForm>({
+    resolver: zodResolver(createTagSchema),
     defaultValues: { name: "" },
     mode: "onChange", // 实时校验，控制确定按钮状态
   });
@@ -45,7 +46,7 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
       ? ADD_TAG_MODAL_THEME.dark
       : ADD_TAG_MODAL_THEME.light;
 
-  const onConfirm = async (data: TagForm) => {
+  const onConfirm = async (data: CreateTagForm) => {
     await notificationAsync(NotificationFeedbackType.Success);
     addTagMutation.mutate(data.name, {
       onSuccess: () => {
@@ -152,21 +153,24 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
               </TouchableOpacity>
 
               <TouchableOpacity
-                disabled={!isValid || addTagMutation.isPending}
+                disabled={addTagMutation.isPending}
                 style={[
                   styles.btn,
                   styles.confirmBtn,
                   {
-                    backgroundColor:
-                      !isValid || addTagMutation.isPending
-                        ? theme.buttonDisabled
-                        : theme.confirmButton,
+                    backgroundColor: addTagMutation.isPending
+                      ? theme.buttonDisabled
+                      : theme.confirmButton,
                   },
                 ]}
                 onPress={handleSubmit(onConfirm)}
               >
                 <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                  {addTagMutation.isPending ? "提交中..." : "确定"}
+                  {addTagMutation.isPending ? (
+                    <ActivityIndicator color={theme.confirmText} />
+                  ) : (
+                    "确定"
+                  )}
                 </Text>
               </TouchableOpacity>
             </View>

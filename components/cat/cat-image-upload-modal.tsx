@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Modal,
   Platform,
@@ -12,10 +11,13 @@ import {
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useMessage } from "@/components/ui/message";
 import { CAT_IMAGE_UPLOAD_MODAL_THEME } from "@/constants/theme";
 import { useUploadCatImage } from "@/hooks/cat";
 import { ImagePicker } from "@/components/ui/image-picker";
+import { UploadImageForm, uploadImageSchema } from "@/lib/validations";
 
 type CatImageUploadModalProps = {
   catId: string;
@@ -31,16 +33,13 @@ const CatImageUploadModal = ({
   const message = useMessage();
   const uploadMutation = useUploadCatImage(catId);
   const colorScheme = useColorScheme();
-  const [state, setState] = useState<{
-    selectedImage: {
-      uri: string;
-      type: string;
-      size: number;
-      width: number;
-      height: number;
-    } | null;
-  }>({
-    selectedImage: null,
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<UploadImageForm>({
+    resolver: zodResolver(uploadImageSchema),
   });
 
   const theme =
@@ -48,19 +47,16 @@ const CatImageUploadModal = ({
       ? CAT_IMAGE_UPLOAD_MODAL_THEME.dark
       : CAT_IMAGE_UPLOAD_MODAL_THEME.light;
 
-  const onConfirm = async () => {
-    if (!state.selectedImage) return;
-
+  const onConfirm = async (data: UploadImageForm) => {
     await notificationAsync(NotificationFeedbackType.Success);
-
     uploadMutation.mutate(
       {
         catId,
-        fileUri: state.selectedImage.uri,
-        fileType: state.selectedImage.type,
-        fileSize: state.selectedImage.size,
-        width: state.selectedImage.width,
-        height: state.selectedImage.height,
+        fileUri: data.image.uri,
+        fileType: data.image.type,
+        fileSize: data.image.size,
+        width: data.image.width,
+        height: data.image.height,
       },
       {
         onSuccess: () => {
@@ -76,11 +72,8 @@ const CatImageUploadModal = ({
 
   const handleClose = () => {
     if (!uploadMutation.isPending) {
+      reset();
       onClose();
-      // 使用延时清空状态，避免动画过程中图片突然消失 (Layout Animation)
-      setTimeout(() => {
-        setState({ selectedImage: null });
-      }, 300);
     }
   };
 
@@ -123,20 +116,31 @@ const CatImageUploadModal = ({
               </Text>
             </View>
 
-            <ImagePicker
-              borderRadius={20}
-              disabled={uploadMutation.isPending}
-              placeholderSubtitle="支持高质量图片，最大 10MB"
-              placeholderTitle="点击上传照片"
-              rePickText="重选"
-              value={state.selectedImage}
-              onChange={(image) => {
-                setState((prevState) => ({
-                  ...prevState,
-                  selectedImage: image,
-                }));
-              }}
-            />
+            <View style={styles.inputWrapper}>
+              <Controller
+                control={control}
+                name={"image"}
+                render={({ field: { onChange, value } }) => (
+                  <ImagePicker
+                    borderRadius={20}
+                    disabled={uploadMutation.isPending}
+                    hasError={!!errors.image}
+                    placeholderSubtitle="支持高质量图片，最大 10MB"
+                    placeholderTitle="点击上传照片"
+                    rePickText="重选"
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+              />
+              {errors.image && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.image.message}
+                </Text>
+              )}
+            </View>
 
             <View style={styles.footer}>
               <TouchableOpacity
@@ -150,36 +154,25 @@ const CatImageUploadModal = ({
               </TouchableOpacity>
 
               <TouchableOpacity
-                disabled={!state.selectedImage || uploadMutation.isPending}
+                disabled={uploadMutation.isPending}
                 style={[
                   styles.btn,
                   styles.confirmBtn,
                   {
-                    backgroundColor:
-                      !state.selectedImage || uploadMutation.isPending
-                        ? theme.buttonDisabled
-                        : theme.confirmButton,
+                    backgroundColor: uploadMutation.isPending
+                      ? theme.buttonDisabled
+                      : theme.confirmButton,
                   },
                 ]}
-                onPress={onConfirm}
+                onPress={handleSubmit(onConfirm)}
               >
-                {uploadMutation.isPending ? (
-                  <View style={styles.loadingRow}>
-                    <ActivityIndicator color={theme.confirmText} size="small" />
-                    <Text
-                      style={[
-                        styles.btnText,
-                        { color: theme.confirmText, marginLeft: 8 },
-                      ]}
-                    >
-                      上传中...
-                    </Text>
-                  </View>
-                ) : (
-                  <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                    立即上传
-                  </Text>
-                )}
+                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                  {uploadMutation.isPending ? (
+                    <ActivityIndicator color={theme.confirmText} />
+                  ) : (
+                    "立即上传"
+                  )}
+                </Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -212,6 +205,16 @@ const styles = StyleSheet.create({
   imagePickerEmpty: {
     borderWidth: 2,
     borderStyle: "dashed",
+  },
+  inputWrapper: {
+    position: "relative",
+  },
+  errorText: {
+    position: "absolute",
+    bottom: -18,
+    left: 8,
+    fontSize: 12,
+    fontWeight: "500",
   },
   previewContainer: { width: "100%", height: "100%" },
   selectedImage: { width: "100%", height: "100%", borderRadius: 20 },

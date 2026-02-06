@@ -18,12 +18,12 @@ const registerSchema = loginSchema
     path: ["confirmPassword"],
   });
 
-const commentSchema = z.object({
+const createCommentSchema = z.object({
   content: z.string().min(1, "请输入评论内容").max(500, "评论最多500字"),
   parent_id: z.string().optional(), // 可选，回复哪条评论
 });
 
-const tagSchema = z.object({
+const createTagSchema = z.object({
   name: z
     .string()
     .min(1, "标签名不能为空")
@@ -32,6 +32,19 @@ const tagSchema = z.object({
     .refine((val) => val !== "+ 添加标签", {
       error: "无效的标签名",
     }),
+});
+
+const uploadImageSchema = z.object({
+  image: z.object(
+    {
+      uri: z.string(),
+      type: z.string(),
+      size: z.number(),
+      width: z.number(),
+      height: z.number(),
+    },
+    { error: "请上传照片" },
+  ),
 });
 
 const createCatSchema = z.object({
@@ -51,33 +64,27 @@ const createCatSchema = z.object({
     .max(100, "位置名称最多100字符"),
   description: z.string().min(1, "请填写描述").max(500, "描述最多500字"),
   campus_id: z.string().min(1, "请选择校区"),
-  photo: z.object(
-    {
-      uri: z.string(),
-      type: z.string(),
-      size: z.number(),
-      width: z.number(),
-      height: z.number(),
-    },
-    { error: "请上传照片" },
-  ),
+  photo: uploadImageSchema.shape.image,
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
 type RegisterForm = z.infer<typeof registerSchema>;
-type CommentForm = z.infer<typeof commentSchema>;
-type TagForm = z.infer<typeof tagSchema>;
+type CreateCommentForm = z.infer<typeof createCommentSchema>;
+type CreateTagForm = z.infer<typeof createTagSchema>;
+type UploadImageForm = z.infer<typeof uploadImageSchema>;
 type CreateCatForm = z.infer<typeof createCatSchema>;
 
 export {
   loginSchema,
   registerSchema,
-  commentSchema,
-  tagSchema,
+  createCommentSchema,
+  createTagSchema,
+  UploadImageForm,
   createCatSchema,
   LoginForm,
   RegisterForm,
-  CommentForm,
-  TagForm,
+  CreateCommentForm,
+  CreateTagForm,
+  uploadImageSchema,
   CreateCatForm,
 };

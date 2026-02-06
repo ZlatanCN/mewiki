@@ -19,7 +19,7 @@ import {
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
-import { CommentForm, commentSchema } from "@/lib/validations";
+import { CreateCommentForm, createCommentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { CommentWithStats } from "@/types/comment";
 import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
@@ -61,8 +61,8 @@ const CatDetailPage = () => {
   const addCommentMutation = useAddComment(id);
   const toggleLikeMutation = useCatLike(id);
   const toggleCommentLikeMutation = useCommentLike(id);
-  const { handleSubmit, setValue, reset, watch } = useForm<CommentForm>({
-    resolver: zodResolver(commentSchema),
+  const { handleSubmit, setValue, reset, watch } = useForm<CreateCommentForm>({
+    resolver: zodResolver(createCommentSchema),
   });
   const updateCatMutation = useUpdateCat(id);
 
@@ -73,7 +73,7 @@ const CatDetailPage = () => {
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
   const contentValue = watch("content");
 
-  const onSubmit = async (values: CommentForm) => {
+  const onSubmit = async (values: CreateCommentForm) => {
     try {
       await addCommentMutation.mutateAsync({
         content: values.content,
