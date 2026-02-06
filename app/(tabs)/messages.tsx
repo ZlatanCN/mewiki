@@ -1,10 +1,10 @@
 import { View, Text, StyleSheet } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function MessagesPage() {
   return (
     <View style={styles.container}>
-      <MaterialIcons color="#FFE66D" name="message" size={48} />
+      <Ionicons color="#FFE66D" name="text" size={48} />
       <Text style={styles.title}>消息中心</Text>
       <Text style={styles.subtitle}>即将上线</Text>
     </View>

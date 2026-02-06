@@ -1,4 +1,4 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import {
   Text,
   TouchableOpacity,
@@ -9,7 +9,7 @@ import {
 import { MENU_ITEM_THEME, PROFILE_THEME } from "@/constants/theme";
 
 type MenuItemProps = {
-  icon: keyof typeof MaterialIcons.glyphMap;
+  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   isLast?: boolean;
   destructive?: boolean;
@@ -41,7 +41,7 @@ const MenuItem = ({
       onPress={onPress}
     >
       <View style={styles.menuLeft}>
-        <MaterialIcons
+        <Ionicons
           color={destructive ? colors.logout : colors.iconDefault}
           name={icon}
           size={22}

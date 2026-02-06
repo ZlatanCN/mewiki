@@ -19,7 +19,7 @@ const getCurrentUser = async () => {
   if (userError) {
     // 这里的逻辑处理：如果 Auth 有 Session 但 Public 表还没同步完成
     console.error("RPC Error:", userError);
-    return null;
+    throw userError;
   }
 
   if (!userData || userData.length === 0) {

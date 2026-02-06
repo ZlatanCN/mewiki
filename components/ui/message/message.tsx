@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   LinearTransition,
 } from "react-native-reanimated";
-import { Entypo, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { MessageItem } from "@/components/ui/message/message-context";
 
 type MessageProps = {
@@ -16,10 +16,14 @@ type MessageProps = {
 };
 
 const ICONS = {
-  success: <Ionicons color={"#00B894"} name="checkmark-circle" size={24} />,
-  error: <Entypo color={"#E17055"} name="circle-with-cross" size={24} />,
-  warning: <Ionicons color={"#FDCB6E"} name="warning" size={24} />,
-  info: <Ionicons color={"#0984E3"} name="information-circle" size={24} />,
+  success: (
+    <Ionicons color={"#00B894"} name="checkmark-circle-outline" size={24} />
+  ),
+  error: <Ionicons color={"#E17055"} name="close-circle-outline" size={24} />,
+  warning: <Ionicons color={"#FDCB6E"} name="alert-circle-outline" size={24} />,
+  info: (
+    <Ionicons color={"#0984E3"} name="information-circle-outline" size={24} />
+  ),
 } as const;
 
 const COLORS = {

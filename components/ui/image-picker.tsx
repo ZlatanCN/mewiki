@@ -11,7 +11,7 @@ import {
   requestMediaLibraryPermissionsAsync,
 } from "expo-image-picker";
 import { Image } from "expo-image";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useMessage } from "@/components/ui/message";
 import { IMAGE_PICKER_THEME } from "@/constants/theme";
 
@@ -154,11 +154,7 @@ const ImagePicker = ({
                 { backgroundColor: theme.badgeBackground },
               ]}
             >
-              <MaterialCommunityIcons
-                color={theme.confirmText}
-                name="pencil"
-                size={14}
-              />
+              <Ionicons color={theme.confirmText} name="pencil" size={14} />
               <Text style={[styles.rePickText, { color: theme.confirmText }]}>
                 {rePickText}
               </Text>
@@ -173,11 +169,7 @@ const ImagePicker = ({
               { backgroundColor: theme.confirmButton + "15" },
             ]}
           >
-            <MaterialCommunityIcons
-              color={theme.confirmButton}
-              name="camera-plus"
-              size={32}
-            />
+            <Ionicons color={theme.confirmButton} name="camera" size={32} />
           </View>
           <Text style={[styles.placeholderText, { color: theme.title }]}>
             {placeholderTitle}

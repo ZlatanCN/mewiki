@@ -82,7 +82,7 @@ const ProfilePage = () => {
         <MenuItem
           destructive
           isLast
-          icon="logout"
+          icon="log-out"
           title="退出登录"
           onPress={handleLogout}
         />

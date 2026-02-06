@@ -9,15 +9,8 @@ const useLogout = () => {
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
-      // 1. 清空当前用户信息缓存
       queryClient.setQueryData(["auth-user"], null);
-
-      // 2. 移除所有查询缓存并取消所有正在进行的请求
-      // 这能防止登出后还有残留的业务数据在内存中
-      queryClient.clear();
-
-      // 3. 跳转到登录页
-      router.replace("/(auth)/login");
+      router.replace("/(auth)/login"); // 🔥 显式跳转
     },
   });
 };

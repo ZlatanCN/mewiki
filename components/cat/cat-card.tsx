@@ -13,7 +13,7 @@ import { CAT_CARD_THEME, EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 import { useCatLike } from "@/hooks/cat";
 import { CAT_ATTRIBUTES_CONFIG } from "@/constants/cat-attributes";
 
-const DEFAULT_IMAGE = require("@/assets/images/icon.png");
+const DEFAULT_IMAGE = "adaptive-icon";
 
 type CatCardProps = {
   cat: CatWithStats;
@@ -51,7 +51,7 @@ const CatCard = ({ cat }: CatCardProps) => {
       <Image
         contentFit={"cover"}
         recyclingKey={cat.id}
-        source={source}
+        source={{ uri: source }}
         style={[styles.image, { aspectRatio }]}
         transition={300}
       />

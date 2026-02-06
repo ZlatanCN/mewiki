@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useRef, useEffect } from "react";
-import { Feather } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { scheduleOnRN } from "react-native-worklets";
 import { COMMENT_INPUT_THEME } from "@/constants/theme";
@@ -92,7 +92,7 @@ const CommentInput = ({
           {isPending ? (
             <ActivityIndicator color="#fff" size="small" />
           ) : (
-            <Feather color="#fff" name="send" size={18} />
+            <Ionicons color="#fff" name="send" size={18} />
           )}
         </TouchableOpacity>
       </View>

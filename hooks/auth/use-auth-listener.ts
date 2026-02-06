@@ -20,7 +20,6 @@ const useAuthListener = () => {
 
       if (event === "SIGNED_OUT") {
         queryClient.setQueryData(["auth-user"], null);
-        queryClient.clear(); // 登出清理，非常正确
       }
     });
 
