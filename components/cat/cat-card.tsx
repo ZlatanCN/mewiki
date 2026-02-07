@@ -92,9 +92,19 @@ const CatCard = ({ cat }: CatCardProps) => {
 };
 
 const styles = StyleSheet.create({
+  breedTag: {
+    borderRadius: 8,
+    marginLeft: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  breedText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
   card: {
-    margin: 4,
     borderRadius: 16,
+    margin: 4,
     overflow: "hidden",
   },
   image: {
@@ -103,36 +113,26 @@ const styles = StyleSheet.create({
   info: {
     padding: 12,
   },
-  nameRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: "600",
-    lineHeight: 20,
-  },
   metaRow: {
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
   },
   metaText: {
     flex: 1,
     fontSize: 12,
     marginRight: 8,
   },
-  breedTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    marginLeft: 8,
+  name: {
+    fontSize: 16,
+    fontWeight: "600",
+    lineHeight: 20,
   },
-  breedText: {
-    fontSize: 12,
-    fontWeight: "700",
+  nameRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 4,
   },
 });
 

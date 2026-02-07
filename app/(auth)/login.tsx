@@ -220,68 +220,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 32,
-    justifyContent: "center", // 保持内容居中
-    paddingBottom: 40,
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: 40,
-  },
-  subtitle: {
-    fontSize: 15,
-    marginTop: 16,
-    fontWeight: "500",
-    textAlign: "center",
-  },
-  form: {
-    width: "100%",
-  },
-  inputWrapper: {
-    marginBottom: 24,
-    position: "relative",
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 10,
-    marginLeft: 4,
-    letterSpacing: 0.5,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    height: 56,
-  },
-  inputIcon: {
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "500",
-  },
   errorText: {
-    position: "absolute",
     bottom: -18,
-    left: 8,
     fontSize: 12,
     fontWeight: "500",
-  },
-  loginButton: {
-    height: 56,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 10,
-  },
-  loginButtonText: {
-    fontSize: 17,
-    fontWeight: "700",
+    left: 8,
+    position: "absolute",
   },
   footer: {
     flexDirection: "row",
@@ -291,9 +235,65 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 14,
   },
+  form: {
+    width: "100%",
+  },
+  header: {
+    alignItems: "center",
+    marginBottom: 40,
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: "500",
+  },
+  inputContainer: {
+    alignItems: "center",
+    borderRadius: 16,
+    flexDirection: "row",
+    height: 56,
+    paddingHorizontal: 16,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  inputWrapper: {
+    marginBottom: 24,
+    position: "relative",
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    marginBottom: 10,
+    marginLeft: 4,
+  },
+  loginButton: {
+    alignItems: "center",
+    borderRadius: 16,
+    height: 56,
+    justifyContent: "center",
+    marginTop: 10,
+  },
+  loginButtonText: {
+    fontSize: 17,
+    fontWeight: "700",
+  },
   registerText: {
     fontSize: 14,
     fontWeight: "700",
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingBottom: 40,
+    paddingHorizontal: 32,
+  },
+  subtitle: {
+    fontSize: 15,
+    fontWeight: "500",
+    marginTop: 16,
+    textAlign: "center",
   },
 });
 

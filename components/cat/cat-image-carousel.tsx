@@ -168,42 +168,42 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
 };
 
 const styles = StyleSheet.create({
+  container: {
+    height: SCREEN_WIDTH * 1.33,
+    width: SCREEN_WIDTH,
+    // position: "relative",
+  },
   controlsLayer: {
     ...StyleSheet.absoluteFillObject,
   },
-  container: {
-    width: SCREEN_WIDTH,
-    height: SCREEN_WIDTH * 1.33,
-    // position: "relative",
-  },
   image: {
-    width: SCREEN_WIDTH,
     height: SCREEN_WIDTH * 1.33,
-  },
-  indicatorContainer: {
-    position: "absolute",
-    bottom: 12,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 6,
-  },
-  indicator: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  indexTextContainer: {
-    position: "absolute",
-    top: 12,
-    right: 16,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
+    width: SCREEN_WIDTH,
   },
   indexText: {
     fontSize: 12,
+  },
+  indexTextContainer: {
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    position: "absolute",
+    right: 16,
+    top: 12,
+  },
+  indicator: {
+    borderRadius: 3,
+    height: 6,
+    width: 6,
+  },
+  indicatorContainer: {
+    bottom: 12,
+    flexDirection: "row",
+    gap: 6,
+    justifyContent: "center",
+    left: 0,
+    position: "absolute",
+    right: 0,
   },
 });
 

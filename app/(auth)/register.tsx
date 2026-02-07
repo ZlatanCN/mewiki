@@ -440,65 +440,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent: {
-    paddingTop: 60,
-    paddingBottom: 40,
-    paddingHorizontal: 32,
-    flexGrow: 1,
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: 32,
-  },
-  subtitle: {
-    fontSize: 15,
-    marginTop: 16,
-    fontWeight: "500",
-  },
-  form: {
-    width: "100%",
-  },
-  inputWrapper: {
-    marginBottom: 20,
-    position: "relative",
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    height: 52,
-  },
   dropdown: {
     borderRadius: 16,
-    height: 52,
     borderWidth: 1,
-  },
-  inputIcon: {
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "500",
+    height: 52,
   },
   errorText: {
-    position: "absolute",
     bottom: -18,
-    left: 8,
     fontSize: 11,
     fontWeight: "500",
-  },
-  registerButton: {
-    height: 52,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 10,
-  },
-  registerButtonText: {
-    fontSize: 16,
-    fontWeight: "700",
+    left: 8,
+    position: "absolute",
   },
   footer: {
     flexDirection: "row",
@@ -507,6 +459,54 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 14,
+  },
+  form: {
+    width: "100%",
+  },
+  header: {
+    alignItems: "center",
+    marginBottom: 32,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: "500",
+  },
+  inputContainer: {
+    alignItems: "center",
+    borderRadius: 16,
+    flexDirection: "row",
+    height: 52,
+    paddingHorizontal: 16,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  inputWrapper: {
+    marginBottom: 20,
+    position: "relative",
+  },
+  registerButton: {
+    alignItems: "center",
+    borderRadius: 16,
+    height: 52,
+    justifyContent: "center",
+    marginTop: 10,
+  },
+  registerButtonText: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+    paddingHorizontal: 32,
+    paddingTop: 60,
+  },
+  subtitle: {
+    fontSize: 15,
+    fontWeight: "500",
+    marginTop: 16,
   },
   switchText: {
     fontSize: 14,

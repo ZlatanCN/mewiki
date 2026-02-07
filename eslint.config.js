@@ -1,22 +1,29 @@
 // https://docs.expo.dev/guides/using-eslint/
-const { defineConfig } = require("eslint/config");
-const expoConfig = require("eslint-config-expo/flat");
-const eslintPluginPrettierRecommended = require("eslint-plugin-prettier/recommended");
-const unusedImports = require("eslint-plugin-unused-imports");
+import { defineConfig } from "eslint/config";
+import expoConfig from "eslint-config-expo/flat.js";
+import prettierRecommended from "eslint-plugin-prettier/recommended";
+import unusedImports from "eslint-plugin-unused-imports";
+import reactNative from "eslint-plugin-react-native";
 
-module.exports = defineConfig([
+export default defineConfig([
   expoConfig,
-  eslintPluginPrettierRecommended,
+  prettierRecommended,
   {
     ignores: ["dist/*"],
   },
   {
     plugins: {
       "unused-imports": unusedImports,
+      "react-native": reactNative,
+    },
+    settings: {
+      "react-native/style-sheet-object-names": ["StyleSheet"],
     },
     rules: {
       "import/order": "error",
       "unused-imports/no-unused-imports": "error",
+      "react-native/no-unused-styles": "error",
+      "react-native/sort-styles": "error",
       "react/jsx-sort-props": [
         "error",
         {
