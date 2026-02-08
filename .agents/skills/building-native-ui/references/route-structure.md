@@ -121,7 +121,7 @@ app/
 This requires a specialized layout with explicit anchor routes:
 
 ```tsx
-// app/(index.ts,settings)/_layout.tsx
+// app/(index,settings)/_layout.tsx
 import { useMemo } from "react";
 import Stack from "expo-router/stack";
 
