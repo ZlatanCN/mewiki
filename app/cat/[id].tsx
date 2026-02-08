@@ -165,11 +165,24 @@ const CatDetailPage = () => {
         <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
           {/* 名字与点赞 */}
           <View style={styles.nameRow}>
-            <View style={styles.nameRowLeft}>
-              <Text style={[styles.catName, { color: colors.text }]}>
-                {cat.name}
-              </Text>
-            </View>
+            <EditableText
+              isPending={updateCatMutation.isPending}
+              textStyle={{
+                fontSize: 24,
+                fontWeight: "bold",
+              }}
+              value={cat.name}
+              onUpdate={(newValue) =>
+                updateCatMutation.mutate(
+                  { name: newValue },
+                  {
+                    onSuccess: () => {
+                      message.success("更新名称成功");
+                    },
+                  },
+                )
+              }
+            />
             <LikeButton
               count={cat.likes_count}
               liked={cat.is_liked}
@@ -373,52 +386,62 @@ const CatDetailPage = () => {
 };
 
 const styles = StyleSheet.create({
+  addPhotoButton: {
+    alignItems: "center",
+    borderRadius: 12,
+    borderStyle: "dashed",
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  addPhotoText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  attributesRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 16,
+  },
+  commentsSection: {
+    paddingBottom: 16,
+  },
   container: {
     flex: 1,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
+  emptyContainer: {
     alignItems: "center",
+    padding: 32,
+  },
+  emptyText: {
+    fontSize: 14,
   },
   errorContainer: {
+    alignItems: "center",
     flex: 1,
     justifyContent: "center",
-    alignItems: "center",
   },
   errorText: {
     fontSize: 16,
   },
   infoSection: {
-    padding: 20,
     marginBottom: 8,
+    padding: 20,
   },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  nameRowLeft: {
-    flexDirection: "row",
+  loadingContainer: {
     alignItems: "center",
     flex: 1,
-    gap: 10,
+    justifyContent: "center",
   },
-  catName: {
-    fontSize: 24,
-    fontWeight: "bold",
-    lineHeight: 28,
-  },
-  tagsRow: {
+  nameRow: {
+    alignItems: "center",
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginTop: 12,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    marginTop: 16,
+    justifyContent: "space-between",
+    marginBottom: 8,
   },
   sectionHeader: {
     padding: 16,
@@ -426,52 +449,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "600",
-  },
-  commentsSection: {
-    paddingBottom: 16,
-  },
-  listContent: {
-    paddingBottom: 80,
-  },
-  emptyContainer: {
-    padding: 32,
-    alignItems: "center",
-  },
-  emptyText: {
-    fontSize: 14,
-  },
-  attributesRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 16,
-  },
-  attributeChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    gap: 4,
-  },
-  attributeText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  addPhotoButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    marginTop: 16,
-    gap: 8,
-  },
-  addPhotoText: {
-    fontSize: 14,
     fontWeight: "600",
   },
 });
