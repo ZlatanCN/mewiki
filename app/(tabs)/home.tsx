@@ -18,6 +18,7 @@ import { SearchBar } from "@/components/ui/search-bar";
 import { useCats } from "@/hooks/cat";
 import { useDebounce } from "@/hooks";
 import { CatWithStats } from "@/types/cat";
+import { CatCardSkeleton } from "@/components/cat/cat-card-skeleton";
 
 type HomePageState = {
   searchInput: string;
@@ -75,23 +76,41 @@ const HomePage = () => {
           // 当没有数据时，让容器占满可用高度
           cats.length === 0 && { flexGrow: 1 },
         ]}
-        data={cats}
+        data={isLoading ? [] : cats}
         keyboardDismissMode={"on-drag"}
         keyExtractor={(item) => item.id}
-        ListEmptyComponent={
-          // 只有在加载完成且确实没数据时才显示
-          !isLoading && !isFetching && cats.length === 0 ? (
-            <View style={styles.emptyWrapper}>
-              <Text style={styles.emptyEmoji}>🐾</Text>
-              <Text style={[styles.emptyTitle, { color: theme.text }]}>
-                喵？竟然没有找到...
-              </Text>
-              <Text style={[styles.emptySub, { color: theme.placeholder }]}>
-                猫咪可能正躲在某个纸箱里睡觉呢，{"\n"}换个名字再呼唤它们吧。
-              </Text>
-            </View>
-          ) : null
-        }
+        ListEmptyComponent={() => {
+          // 初始加载状态：显示骨架屏
+          if (isLoading) {
+            return (
+              <View style={styles.skeletonWrapper}>
+                {/* 循环渲染骨架屏，模拟两列布局 */}
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((key) => (
+                  <View key={key} style={styles.skeletonItem}>
+                    <CatCardSkeleton />
+                  </View>
+                ))}
+              </View>
+            );
+          }
+
+          // 只有在真正加载完、没数据、且不是正在静默刷新时显示空提示
+          if (!isFetching && cats.length === 0) {
+            return (
+              <View style={styles.emptyWrapper}>
+                <Text style={styles.emptyEmoji}>🐾</Text>
+                <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                  喵？竟然没有找到...
+                </Text>
+                <Text style={[styles.emptySub, { color: theme.placeholder }]}>
+                  猫咪可能正躲在某个纸箱里睡觉呢，{"\n"}换个名字再呼唤它们吧。
+                </Text>
+              </View>
+            );
+          }
+
+          return null;
+        }}
         ListHeaderComponent={
           <View style={styles.headerRow}>
             <View style={styles.searchWrapper}>
@@ -142,19 +161,23 @@ const HomePage = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  listContent: { padding: 8 },
-  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  errorContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  errorText: { fontSize: 14, fontWeight: "500" },
-  emptyWrapper: {
-    flex: 1,
-    justifyContent: "center",
+  addButton: {
     alignItems: "center",
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 50,
+    justifyContent: "center",
+    width: 50,
   },
+  container: { flex: 1 },
   emptyEmoji: {
     fontSize: 48,
     marginBottom: 16,
+  },
+  emptySub: {
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
   },
   emptyTitle: {
     fontSize: 18,
@@ -162,28 +185,30 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     textAlign: "center",
   },
-  emptySub: {
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-  },
-  headerRow: {
-    flexDirection: "row",
+  emptyWrapper: {
     alignItems: "center",
-    paddingBottom: 4,
-    margin: 4,
-    gap: 4,
+    flex: 1,
+    justifyContent: "center",
   },
+  errorContainer: { alignItems: "center", flex: 1, justifyContent: "center" },
+  errorText: { fontSize: 14, fontWeight: "500" },
+  headerRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 4,
+    margin: 4,
+    paddingBottom: 4,
+  },
+  listContent: { padding: 8 },
   searchWrapper: {
     flex: 1,
   },
-  addButton: {
-    height: 50, // 与 SearchBar 高度严格一致
-    width: 50, // 正方形按钮
-    borderRadius: 16, // 与 SearchBar 圆角严格一致
-    borderWidth: 1, // 与 SearchBar 边框粗细一致
-    justifyContent: "center",
-    alignItems: "center",
+  skeletonItem: {
+    width: "50%",
+  },
+  skeletonWrapper: {
+    flexDirection: "row",
+    flexWrap: "wrap",
   },
 });
 

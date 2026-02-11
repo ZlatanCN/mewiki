@@ -373,52 +373,73 @@ const CatDetailPage = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
+  addPhotoButton: {
     alignItems: "center",
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  errorText: {
-    fontSize: 16,
-  },
-  infoSection: {
-    padding: 20,
-    marginBottom: 8,
-  },
-  nameRow: {
+    borderRadius: 12,
+    borderStyle: "dashed",
+    borderWidth: 1,
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    gap: 8,
+    justifyContent: "center",
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  nameRowLeft: {
+  addPhotoText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  attributesRow: {
     flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-    gap: 10,
+    gap: 12,
+    marginTop: 16,
   },
   catName: {
     fontSize: 24,
     fontWeight: "bold",
     lineHeight: 28,
   },
-  tagsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginTop: 12,
+  commentsSection: {
+    paddingBottom: 16,
   },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    marginTop: 16,
+  container: {
+    flex: 1,
+  },
+
+  emptyContainer: {
+    alignItems: "center",
+    padding: 32,
+  },
+  emptyText: {
+    fontSize: 14,
+  },
+  errorContainer: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+  },
+  errorText: {
+    fontSize: 16,
+  },
+  infoSection: {
+    marginBottom: 8,
+    padding: 20,
+  },
+  loadingContainer: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+  },
+  nameRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  nameRowLeft: {
+    alignItems: "center",
+    flexDirection: "row",
+    flex: 1,
+    gap: 10,
   },
   sectionHeader: {
     padding: 16,
@@ -426,52 +447,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "600",
-  },
-  commentsSection: {
-    paddingBottom: 16,
-  },
-  listContent: {
-    paddingBottom: 80,
-  },
-  emptyContainer: {
-    padding: 32,
-    alignItems: "center",
-  },
-  emptyText: {
-    fontSize: 14,
-  },
-  attributesRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 16,
-  },
-  attributeChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    gap: 4,
-  },
-  attributeText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  addPhotoButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    marginTop: 16,
-    gap: 8,
-  },
-  addPhotoText: {
-    fontSize: 14,
     fontWeight: "600",
   },
 });
