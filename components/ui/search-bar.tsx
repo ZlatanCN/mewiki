@@ -50,10 +50,7 @@ const SearchBar = ({
   };
 
   return (
-    <Animated.View
-      pointerEvents={"box-none"}
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <Animated.View pointerEvents={"box-none"} style={[styles.container]}>
       <Pressable
         style={[styles.expandedContainer, { borderColor: theme.border }]}
         onPress={() => inputRef.current?.focus()}

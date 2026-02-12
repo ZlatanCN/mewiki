@@ -89,10 +89,7 @@ const AddCatPage = () => {
   };
 
   return (
-    <SafeAreaView
-      edges={["top"]}
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <SafeAreaView edges={["top"]} style={[styles.container]}>
       {/* AppBar */}
       <View style={styles.appBar}>
         <TouchableOpacity

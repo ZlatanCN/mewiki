@@ -54,9 +54,7 @@ const HomePage = () => {
 
   if (isError) {
     return (
-      <View
-        style={[styles.errorContainer, { backgroundColor: theme.background }]}
-      >
+      <View style={[styles.errorContainer]}>
         <Text style={[styles.errorText, { color: theme.error }]}>
           加载失败，请检查网络
         </Text>
@@ -65,10 +63,7 @@ const HomePage = () => {
   }
 
   return (
-    <SafeAreaView
-      edges={["top"]}
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <SafeAreaView edges={["top"]} style={[styles.container]}>
       <FlashList
         contentContainerStyle={[
           styles.listContent,
@@ -124,7 +119,6 @@ const HomePage = () => {
               style={[
                 styles.addButton,
                 {
-                  backgroundColor: theme.background,
                   borderColor: theme.border,
                 },
               ]}

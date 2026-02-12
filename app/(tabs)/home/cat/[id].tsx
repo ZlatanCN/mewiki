@@ -62,9 +62,7 @@ const CatDetailPage = () => {
 
   if (!cat) {
     return (
-      <View
-        style={[styles.errorContainer, { backgroundColor: colors.background }]}
-      >
+      <View style={[styles.errorContainer]}>
         <Text style={[styles.errorText, { color: colors.text }]}>
           猫咪不存在
         </Text>
@@ -73,7 +71,7 @@ const CatDetailPage = () => {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container]}>
       <ScrollView
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
@@ -88,7 +86,7 @@ const CatDetailPage = () => {
         <CatImageCarousel images={cat.cover_images as unknown as CatImage[]} />
 
         {/* 猫咪信息 */}
-        <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
+        <View style={[styles.infoSection]}>
           {/* 名字与点赞 */}
           <View style={styles.nameRow}>
             <EditableText
