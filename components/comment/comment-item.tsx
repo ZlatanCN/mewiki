@@ -11,21 +11,23 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import { LikeButton } from "../ui";
+import { LikeButton, useMessage } from "../ui";
 import { ReplyItem } from "./reply-item";
 import { UserWithStats } from "@/types/user";
 import { CommentWithStats } from "@/types/comment";
-import { useReplies } from "@/hooks/comment";
+import { useCommentLike, useReplies } from "@/hooks/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
 
 type CommentItemProps = {
+  catId: string;
   comment: CommentWithStats;
   onReply: (comment: CommentWithStats) => void;
-  onLike: (comment: CommentWithStats, rootCommentId?: string | null) => void;
 };
 
-const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
+const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
   const colorScheme = useColorScheme();
+  const toggleCommentLikeMutation = useCommentLike(catId);
+  const message = useMessage();
   const [state, setState] = useState({
     isExpanded: false,
   });
@@ -37,6 +39,20 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
   const user = comment.user_info as UserWithStats;
   const hasReplies = comment.reply_count > 0 || (replies && replies.length > 0);
+
+  const handleLike = async (
+    comment: CommentWithStats,
+    rootCommentId?: string | null,
+  ) => {
+    try {
+      await toggleCommentLikeMutation.mutateAsync({
+        commentId: comment.id,
+        rootCommentId,
+      });
+    } catch {
+      message.error("操作失败，请重试");
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -90,7 +106,7 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
             count={comment.likes_count}
             liked={comment.is_liked}
             size={14}
-            onToggle={() => onLike(comment)}
+            onToggle={() => handleLike(comment)}
           />
         </View>
         {state.isExpanded && (
@@ -108,7 +124,7 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  onLike={(r) => onLike(r, r.root_comment_id)}
+                  onLike={(r) => handleLike(r, r.root_comment_id)}
                   onReply={onReply}
                 />
               ))

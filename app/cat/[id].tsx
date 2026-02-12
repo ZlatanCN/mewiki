@@ -1,6 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
 import {
-  ActivityIndicator,
   StyleSheet,
   useColorScheme,
   View,
@@ -10,16 +9,10 @@ import {
   Keyboard,
 } from "react-native";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  KeyboardAvoidingView,
-  KeyboardController,
-} from "react-native-keyboard-controller";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage, LikeButton } from "@/components/ui";
-import { CreateCommentForm, createCommentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { CommentWithStats } from "@/types/comment";
 import {
@@ -30,13 +23,13 @@ import {
   CatImageUploadModal,
   EditableText,
   TagItem,
+  CatDetailSkeleton,
 } from "@/components/cat";
 import { CommentItem, CommentInput } from "@/components/comment";
 import { useCat, useCatLike, useDeleteCatTag, useUpdateCat } from "@/hooks/cat";
 import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
-import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
-import { UserWithStats } from "@/types/user";
+import { useComments } from "@/hooks/comment";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
@@ -57,78 +50,15 @@ const CatDetailPage = () => {
   });
   const deleteTagMutation = useDeleteCatTag(id);
   const { data: cat, isLoading: catLoading } = useCat(id);
-  const { data: comments } = useComments(id);
-  const addCommentMutation = useAddComment(id);
+  const { data: comments, isLoading: commentsLoading } = useComments(id);
   const toggleLikeMutation = useCatLike(id);
-  const toggleCommentLikeMutation = useCommentLike(id);
-  const { handleSubmit, setValue, reset, watch } = useForm<CreateCommentForm>({
-    resolver: zodResolver(createCommentSchema),
-  });
   const updateCatMutation = useUpdateCat(id);
 
-  const replyingToName = (
-    state.replyingTo?.user_info as unknown as UserWithStats
-  )?.name;
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
-  const contentValue = watch("content");
 
-  const onSubmit = async (values: CreateCommentForm) => {
-    try {
-      await addCommentMutation.mutateAsync({
-        content: values.content,
-        parentId: state.replyingTo?.id,
-        rootId: state.replyingTo?.root_comment_id || state.replyingTo?.id,
-      });
-      await KeyboardController.dismiss();
-      reset({ content: "" });
-      setState((prevState) => ({
-        ...prevState,
-        replyingTo: null,
-      }));
-      message.success("评论成功");
-    } catch {
-      message.error("评论失败，请重试");
-    }
-  };
-
-  const handleReply = (comment: CommentWithStats) => {
-    setState((prevState) => ({
-      ...prevState,
-      replyingTo: comment,
-    }));
-    setValue("parent_id", comment.id);
-  };
-
-  const handleLike = () => {
-    toggleLikeMutation.mutate();
-  };
-
-  const handleCommentLike = async (
-    comment: CommentWithStats,
-    rootCommentId?: string | null,
-  ) => {
-    try {
-      await toggleCommentLikeMutation.mutateAsync({
-        commentId: comment.id,
-        rootCommentId,
-      });
-    } catch {
-      message.error("操作失败，请重试");
-    }
-  };
-
-  if (catLoading) {
-    return (
-      <View
-        style={[
-          styles.loadingContainer,
-          { backgroundColor: colors.background },
-        ]}
-      >
-        <ActivityIndicator color={colors.loading} size="large" />
-      </View>
-    );
+  if (catLoading || commentsLoading) {
+    return <CatDetailSkeleton />;
   }
 
   if (!cat) {
@@ -187,7 +117,7 @@ const CatDetailPage = () => {
               count={cat.likes_count}
               liked={cat.is_liked}
               size={24}
-              onToggle={handleLike}
+              onToggle={() => toggleLikeMutation.mutate()}
             />
           </View>
 
@@ -338,10 +268,15 @@ const CatDetailPage = () => {
           {comments && comments.length > 0 ? (
             comments.map((comment: CommentWithStats) => (
               <CommentItem
+                catId={id}
                 comment={comment}
                 key={comment.id}
-                onLike={handleCommentLike}
-                onReply={handleReply}
+                onReply={() =>
+                  setState((prevState) => ({
+                    ...prevState,
+                    replyingTo: comment,
+                  }))
+                }
               />
             ))
           ) : (
@@ -356,15 +291,10 @@ const CatDetailPage = () => {
 
       {/* 评论输入框 */}
       <CommentInput
-        isPending={addCommentMutation.isPending}
-        replyingToName={replyingToName}
-        value={contentValue ?? ""}
-        onCancelReply={() => {
-          setState((prev) => ({ ...prev, replyingTo: null }));
-          setValue("parent_id", undefined);
-        }}
-        onChangeText={(text) => setValue("content", text)}
-        onSubmit={handleSubmit(onSubmit)}
+        catId={id}
+        replyingTo={state.replyingTo}
+        onCancel={() => setState((prev) => ({ ...prev, replyingTo: null }))}
+        onSuccess={() => setState((prev) => ({ ...prev, replyingTo: null }))}
       />
 
       <AddTagModal
@@ -433,15 +363,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     padding: 20,
   },
-  loadingContainer: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "center",
-  },
   nameRow: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
+    marginBottom: 8,
   },
   sectionHeader: {
     padding: 16,

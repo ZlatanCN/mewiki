@@ -178,7 +178,6 @@ const styles = StyleSheet.create({
   headerRow: {
     alignItems: "center",
     flexDirection: "row",
-    marginBottom: 8,
   },
   icon: {
     marginRight: 6,

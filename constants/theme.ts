@@ -206,6 +206,9 @@ const COMMENT_INPUT_THEME = {
     inputBackground: "#F2F4F7",
     inputBorder: "#F1E1D5",
     sendButton: "#F7A8B8",
+    sendButtonDisabled: "#F0D0D8", // 禁用状态的浅粉色
+    sendIcon: "#ffffff", // 发送图标颜色
+    loadingIndicator: "#ffffff", // 加载指示器颜色
   },
   dark: {
     container: "#1A2B48",
@@ -214,6 +217,9 @@ const COMMENT_INPUT_THEME = {
     inputBackground: "#253552",
     inputBorder: "#2D3E5E",
     sendButton: "#F7A8B8",
+    sendButtonDisabled: "#5A3D4A", // 禁用状态的暗粉色
+    sendIcon: "#ffffff", // 发送图标颜色
+    loadingIndicator: "#ffffff", // 加载指示器颜色
   },
 } as const;
 
@@ -619,6 +625,17 @@ const SKELETON_THEME = {
   },
 } as const;
 
+const CAT_DETAIL_SKELETON_THEME = {
+  light: {
+    background: "#FFF8F3",
+    card: "#ffffff",
+  },
+  dark: {
+    background: "#121C2E",
+    card: "#1A2B48",
+  },
+} as const;
+
 export {
   LOGIN_THEME,
   REGISTER_THEME,
@@ -645,4 +662,5 @@ export {
   IMAGE_PICKER_THEME,
   INDEX_THEME,
   SKELETON_THEME,
+  CAT_DETAIL_SKELETON_THEME,
 };

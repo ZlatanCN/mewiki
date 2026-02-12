@@ -1,6 +1,7 @@
 export * from "./add-tag-modal";
 export * from "./cat-card";
 export * from "./cat-card-skeleton";
+export * from "./cat-detail-skeleton";
 export * from "./cat-image-carousel";
 export * from "./cat-image-upload-modal";
 export * from "./editable-attribute";
