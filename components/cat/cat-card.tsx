@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { Link } from "expo-router";
 import {
   TouchableOpacity,
   StyleSheet,
@@ -20,7 +20,6 @@ type CatCardProps = {
 };
 
 const CatCard = ({ cat }: CatCardProps) => {
-  const router = useRouter();
   const colorScheme = useColorScheme();
   const toggleLikeMutation = useCatLike(cat.id);
 
@@ -44,50 +43,59 @@ const CatCard = ({ cat }: CatCardProps) => {
   const breedText = attrTheme[`${breedColorKey}Text`];
 
   return (
-    <TouchableOpacity
+    <Link
+      asChild={true}
+      href={{
+        pathname: "/cat/[id]",
+        params: { id: cat.id },
+      }}
       style={[styles.card, { backgroundColor: theme.card }]}
-      onPress={() => router.push(`/cat/${cat.id}`)}
     >
-      <Image
-        contentFit={"cover"}
-        recyclingKey={cat.id}
-        source={{ uri: source }}
-        style={[styles.image, { aspectRatio }]}
-        transition={300}
-      />
-      <View style={styles.info}>
-        {/* 第一行：名字 + 品种标签 (Breed Tag) */}
-        <View style={styles.nameRow}>
-          <Text numberOfLines={1} style={[styles.name, { color: theme.name }]}>
-            {cat.name}
-          </Text>
-          <View style={[styles.breedTag, { backgroundColor: breedBg }]}>
-            <Text style={[styles.breedText, { color: breedText }]}>
-              {breedConfig?.label || "其他"}
+      <TouchableOpacity>
+        <Image
+          contentFit={"cover"}
+          recyclingKey={cat.id}
+          source={{ uri: source }}
+          style={[styles.image, { aspectRatio }]}
+          transition={300}
+        />
+        <View style={styles.info}>
+          {/* 第一行：名字 + 品种标签 (Breed Tag) */}
+          <View style={styles.nameRow}>
+            <Text
+              numberOfLines={1}
+              style={[styles.name, { color: theme.name }]}
+            >
+              {cat.name}
             </Text>
+            <View style={[styles.breedTag, { backgroundColor: breedBg }]}>
+              <Text style={[styles.breedText, { color: breedText }]}>
+                {breedConfig?.label || "其他"}
+              </Text>
+            </View>
+          </View>
+          {/* 第二行：状态 · 地点 | 点赞 */}
+          <View style={styles.metaRow}>
+            <Text
+              numberOfLines={1}
+              style={[styles.metaText, { color: theme.location }]}
+            >
+              {statusLabel} · {cat.location_name || "未知地点"}
+            </Text>
+            <LikeButton
+              count={cat.likes_count}
+              liked={cat.is_liked}
+              onToggle={() => {
+                if (toggleLikeMutation.isPending) {
+                  return;
+                }
+                toggleLikeMutation.mutate();
+              }}
+            />
           </View>
         </View>
-        {/* 第二行：状态 · 地点 | 点赞 */}
-        <View style={styles.metaRow}>
-          <Text
-            numberOfLines={1}
-            style={[styles.metaText, { color: theme.location }]}
-          >
-            {statusLabel} · {cat.location_name || "未知地点"}
-          </Text>
-          <LikeButton
-            count={cat.likes_count}
-            liked={cat.is_liked}
-            onToggle={() => {
-              if (toggleLikeMutation.isPending) {
-                return;
-              }
-              toggleLikeMutation.mutate();
-            }}
-          />
-        </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </Link>
   );
 };
 
