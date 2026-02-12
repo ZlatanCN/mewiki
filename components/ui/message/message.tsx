@@ -8,7 +8,7 @@ import Animated, {
   LinearTransition,
 } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
-import { MessageItem } from "@/components/ui/message/message-context";
+import { MessageItem } from "./message-context";
 
 type MessageProps = {
   item: MessageItem;
@@ -110,24 +110,24 @@ const Message = ({ item, onRemove }: MessageProps) => {
 };
 
 const styles = StyleSheet.create({
-  messageContainer: {
-    marginHorizontal: 16,
-    marginBottom: 8,
-  },
   content: {
-    flexDirection: "row",
     alignItems: "center",
+    borderRadius: 8,
+    elevation: 3,
+    flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 8,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
   },
   iconWrapper: {
     marginRight: 12,
+  },
+  messageContainer: {
+    marginBottom: 8,
+    marginHorizontal: 16,
   },
   text: {
     fontSize: 14,

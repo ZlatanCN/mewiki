@@ -1,10 +1,6 @@
 import { ReactNode, useContext, useState } from "react";
-import {
-  MessageContext,
-  MessageItem,
-  MessageType,
-} from "@/components/ui/message/message-context";
-import { MessageContainer } from "@/components/ui/message/message-container";
+import { MessageContext, MessageItem, MessageType } from "./message-context";
+import { MessageContainer } from "./message-container";
 
 type MessageProviderProps = {
   children: ReactNode;

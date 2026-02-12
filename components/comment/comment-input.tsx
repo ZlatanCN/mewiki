@@ -102,29 +102,29 @@ const CommentInput = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
+    padding: 16,
   },
   inputRow: {
-    flexDirection: "row",
     alignItems: "flex-end",
+    flexDirection: "row",
     gap: 10,
   },
+  sendButton: {
+    alignItems: "center",
+    borderRadius: 18,
+    height: 36,
+    justifyContent: "center",
+    width: 36,
+  },
   textInput: {
+    borderRadius: 18,
     flex: 1,
+    fontSize: 14,
     maxHeight: 100,
     minHeight: 36,
-    borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    fontSize: 14,
-  },
-  sendButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: "center",
-    alignItems: "center",
   },
 });
 

@@ -18,25 +18,25 @@ import {
 } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
-import { useMessage } from "@/components/ui/message";
+import { useMessage, LikeButton } from "@/components/ui";
 import { CreateCommentForm, createCommentSchema } from "@/lib/validations";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
 import { CommentWithStats } from "@/types/comment";
-import { CatImageCarousel } from "@/components/cat/cat-image-carousel";
-import { TagItem } from "@/components/cat/tag-item";
-import { EditableText } from "@/components/cat/editable-text";
-import { CommentItem } from "@/components/comment/comment-item";
-import { CommentInput } from "@/components/comment/comment-input";
-import { LikeButton } from "@/components/ui/like-button";
+import {
+  CatImageCarousel,
+  AddTagModal,
+  ExpandableTagList,
+  EditableAttribute,
+  CatImageUploadModal,
+  EditableText,
+  TagItem,
+} from "@/components/cat";
+import { CommentItem, CommentInput } from "@/components/comment";
 import { useCat, useCatLike, useDeleteCatTag, useUpdateCat } from "@/hooks/cat";
 import { CatImage } from "@/types/cat";
 import { Tag } from "@/types/tag";
 import { useAddComment, useCommentLike, useComments } from "@/hooks/comment";
 import { UserWithStats } from "@/types/user";
-import { AddTagModal } from "@/components/cat/add-tag-modal";
-import { ExpandableTagList } from "@/components/cat/expandable-tag-list";
-import { EditableAttribute } from "@/components/cat/editable-attribute";
-import { CatImageUploadModal } from "@/components/cat/cat-image-upload-modal";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;

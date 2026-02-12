@@ -18,12 +18,11 @@ import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
-import { useMessage } from "@/components/ui/message";
+import { useMessage, Logo } from "@/components/ui";
 import { REGISTER_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
 import { useRegister } from "@/hooks/auth";
 import { useCampuses, useUniversities } from "@/hooks/location";
-import { Logo } from "@/components/ui/logo";
 
 const RegisterPage = () => {
   const router = useRouter();

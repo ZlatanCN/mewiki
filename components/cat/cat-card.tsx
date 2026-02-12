@@ -7,8 +7,8 @@ import {
   useColorScheme,
 } from "react-native";
 import { Image } from "expo-image";
+import { LikeButton } from "../ui";
 import { CatImage, CatWithStats } from "@/types/cat";
-import { LikeButton } from "@/components/ui/like-button";
 import { CAT_CARD_THEME, EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 import { useCatLike } from "@/hooks/cat";
 import { CAT_ATTRIBUTES_CONFIG } from "@/constants/cat-attributes";

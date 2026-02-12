@@ -13,12 +13,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { selectionAsync } from "expo-haptics";
 import { HOME_THEME } from "@/constants/theme";
-import { CatCard } from "@/components/cat/cat-card";
-import { SearchBar } from "@/components/ui/search-bar";
+import { CatCard, CatCardSkeleton } from "@/components/cat";
 import { useCats } from "@/hooks/cat";
 import { useDebounce } from "@/hooks";
 import { CatWithStats } from "@/types/cat";
-import { CatCardSkeleton } from "@/components/cat/cat-card-skeleton";
+import { SearchBar } from "@/components/ui";
 
 type HomePageState = {
   searchInput: string;

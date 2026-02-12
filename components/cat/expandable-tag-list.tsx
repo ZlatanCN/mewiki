@@ -115,11 +115,11 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   toggle: {
-    marginTop: 8,
-    flexDirection: "row",
     alignItems: "center",
-    alignSelf: "center", // 居中更美观
+    alignSelf: "center",
+    flexDirection: "row",
     gap: 4,
+    marginTop: 8,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },

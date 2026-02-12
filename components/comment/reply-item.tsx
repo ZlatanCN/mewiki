@@ -9,9 +9,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
+import { LikeButton } from "../ui";
 import { CommentWithStats } from "@/types/comment";
 import { REPLY_ITEM_THEME } from "@/constants/theme";
-import { LikeButton } from "@/components/ui/like-button";
 
 type ReplyItemProps = {
   reply: CommentWithStats;
@@ -82,41 +82,38 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
 };
 
 const styles = StyleSheet.create({
+  atMention: {},
+  avatar: {
+    borderRadius: 14,
+    height: 28,
+    width: 28,
+  },
+  content: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  contentContainer: {
+    flex: 1,
+  },
+  metaRow: {
+    alignItems: "center",
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 4,
+  },
   replyItem: {
     flexDirection: "row",
     gap: 6,
   },
-  avatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-  },
-  contentContainer: {
-    flex: 1,
+  time: {
+    fontSize: 11,
   },
   userName: {
     fontSize: 13,
     fontWeight: "600",
     marginBottom: 2,
   },
-  content: {
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-end",
-    marginTop: 4,
-    gap: 12,
-  },
-  time: {
-    fontSize: 11,
-  },
-  actionText: {
-    fontSize: 11,
-  },
-  atMention: {},
 });
 
 export { ReplyItem };

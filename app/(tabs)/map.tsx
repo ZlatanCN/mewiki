@@ -13,20 +13,20 @@ export default function MapPage() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#FFF8F3",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#2D3436",
-    marginTop: 16,
+    flex: 1,
+    justifyContent: "center",
   },
   subtitle: {
-    fontSize: 14,
     color: "#636E72",
+    fontSize: 14,
     marginTop: 4,
+  },
+  title: {
+    color: "#2D3436",
+    fontSize: 20,
+    fontWeight: "bold",
+    marginTop: 16,
   },
 });

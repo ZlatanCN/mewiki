@@ -14,7 +14,7 @@ import {
   useKeyboardController,
 } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
-import { useMessage } from "@/components/ui/message";
+import { useMessage } from "../ui";
 import { EDITABLE_TEXT_THEME } from "@/constants/theme";
 
 type EditableTextProps = {
@@ -170,45 +170,20 @@ const EditableText = ({
 };
 
 const styles = StyleSheet.create({
-  // 单行模式样式
-  singlelineContainer: {
-    marginTop: 8,
-    minHeight: 24,
-    justifyContent: "center",
-  },
-  singlelineContent: {
-    flexDirection: "row",
-    alignItems: "center", // 核心修复：确保 icon 和文字垂直居中
-  },
-  singlelineText: {
-    fontSize: 15,
-    lineHeight: 20,
-    includeFontPadding: false, // 移除安卓端字体默认内边距
-    textAlignVertical: "center",
-  },
-  singlelineInput: {
-    fontSize: 15,
-    flex: 1,
-    borderBottomWidth: 1,
-    lineHeight: 20,
-    paddingVertical: 0, // 移除 TextInput 默认内边距
-    height: 24, // 显式设置高度
-  },
-
-  // 多行模式样式
-  multilineContainer: {
-    marginTop: 16,
-    padding: 12,
-    borderRadius: 12,
-  },
   headerRow: {
-    flexDirection: "row",
     alignItems: "center",
+    flexDirection: "row",
     marginBottom: 8,
   },
-  multilineText: {
-    fontSize: 15,
-    lineHeight: 24,
+  icon: {
+    marginRight: 6,
+
+    marginTop: 1,
+  },
+  multilineContainer: {
+    borderRadius: 12,
+    marginTop: 16,
+    padding: 12,
   },
   multilineInput: {
     fontSize: 15,
@@ -216,12 +191,32 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     textAlignVertical: "top",
   },
-
-  // 公用
-  icon: {
-    marginRight: 6,
-    // 微调 icon 偏移，有时 icon 自身绘图不是绝对居中的
-    marginTop: 1,
+  multilineText: {
+    fontSize: 15,
+    lineHeight: 24,
+  },
+  singlelineContainer: {
+    justifyContent: "center",
+    marginTop: 8,
+    minHeight: 24,
+  },
+  singlelineContent: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  singlelineInput: {
+    borderBottomWidth: 1,
+    flex: 1,
+    fontSize: 15,
+    height: 24,
+    lineHeight: 20,
+    paddingVertical: 0,
+  },
+  singlelineText: {
+    fontSize: 15,
+    includeFontPadding: false,
+    lineHeight: 20,
+    textAlignVertical: "center",
   },
   touchArea: {
     flex: 1,

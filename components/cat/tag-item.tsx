@@ -127,33 +127,33 @@ const TagItem = ({
 };
 
 const styles = StyleSheet.create({
+  deleteButton: {
+    position: "absolute",
+    right: -6,
+    top: -6,
+    zIndex: 1,
+  },
+  deleteIconContainer: {
+    alignItems: "center",
+    borderRadius: 8,
+    elevation: 2,
+    height: 16,
+    justifyContent: "center",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.3,
+    shadowRadius: 1,
+    width: 16,
+  },
   tag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    alignItems: "center",
     borderRadius: 14,
     flexDirection: "row",
-    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
   tagText: {
     fontSize: 13,
     fontWeight: "500",
-  },
-  deleteButton: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    zIndex: 1,
-  },
-  deleteIconContainer: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 1,
-    elevation: 2,
   },
 });
 

@@ -1,5 +1,4 @@
 import { useState, useRef } from "react";
-
 import {
   TextInput,
   TouchableOpacity,
@@ -9,7 +8,6 @@ import {
   Pressable,
   ActivityIndicator,
 } from "react-native";
-
 import { Ionicons } from "@expo/vector-icons";
 import { SEARCH_BAR_THEME } from "@/constants/theme";
 
@@ -92,27 +90,19 @@ const SearchBar = ({
 const styles = StyleSheet.create({
   container: {},
   expandedContainer: {
-    flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
-    height: 50,
     borderRadius: 16,
     borderWidth: 1,
-    gap: 8,
-  },
-  collapsedContainer: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
+    gap: 8,
+    height: 50,
+    paddingHorizontal: 12,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    paddingVertical: 0,
     height: "100%",
+    paddingVertical: 0,
   },
 });
 

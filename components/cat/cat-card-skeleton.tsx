@@ -1,6 +1,6 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import { Skeleton } from "../ui/skeleton";
+import { Skeleton } from "../ui";
 
 const CatCardSkeleton = () => {
   // 模拟瀑布流的随机高度 (UX 细节：减少布局跳动感)

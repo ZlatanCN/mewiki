@@ -50,16 +50,16 @@ const LikeButton = ({ liked, count, onToggle, size = 16 }: LikeButtonProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row",
     alignItems: "center",
+    flexDirection: "row",
     padding: 4,
+  },
+  countText: {
+    fontVariant: ["tabular-nums"],
+    fontWeight: "600",
   },
   iconContainer: {
     marginRight: 6,
-  },
-  countText: {
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
   },
 });
 

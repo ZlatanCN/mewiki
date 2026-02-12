@@ -11,12 +11,12 @@ import {
   useColorScheme,
   View,
 } from "react-native";
+import { LikeButton } from "../ui";
 import { ReplyItem } from "./reply-item";
 import { UserWithStats } from "@/types/user";
 import { CommentWithStats } from "@/types/comment";
 import { useReplies } from "@/hooks/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
-import { LikeButton } from "@/components/ui/like-button";
 
 type CommentItemProps = {
   comment: CommentWithStats;
@@ -121,46 +121,46 @@ const CommentItem = ({ comment, onReply, onLike }: CommentItemProps) => {
 };
 
 const styles = StyleSheet.create({
+  actionText: {
+    fontSize: 12,
+  },
+  avatar: {
+    borderRadius: 18,
+    height: 36,
+    marginRight: 10,
+    width: 36,
+  },
   container: {
     flexDirection: "row",
     padding: 12,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    marginRight: 10,
-  },
-  contentContainer: {
-    flex: 1,
-  },
-  userName: {
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 2,
   },
   content: {
     fontSize: 14,
     lineHeight: 20,
   },
+  contentContainer: {
+    flex: 1,
+  },
   metaRow: {
-    flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-end",
-    marginTop: 4,
+    flexDirection: "row",
     gap: 12,
+    marginTop: 4,
+  },
+  repliesContainer: {
+    borderRadius: 8,
+    gap: 6,
+    marginTop: 8,
+    padding: 8,
   },
   time: {
     fontSize: 12,
   },
-  actionText: {
-    fontSize: 12,
-  },
-  repliesContainer: {
-    marginTop: 8,
-    padding: 8,
-    borderRadius: 8,
-    gap: 6,
+  userName: {
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 2,
   },
 });
 

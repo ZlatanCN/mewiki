@@ -23,13 +23,12 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import DropDownPicker from "react-native-dropdown-picker";
-import { useMessage } from "@/components/ui/message";
+import { useMessage, ImagePicker } from "@/components/ui";
 import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
 import { useUser } from "@/hooks/auth";
 import { ADD_CAT_THEME } from "@/constants/theme";
 import { BREEDS, GENDERS } from "@/constants/cat-attributes";
-import { ImagePicker } from "@/components/ui/image-picker";
 
 const AddCatPage = () => {
   const router = useRouter();

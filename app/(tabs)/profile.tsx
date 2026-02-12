@@ -10,7 +10,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useLogout } from "@/hooks/auth/use-logout";
 import { PROFILE_THEME } from "@/constants/theme";
-import { MenuItem } from "@/components/ui/menu-item";
+import { MenuItem } from "@/components/ui";
 import { useUser } from "@/hooks/auth";
 
 const ProfilePage = () => {
@@ -98,70 +98,54 @@ const ProfilePage = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    alignItems: "center",
-    paddingTop: 60,
-    paddingBottom: 32,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
+  avatar: {
+    borderRadius: 50,
+    height: "100%",
+    width: "100%",
   },
   avatarContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50, // 完美的圆形
-    borderWidth: 8,
-    justifyContent: "center",
     alignItems: "center",
-    overflow: "hidden", // 关键：裁切内部图片
+    borderRadius: 50,
+    borderWidth: 8,
+    elevation: 2,
+    height: 100,
+    justifyContent: "center",
+    overflow: "hidden",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
-    elevation: 2,
+    width: 100,
   },
-  avatar: {
-    width: "100%", // 撑满父容器
-    height: "100%",
-    borderRadius: 50, // 再次加圆角确保兼容性
+  container: {
+    flex: 1,
+  },
+  footer: {
+    alignItems: "center",
+    marginBottom: 20,
+    paddingVertical: 32,
+  },
+  header: {
+    alignItems: "center",
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    paddingBottom: 32,
+    paddingTop: 60,
+  },
+  section: {
+    borderRadius: 20,
+    marginHorizontal: 20,
+    marginTop: 20,
+    overflow: "hidden",
+  },
+  userEmail: {
+    fontSize: 14,
+    fontWeight: "500",
+    marginTop: 4,
   },
   username: {
     fontSize: 22,
     fontWeight: "800",
     marginTop: 16,
-  },
-  userEmail: {
-    fontSize: 14,
-    marginTop: 4,
-    fontWeight: "500",
-  },
-  section: {
-    marginTop: 20,
-    marginHorizontal: 20,
-    borderRadius: 20,
-    overflow: "hidden",
-  },
-  menuItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 18,
-    paddingHorizontal: 20,
-  },
-  menuLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  menuText: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginLeft: 14,
-  },
-  footer: {
-    alignItems: "center",
-    paddingVertical: 32,
-    marginBottom: 20,
   },
   versionText: {
     fontSize: 12,

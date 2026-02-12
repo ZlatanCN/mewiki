@@ -66,15 +66,15 @@ const MenuItem = ({
 
 const styles = StyleSheet.create({
   menuItem: {
-    flexDirection: "row",
     alignItems: "center",
+    flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 18,
     paddingHorizontal: 20,
+    paddingVertical: 18,
   },
   menuLeft: {
-    flexDirection: "row",
     alignItems: "center",
+    flexDirection: "row",
   },
   menuText: {
     fontSize: 16,

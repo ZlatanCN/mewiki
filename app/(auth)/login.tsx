@@ -13,11 +13,10 @@ import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
-import { useMessage } from "@/components/ui/message";
+import { useMessage, Logo } from "@/components/ui";
 import { LOGIN_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
 import { useLogin } from "@/hooks/auth";
-import { Logo } from "@/components/ui/logo";
 
 const LoginPage = () => {
   const router = useRouter();

@@ -12,7 +12,7 @@ import {
 } from "expo-image-picker";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { useMessage } from "@/components/ui/message";
+import { useMessage } from "./message/message-provider";
 import { IMAGE_PICKER_THEME } from "@/constants/theme";
 
 type SelectedImage = {
@@ -190,53 +190,53 @@ const ImagePicker = ({
 
 const styles = StyleSheet.create({
   container: {
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
+  },
+  iconCircle: {
+    alignItems: "center",
+    borderRadius: 28,
+    height: 56,
+    justifyContent: "center",
+    marginBottom: 12,
+    width: 56,
+  },
+  placeholderContainer: {
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  placeholderSubtext: {
+    fontSize: 13,
+    marginTop: 4,
+    textAlign: "center",
+  },
+  placeholderText: {
+    fontSize: 17,
+    fontWeight: "800",
   },
   previewContainer: {
-    width: "100%",
     height: "100%",
     position: "relative",
-  },
-  selectedImage: {
     width: "100%",
-    height: "100%",
   },
   rePickBadge: {
-    position: "absolute",
-    right: 12,
+    alignItems: "center",
+    borderRadius: 12,
     bottom: 12,
+    flexDirection: "row",
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
-    flexDirection: "row",
-    alignItems: "center",
+    position: "absolute",
+    right: 12,
   },
   rePickText: {
     fontSize: 12,
     fontWeight: "700",
     marginLeft: 4,
   },
-  iconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  placeholderContainer: {
-    alignItems: "center",
-    paddingHorizontal: 20,
-  },
-  placeholderText: {
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  placeholderSubtext: {
-    fontSize: 13,
-    marginTop: 4,
-    textAlign: "center",
+  selectedImage: {
+    height: "100%",
+    width: "100%",
   },
 });
 

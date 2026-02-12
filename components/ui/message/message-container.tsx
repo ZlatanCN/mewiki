@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import { MessageItem } from "@/components/ui/message/message-context";
-import { Message } from "@/components/ui/message/message";
+import { MessageItem } from "./message-context";
+import { Message } from "./message";
 
 type MessageContainerProps = {
   messages: MessageItem[];
@@ -23,12 +23,12 @@ const MessageContainer = ({
 
 const styles = StyleSheet.create({
   container: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
     alignItems: "center",
+    left: 0,
     paddingTop: 50,
+    position: "absolute",
+    right: 0,
+    top: 0,
     zIndex: 9999,
   },
 });

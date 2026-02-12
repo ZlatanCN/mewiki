@@ -516,7 +516,7 @@ import {
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import * as ImagePicker from "expo-image-picker";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
-import { useMessage } from "@/components/ui/message";
+import { useMessage } from "@/components/ui";
 import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
 import { useUploadCatImage } from "@/hooks/cat";
 

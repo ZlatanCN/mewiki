@@ -13,10 +13,9 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMessage } from "@/components/ui/message";
+import { ImagePicker, useMessage } from "../ui";
 import { CAT_IMAGE_UPLOAD_MODAL_THEME } from "@/constants/theme";
 import { useUploadCatImage } from "@/hooks/cat";
-import { ImagePicker } from "@/components/ui/image-picker";
 import { UploadImageForm, uploadImageSchema } from "@/lib/validations";
 
 type CatImageUploadModalProps = {

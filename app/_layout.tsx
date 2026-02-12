@@ -2,7 +2,7 @@ import { Stack } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
-import { MessageProvider } from "@/components/ui/message";
+import { MessageProvider } from "@/components/ui";
 import { queryClient } from "@/lib/react-query";
 import { useTanstackQueryManager } from "@/hooks";
 import { useAuthListener } from "@/hooks/auth";
