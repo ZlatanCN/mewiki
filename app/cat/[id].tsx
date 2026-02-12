@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useFocusEffect, useRouter } from "expo-router";
 import {
   StyleSheet,
   useColorScheme,
@@ -7,8 +7,9 @@ import {
   ScrollView,
   TouchableOpacity,
   Keyboard,
+  BackHandler,
 } from "react-native";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage, LikeButton } from "@/components/ui";
@@ -38,6 +39,7 @@ type CatDetailPageState = {
 };
 
 const CatDetailPage = () => {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const message = useMessage();
   const colorScheme = useColorScheme();
@@ -55,6 +57,19 @@ const CatDetailPage = () => {
 
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => {
+          router.back();
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [router]),
+  );
 
   if (catLoading || commentsLoading) {
     return <CatDetailSkeleton />;
