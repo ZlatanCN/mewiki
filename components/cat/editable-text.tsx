@@ -10,7 +10,6 @@ import {
   TextStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useKeyboardController } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
 import { useMessage } from "../ui";
 import { EDITABLE_TEXT_THEME } from "@/constants/theme";
@@ -46,7 +45,6 @@ const EditableText = ({
     isEditing: false,
     tempValue: value,
   });
-  const { setEnabled } = useKeyboardController();
   const inputRef = useRef<TextInput>(null);
   const lastTapRef = useRef<number>(0);
   const isSubmittingRef = useRef(false);
@@ -102,13 +100,10 @@ const EditableText = ({
     if (state.isEditing && inputRef.current) {
       const timer = setTimeout(() => {
         inputRef.current?.focus();
-        setEnabled(false);
-      }, 100);
+      }, 150);
       return () => clearTimeout(timer);
-    } else {
-      setEnabled(true);
     }
-  }, [setEnabled, state.isEditing]);
+  }, [state.isEditing]);
 
   return (
     <View

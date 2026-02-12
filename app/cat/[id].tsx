@@ -9,7 +9,6 @@ import {
   Keyboard,
 } from "react-native";
 import { useState } from "react";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage, LikeButton } from "@/components/ui";
@@ -74,10 +73,7 @@ const CatDetailPage = () => {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={"padding"}
-      style={[styles.container, { backgroundColor: colors.background }]}
-    >
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
@@ -312,7 +308,7 @@ const CatDetailPage = () => {
           setState((prev) => ({ ...prev, openUploadModal: false }))
         }
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 

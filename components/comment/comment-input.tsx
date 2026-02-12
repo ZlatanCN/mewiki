@@ -9,7 +9,15 @@ import {
 } from "react-native";
 import { useRef, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { useKeyboardHandler } from "react-native-keyboard-controller";
+import {
+  useKeyboardHandler,
+  useReanimatedKeyboardAnimation,
+} from "react-native-keyboard-controller";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,12 +44,28 @@ const CommentInput = ({
   const colorScheme = useColorScheme();
   const message = useMessage();
   const localRef = useRef<TextInput>(null);
+  const isFocused = useSharedValue(false);
+  const { height } = useReanimatedKeyboardAnimation();
   const addCommentMutation = useAddComment(catId);
   const { control, handleSubmit, reset, watch } = useForm<CreateCommentForm>({
     resolver: zodResolver(createCommentSchema),
     defaultValues: {
       content: "",
     },
+  });
+  const animatedStyle = useAnimatedStyle(() => {
+    const translateY = isFocused.value ? height.value : 0;
+    return {
+      transform: [
+        {
+          translateY: withSpring(translateY, {
+            damping: 50,
+            stiffness: 500,
+            mass: 2,
+          }),
+        },
+      ],
+    };
   });
 
   const replyingToName =
@@ -92,10 +116,11 @@ const CommentInput = ({
   }, [replyingToName]);
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.container,
         { backgroundColor: theme.container, borderTopColor: theme.inputBorder },
+        animatedStyle,
       ]}
     >
       <View style={styles.inputRow}>
@@ -105,12 +130,13 @@ const CommentInput = ({
           render={({ field: { onChange, value, onBlur } }) => (
             <TextInput
               editable={!addCommentMutation.isPending}
-              multiline={true}
+              enterKeyHint="send"
               placeholder={
                 replyingToName ? `回复@${replyingToName}` : "说点什么..."
               }
               placeholderTextColor={theme.subtitle}
               ref={localRef}
+              returnKeyType="send"
               style={[
                 styles.textInput,
                 {
@@ -118,9 +144,17 @@ const CommentInput = ({
                   backgroundColor: theme.inputBackground,
                 },
               ]}
+              submitBehavior="submit"
               value={value}
-              onBlur={onBlur}
+              onBlur={() => {
+                onBlur();
+                isFocused.value = false;
+              }}
               onChangeText={onChange}
+              onFocus={() => {
+                isFocused.value = true;
+              }}
+              onSubmitEditing={handleSubmit(onSubmit)}
             />
           )}
         />
@@ -143,7 +177,7 @@ const CommentInput = ({
           )}
         </TouchableOpacity>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
