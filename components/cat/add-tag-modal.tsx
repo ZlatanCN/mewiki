@@ -65,7 +65,7 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
 
       const timer = setTimeout(() => {
         inputRef.current?.focus();
-      }, 200);
+      }, 150);
 
       return () => clearTimeout(timer);
     }

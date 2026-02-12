@@ -7,12 +7,10 @@ import {
   useColorScheme,
   Keyboard,
   View,
+  TextStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import {
-  KeyboardController,
-  useKeyboardController,
-} from "react-native-keyboard-controller";
+import { useKeyboardController } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
 import { useMessage } from "../ui";
 import { EDITABLE_TEXT_THEME } from "@/constants/theme";
@@ -25,8 +23,10 @@ type EditableTextProps = {
   isPending?: boolean;
   allowEmpty?: boolean;
   multiline?: boolean;
+  textStyle?: Pick<TextStyle, "fontSize" | "fontWeight" | "lineHeight">;
 };
 
+// TODO: 使用 Controller 包裹 TextInput
 const EditableText = ({
   value,
   onUpdate,
@@ -35,6 +35,10 @@ const EditableText = ({
   isPending = false,
   allowEmpty = false,
   multiline = false,
+  textStyle = {
+    fontSize: 15,
+    lineHeight: 20,
+  },
 }: EditableTextProps) => {
   const message = useMessage();
   const colorScheme = useColorScheme();
@@ -58,7 +62,7 @@ const EditableText = ({
 
     if (timeDelta < 300) {
       if (!state.isEditing) {
-        await KeyboardController.dismiss();
+        Keyboard.dismiss();
         await selectionAsync();
         setState((prev) => ({ ...prev, isEditing: true, tempValue: value }));
       }
@@ -136,6 +140,7 @@ const EditableText = ({
             style={[
               multiline ? styles.multilineInput : styles.singlelineInput,
               {
+                ...textStyle,
                 color: colors.text,
                 borderBottomColor: state.isEditing
                   ? colors.inputBorder
@@ -156,8 +161,8 @@ const EditableText = ({
           >
             <Text
               style={[
-                multiline ? styles.multilineText : styles.singlelineText,
-                { color: value ? colors.text : colors.subtitle },
+                !multiline && styles.singlelineText,
+                { ...textStyle, color: value ? colors.text : colors.subtitle },
               ]}
             >
               {value || placeholder}
@@ -177,27 +182,21 @@ const styles = StyleSheet.create({
   },
   icon: {
     marginRight: 6,
-
     marginTop: 1,
   },
   multilineContainer: {
     borderRadius: 12,
+    flex: 1,
     marginTop: 16,
     padding: 12,
   },
   multilineInput: {
-    fontSize: 15,
-    lineHeight: 24,
     paddingVertical: 0,
     textAlignVertical: "top",
   },
-  multilineText: {
-    fontSize: 15,
-    lineHeight: 24,
-  },
   singlelineContainer: {
+    flex: 1,
     justifyContent: "center",
-    marginTop: 8,
     minHeight: 24,
   },
   singlelineContent: {
@@ -207,15 +206,10 @@ const styles = StyleSheet.create({
   singlelineInput: {
     borderBottomWidth: 1,
     flex: 1,
-    fontSize: 15,
-    height: 24,
-    lineHeight: 20,
     paddingVertical: 0,
   },
   singlelineText: {
-    fontSize: 15,
     includeFontPadding: false,
-    lineHeight: 20,
     textAlignVertical: "center",
   },
   touchArea: {

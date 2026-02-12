@@ -34,7 +34,6 @@ const LikeButton = ({ liked, count, onToggle, size = 16 }: LikeButtonProps) => {
           size={size}
         />
       </View>
-
       <Text
         style={[
           styles.countText,

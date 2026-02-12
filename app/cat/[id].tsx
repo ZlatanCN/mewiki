@@ -165,11 +165,24 @@ const CatDetailPage = () => {
         <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
           {/* 名字与点赞 */}
           <View style={styles.nameRow}>
-            <View style={styles.nameRowLeft}>
-              <Text style={[styles.catName, { color: colors.text }]}>
-                {cat.name}
-              </Text>
-            </View>
+            <EditableText
+              isPending={updateCatMutation.isPending}
+              textStyle={{
+                fontSize: 24,
+                fontWeight: "bold",
+              }}
+              value={cat.name}
+              onUpdate={(newValue) =>
+                updateCatMutation.mutate(
+                  { name: newValue },
+                  {
+                    onSuccess: () => {
+                      message.success("更新名称成功");
+                    },
+                  },
+                )
+              }
+            />
             <LikeButton
               count={cat.likes_count}
               liked={cat.is_liked}
@@ -226,6 +239,7 @@ const CatDetailPage = () => {
                 })
               }
             />
+
             <EditableAttribute
               field="breed"
               value={cat.breed}
@@ -394,18 +408,12 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 16,
   },
-  catName: {
-    fontSize: 24,
-    fontWeight: "bold",
-    lineHeight: 28,
-  },
   commentsSection: {
     paddingBottom: 16,
   },
   container: {
     flex: 1,
   },
-
   emptyContainer: {
     alignItems: "center",
     padding: 32,
@@ -434,12 +442,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-  },
-  nameRowLeft: {
-    alignItems: "center",
-    flexDirection: "row",
-    flex: 1,
-    gap: 10,
   },
   sectionHeader: {
     padding: 16,
