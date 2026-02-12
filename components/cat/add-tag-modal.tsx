@@ -65,7 +65,7 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
 
       const timer = setTimeout(() => {
         inputRef.current?.focus();
-      }, 200);
+      }, 150);
 
       return () => clearTimeout(timer);
     }
@@ -182,51 +182,51 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  container: { width: "100%" },
-  content: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 24,
-  },
-  header: { marginBottom: 24, alignItems: "center" },
-  title: { fontSize: 18, fontWeight: "800" },
-  input: {
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-  },
-  errorText: {
-    fontSize: 12,
-    marginTop: 4,
-    marginLeft: 4,
-  },
-  footer: { flexDirection: "row", gap: 12, marginTop: 24 },
   btn: {
+    alignItems: "center",
+    borderRadius: 14,
     flex: 1,
     padding: 16,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  confirmBtn: {
-    flex: 2,
   },
   btnText: {
     fontSize: 16,
     fontWeight: "600",
   },
-  dragHandle: {
-    width: 36,
-    height: 5,
-    borderRadius: 3,
-    alignSelf: "center",
-    marginBottom: 20,
+  confirmBtn: {
+    flex: 2,
   },
+  container: { width: "100%" },
+  content: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+  },
+  dragHandle: {
+    alignSelf: "center",
+    borderRadius: 3,
+    height: 5,
+    marginBottom: 20,
+    width: 36,
+  },
+  errorText: {
+    fontSize: 12,
+    marginLeft: 4,
+    marginTop: 4,
+  },
+  footer: { flexDirection: "row", gap: 12, marginTop: 24 },
+  header: { alignItems: "center", marginBottom: 24 },
+  input: {
+    borderRadius: 12,
+    fontSize: 16,
+    padding: 16,
+  },
+  overlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  title: { fontSize: 18, fontWeight: "800" },
 });
 
 export { AddTagModal };

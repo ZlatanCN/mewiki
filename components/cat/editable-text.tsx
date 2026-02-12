@@ -10,10 +10,7 @@ import {
   TextStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import {
-  KeyboardController,
-  useKeyboardController,
-} from "react-native-keyboard-controller";
+import { useKeyboardController } from "react-native-keyboard-controller";
 import { selectionAsync } from "expo-haptics";
 import { useMessage } from "@/components/ui/message";
 import { EDITABLE_TEXT_THEME } from "@/constants/theme";
@@ -29,6 +26,7 @@ type EditableTextProps = {
   textStyle?: Pick<TextStyle, "fontSize" | "fontWeight" | "lineHeight">;
 };
 
+// TODO: 使用 Controller 包裹 TextInput
 const EditableText = ({
   value,
   onUpdate,
@@ -64,7 +62,7 @@ const EditableText = ({
 
     if (timeDelta < 300) {
       if (!state.isEditing) {
-        await KeyboardController.dismiss();
+        Keyboard.dismiss();
         await selectionAsync();
         setState((prev) => ({ ...prev, isEditing: true, tempValue: value }));
       }
