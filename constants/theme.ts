@@ -608,6 +608,17 @@ const INDEX_THEME = {
   },
 } as const;
 
+const SKELETON_THEME = {
+  light: {
+    background: "#EBDACF",
+    highlight: 0.6,
+  },
+  dark: {
+    background: "#253552",
+    highlight: 0.5,
+  },
+} as const;
+
 export {
   LOGIN_THEME,
   REGISTER_THEME,
@@ -633,4 +644,5 @@ export {
   ADD_CAT_THEME,
   IMAGE_PICKER_THEME,
   INDEX_THEME,
+  SKELETON_THEME,
 };

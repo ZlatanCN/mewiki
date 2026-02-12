@@ -410,9 +410,40 @@ const styles = StyleSheet.create({
   commentsSection: {
     paddingBottom: 16,
   },
+  addPhotoButton: {
+    alignItems: "center",
+    borderRadius: 12,
+    borderStyle: "dashed",
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  addPhotoText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  attributesRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 16,
+  },
+  catName: {
+    fontSize: 24,
+    fontWeight: "bold",
+    lineHeight: 28,
+  },
+  commentsSection: {
+    paddingBottom: 16,
+  },
   container: {
     flex: 1,
   },
+  emptyContainer: {
+
   emptyContainer: {
     alignItems: "center",
     padding: 32,
@@ -441,7 +472,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 8,
+  },
+  nameRowLeft: {
+    alignItems: "center",
+    flexDirection: "row",
+    flex: 1,
+    gap: 10,
   },
   sectionHeader: {
     padding: 16,
