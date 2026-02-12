@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    marginBottom: 40,
+    margin: 40,
   },
   input: {
     flex: 1,

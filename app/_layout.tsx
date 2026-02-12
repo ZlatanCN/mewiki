@@ -19,22 +19,9 @@ const AppRoot = () => {
           headerShown: false,
         }}
       >
-        <Stack.Screen name="index" />
-        <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="cat/[id]"
-          options={{
-            gestureEnabled: true,
-          }}
-        />
-        <Stack.Screen
-          name="cat/add"
-          options={{
-            presentation: "modal",
-            gestureEnabled: true,
-          }}
-        />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="cat/add" options={{ presentation: "modal" }} />
       </Stack>
     </>
   );
