@@ -32,6 +32,7 @@ export default defineConfig([
           ignoreCase: true,
         },
       ],
+      "react/self-closing-comp": "error",
     },
   },
 ]);
