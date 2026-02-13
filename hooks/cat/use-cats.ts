@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getCats } from "@/services/cats";
 import { CatWithStats } from "@/types/cat";
-import { useUser } from "@/hooks/auth";
+import { useUser } from "@/hooks/user";
 
 const useCats = (search?: string) => {
   const { data: user, isLoading: isUserLoading } = useUser();

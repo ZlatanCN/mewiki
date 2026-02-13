@@ -49,6 +49,54 @@ export type Database = {
           },
         ];
       };
+      cat_audit_logs: {
+        Row: {
+          action: Database["public"]["Enums"]["audit_action"];
+          cat_id: string;
+          created_at: string | null;
+          field: Database["public"]["Enums"]["audit_field"];
+          id: string;
+          new_value: string | null;
+          old_value: string | null;
+          user_id: string;
+        };
+        Insert: {
+          action: Database["public"]["Enums"]["audit_action"];
+          cat_id: string;
+          created_at?: string | null;
+          field: Database["public"]["Enums"]["audit_field"];
+          id?: string;
+          new_value?: string | null;
+          old_value?: string | null;
+          user_id: string;
+        };
+        Update: {
+          action?: Database["public"]["Enums"]["audit_action"];
+          cat_id?: string;
+          created_at?: string | null;
+          field?: Database["public"]["Enums"]["audit_field"];
+          id?: string;
+          new_value?: string | null;
+          old_value?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cat_audit_logs_cat_id_fkey";
+            columns: ["cat_id"];
+            isOneToOne: false;
+            referencedRelation: "cats";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cat_audit_logs_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       cat_images: {
         Row: {
           cat_id: string;
@@ -530,6 +578,20 @@ export type Database = {
           name: string;
         }[];
       };
+      get_cat_audit_logs: {
+        Args: { p_cat_id: string; p_limit?: number; p_offset?: number };
+        Returns: {
+          action: Database["public"]["Enums"]["audit_action"];
+          created_at: string;
+          field: Database["public"]["Enums"]["audit_field"];
+          id: string;
+          new_value: string;
+          old_value: string;
+          user_avatar: string;
+          user_id: string;
+          user_name: string;
+        }[];
+      };
       get_cat_by_id: {
         Args: { p_cat_id: string };
         Returns: {
@@ -655,8 +717,39 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      update_user: {
+        Args: { p_updates: Json };
+        Returns: {
+          avatar_url: string | null;
+          campus_id: string | null;
+          created_at: string | null;
+          email: string;
+          id: string;
+          is_active: boolean | null;
+          is_admin: boolean | null;
+          name: string;
+          university_id: string | null;
+          updated_at: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "users";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
     };
     Enums: {
+      audit_action: "create" | "update" | "delete";
+      audit_field:
+        | "name"
+        | "location"
+        | "description"
+        | "status"
+        | "breed"
+        | "gender"
+        | "neutered"
+        | "tag";
       cat_breed:
         | "dragonLi"
         | "gingerTabby"
@@ -802,6 +895,17 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      audit_action: ["create", "update", "delete"],
+      audit_field: [
+        "name",
+        "location",
+        "description",
+        "status",
+        "breed",
+        "gender",
+        "neutered",
+        "tag",
+      ],
       cat_breed: [
         "dragonLi",
         "gingerTabby",

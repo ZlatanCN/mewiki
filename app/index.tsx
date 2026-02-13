@@ -5,7 +5,7 @@ import {
   useColorScheme,
   StyleSheet,
 } from "react-native";
-import { useUser } from "@/hooks/auth";
+import { useUser } from "@/hooks/user";
 import { INDEX_THEME } from "@/constants/theme";
 
 const IndexPage = () => {

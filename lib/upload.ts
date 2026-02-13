@@ -49,21 +49,45 @@ const uploadToR2 = async (
   }
 };
 
-const processImage = async (uri: string, originalWidth: number) => {
-  // 1. 创建操作上下文 (Context)
+type ProcessImageOptions = {
+  maxWidth?: number;
+  quality?: number;
+  square?: boolean;
+  squareSize?: number;
+};
+
+const processImage = async (
+  uri: string,
+  originalWidth: number,
+  originalHeight?: number,
+  options?: ProcessImageOptions,
+) => {
+  const maxWidth = options?.maxWidth ?? 1200;
+  const quality = options?.quality ?? 0.7;
+  const square = options?.square ?? false;
+  const squareSize = options?.squareSize ?? 256;
+
   const context = ImageManipulator.manipulate(uri);
 
-  // 2. 只有当原图宽度大于 1200px 时，才执行链式调用的 resize
-  if (originalWidth > 1200) {
-    context.resize({ width: 1200 });
+  if (square && originalHeight !== undefined) {
+    const minDimension = Math.min(originalWidth, originalHeight);
+    const originX = (originalWidth - minDimension) / 2;
+    const originY = (originalHeight - minDimension) / 2;
+    context.crop({
+      originX,
+      originY,
+      width: minDimension,
+      height: minDimension,
+    });
+    context.resize({ width: squareSize, height: squareSize });
+  } else if (originalWidth > maxWidth) {
+    context.resize({ width: maxWidth });
   }
 
-  // 3. 渲染图片 (在后台线程执行所有已编排的任务)
   const renderedImage = await context.renderAsync();
 
-  // 4. 保存结果并应用压缩选项 (SaveOptions)
   const result = await renderedImage.saveAsync({
-    compress: 0.7,
+    compress: quality,
     format: SaveFormat.WEBP,
   });
 
@@ -73,4 +97,4 @@ const processImage = async (uri: string, originalWidth: number) => {
   };
 };
 
-export { getSignedUploadUrl, uploadToR2, processImage };
+export { getSignedUploadUrl, uploadToR2, processImage, ProcessImageOptions };

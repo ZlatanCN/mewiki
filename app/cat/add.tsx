@@ -26,7 +26,7 @@ import DropDownPicker from "react-native-dropdown-picker";
 import { useMessage, ImagePicker } from "@/components/ui";
 import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
-import { useUser } from "@/hooks/auth";
+import { useUser } from "@/hooks/user";
 import { ADD_CAT_THEME } from "@/constants/theme";
 import { BREEDS, GENDERS } from "@/constants/cat-attributes";
 
@@ -89,7 +89,10 @@ const AddCatPage = () => {
   };
 
   return (
-    <SafeAreaView edges={["top"]} style={[styles.container]}>
+    <SafeAreaView
+      edges={["top"]}
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
       {/* AppBar */}
       <View style={styles.appBar}>
         <TouchableOpacity

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "start:client": "expo start --tunnel --clear",
-    "start:go": "expo start --tunnel --clear --go",
+    "start:go": "expo start --clear --go",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

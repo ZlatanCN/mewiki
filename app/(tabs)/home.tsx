@@ -63,7 +63,10 @@ const HomePage = () => {
   }
 
   return (
-    <SafeAreaView edges={["top"]} style={[styles.container]}>
+    <SafeAreaView
+      edges={["top"]}
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
       <FlashList
         contentContainerStyle={[
           styles.listContent,

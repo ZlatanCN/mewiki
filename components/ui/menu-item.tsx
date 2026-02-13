@@ -24,39 +24,44 @@ const MenuItem = ({
   title,
 }: MenuItemProps) => {
   const colorScheme = useColorScheme();
+
   const colors =
     colorScheme === "dark" ? MENU_ITEM_THEME.dark : PROFILE_THEME.light;
 
   return (
     <TouchableOpacity
-      activeOpacity={0.7}
+      activeOpacity={0.85}
       style={[
-        styles.menuItem,
+        styles.container,
         {
           backgroundColor: colors.card,
           borderBottomColor: colors.border,
-          borderBottomWidth: isLast ? 0 : 1,
+          borderBottomWidth: isLast ? 0 : StyleSheet.hairlineWidth,
         },
       ]}
       onPress={onPress}
     >
-      <View style={styles.menuLeft}>
-        <Ionicons
-          color={destructive ? colors.logout : colors.iconDefault}
-          name={icon}
-          size={22}
-        />
+      <View style={styles.leftSection}>
+        <View style={styles.iconWrapper}>
+          <Ionicons
+            color={destructive ? colors.logout : colors.iconDefault}
+            name={icon}
+            size={20}
+          />
+        </View>
+
         <Text
           style={[
-            styles.menuText,
+            styles.title,
             { color: destructive ? colors.logout : colors.title },
           ]}
         >
           {title}
         </Text>
       </View>
+
       <Ionicons
-        color={colors.subtitle + "50"} // 使用主色透明度处理
+        color={colors.subtitle + "50"}
         name="chevron-forward"
         size={18}
       />
@@ -65,21 +70,27 @@ const MenuItem = ({
 };
 
 const styles = StyleSheet.create({
-  menuItem: {
+  container: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 18,
+    paddingHorizontal: 22,
+    paddingVertical: 20,
   },
-  menuLeft: {
+  iconWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 28,
+  },
+  leftSection: {
     alignItems: "center",
     flexDirection: "row",
   },
-  menuText: {
+  title: {
     fontSize: 16,
     fontWeight: "600",
-    marginLeft: 14,
+    letterSpacing: 0.3,
+    marginLeft: 16,
   },
 });
 

@@ -469,6 +469,8 @@ const PROFILE_THEME = {
     logout: "#F7A8B8",
     border: "#F1E1D5",
     shadow: "#1A2B48",
+    cameraIcon: "#FFFFFF",
+    versionText: "#636E72",
   },
   dark: {
     container: "#121C2E",
@@ -482,6 +484,8 @@ const PROFILE_THEME = {
     logout: "#F7A8B8",
     border: "#253552",
     shadow: "#000000",
+    cameraIcon: "#FFFFFF",
+    versionText: "#A0A0A0",
   },
 } as const;
 
@@ -636,6 +640,41 @@ const CAT_DETAIL_SKELETON_THEME = {
   },
 } as const;
 
+const UPLOAD_AVATAR_MODAL_THEME = {
+  light: {
+    overlay: "rgba(26, 43, 72, 0.4)",
+    background: "#ffffff",
+    title: "#1A2B48",
+    inputBackground: "#F2F4F7",
+    inputText: "#1A2B48",
+    inputPlaceholder: "#999999",
+    inputBorderError: "#FF6B6B",
+    errorText: "#FF6B6B",
+    cancelButton: "#F2F4F7",
+    cancelText: "#636E72",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
+    buttonDisabled: "#FADADD",
+    badgeBackground: "rgba(26, 43, 72, 0.5)",
+  },
+  dark: {
+    overlay: "rgba(0, 0, 0, 0.6)",
+    background: "#1A2B48",
+    title: "#F2F4F7",
+    inputBackground: "#253552",
+    inputText: "#F2F4F7",
+    inputPlaceholder: "#A0A0A0",
+    inputBorderError: "#FF6B6B",
+    errorText: "#FF6B6B",
+    cancelButton: "#2D3E5E",
+    cancelText: "#A0A0A0",
+    confirmButton: "#F7A8B8",
+    confirmText: "#ffffff",
+    buttonDisabled: "#8B3A3A",
+    badgeBackground: "rgba(0, 0, 0, 0.7)",
+  },
+} as const;
+
 export {
   LOGIN_THEME,
   REGISTER_THEME,
@@ -663,4 +702,5 @@ export {
   INDEX_THEME,
   SKELETON_THEME,
   CAT_DETAIL_SKELETON_THEME,
+  UPLOAD_AVATAR_MODAL_THEME,
 };
