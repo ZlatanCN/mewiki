@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useThemeStore, Theme } from "@/stores";
-import { UPLOAD_AVATAR_MODAL_THEME } from "@/constants/theme";
+import { THEME_PICKER_MODAL_THEME } from "@/constants/theme";
 
 const THEME_OPTIONS: {
   value: Theme;
@@ -33,8 +33,8 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
 
   const theme =
     colorScheme === "dark"
-      ? UPLOAD_AVATAR_MODAL_THEME.dark
-      : UPLOAD_AVATAR_MODAL_THEME.light;
+      ? THEME_PICKER_MODAL_THEME.dark
+      : THEME_PICKER_MODAL_THEME.light;
 
   const handleSelect = (value: Theme) => {
     setTheme(value);
@@ -66,33 +66,45 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
           <Text style={[styles.title, { color: theme.title }]}>外观</Text>
 
           <View style={styles.optionsContainer}>
-            {THEME_OPTIONS.map((option, index) => (
-              <TouchableOpacity
-                key={option.value}
-                style={[
-                  styles.optionRow,
-                  index !== THEME_OPTIONS.length - 1 && {
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    borderBottomColor: theme.inputPlaceholder + "33",
-                  },
-                ]}
-                onPress={() => handleSelect(option.value)}
-              >
-                <View style={styles.optionLeft}>
-                  <Ionicons color={theme.title} name={option.icon} size={22} />
-                  <Text style={[styles.optionLabel, { color: theme.title }]}>
-                    {option.label}
-                  </Text>
-                </View>
-                {themePreference === option.value && (
-                  <Ionicons
-                    color={theme.confirmButton}
-                    name="checkmark"
-                    size={22}
-                  />
-                )}
-              </TouchableOpacity>
-            ))}
+            {THEME_OPTIONS.map((option, index) => {
+              const isSelected = option.value === themePreference;
+
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[
+                    styles.optionRow,
+                    index !== THEME_OPTIONS.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: theme.inputPlaceholder + "33",
+                    },
+                    isSelected && {
+                      borderColor: theme.confirmButton,
+                      borderWidth: 1.5,
+                    },
+                  ]}
+                  onPress={() => handleSelect(option.value)}
+                >
+                  <View style={styles.optionLeft}>
+                    <Ionicons
+                      color={isSelected ? theme.confirmButton : theme.title}
+                      name={option.icon}
+                      size={22}
+                    />
+                    <Text style={[styles.optionLabel, { color: theme.title }]}>
+                      {option.label}
+                    </Text>
+                  </View>
+                  {isSelected && (
+                    <Ionicons
+                      color={theme.confirmButton}
+                      name="checkmark"
+                      size={22}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
           <TouchableOpacity

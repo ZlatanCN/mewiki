@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Appearance } from "react-native";
-import { useThemeStore } from "@/stores/theme-store";
+import { useThemeStore } from "@/stores";
 
 const useThemeListener = () => {
   const theme = useThemeStore((state) => state.theme);

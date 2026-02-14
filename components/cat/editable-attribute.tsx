@@ -150,6 +150,7 @@ const EditableAttribute = ({
               <View style={styles.gridContainer}>
                 {filteredOptions.map((opt: any) => {
                   const isSelected = opt.value === value;
+
                   return (
                     <TouchableOpacity
                       activeOpacity={0.7}

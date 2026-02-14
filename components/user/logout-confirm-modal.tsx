@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { Ionicons } from "@expo/vector-icons";
-import { UPLOAD_AVATAR_MODAL_THEME } from "@/constants/theme";
+import { LOGOUT_CONFIRM_MODAL_THEME } from "@/constants/theme";
 import { useLogout } from "@/hooks/auth";
 
 type LogoutConfirmModalProps = {
@@ -24,8 +24,8 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
 
   const theme =
     colorScheme === "dark"
-      ? UPLOAD_AVATAR_MODAL_THEME.dark
-      : UPLOAD_AVATAR_MODAL_THEME.light;
+      ? LOGOUT_CONFIRM_MODAL_THEME.dark
+      : LOGOUT_CONFIRM_MODAL_THEME.light;
 
   const handleConfirm = () => {
     logoutMutation.mutate();

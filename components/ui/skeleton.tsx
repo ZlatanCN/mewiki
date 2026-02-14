@@ -26,7 +26,7 @@ const Skeleton = ({
     Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
-          toValue: theme.highlight,
+          toValue: 0.6,
           duration: 1000,
           useNativeDriver: true,
         }),
@@ -37,7 +37,7 @@ const Skeleton = ({
         }),
       ]),
     ).start();
-  }, [opacity, theme.highlight]);
+  }, [opacity]);
 
   return (
     <Animated.View
