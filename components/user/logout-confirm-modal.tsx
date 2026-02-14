@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { Ionicons } from "@expo/vector-icons";
+import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { LOGOUT_CONFIRM_MODAL_THEME } from "@/constants/theme";
 import { useLogout } from "@/hooks/auth";
 
@@ -27,7 +28,8 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
       ? LOGOUT_CONFIRM_MODAL_THEME.dark
       : LOGOUT_CONFIRM_MODAL_THEME.light;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
+    await notificationAsync(NotificationFeedbackType.Success);
     logoutMutation.mutate();
   };
 
@@ -132,8 +134,8 @@ const styles = StyleSheet.create({
   confirmBtn: { flex: 2 },
   container: { width: "100%" },
   content: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     paddingBottom: 24,
     paddingHorizontal: 24,
     paddingTop: 12,

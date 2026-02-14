@@ -191,8 +191,8 @@ const styles = StyleSheet.create({
   confirmBtn: { flex: 2 },
   container: { width: "100%" },
   content: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     paddingBottom: 24,
     paddingHorizontal: 24,
     paddingTop: 12,

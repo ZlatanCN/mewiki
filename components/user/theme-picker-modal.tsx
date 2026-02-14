@@ -8,6 +8,7 @@ import {
   useColorScheme,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useThemeStore, Theme } from "@/stores";
 import { THEME_PICKER_MODAL_THEME } from "@/constants/theme";
 
@@ -38,6 +39,11 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
 
   const handleSelect = (value: Theme) => {
     setTheme(value);
+  };
+
+  const handleConfirm = async () => {
+    await notificationAsync(NotificationFeedbackType.Success);
+    onClose();
   };
 
   return (
@@ -78,10 +84,6 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
                       borderBottomWidth: StyleSheet.hairlineWidth,
                       borderBottomColor: theme.inputPlaceholder + "33",
                     },
-                    isSelected && {
-                      borderColor: theme.confirmButton,
-                      borderWidth: 1.5,
-                    },
                   ]}
                   onPress={() => handleSelect(option.value)}
                 >
@@ -91,7 +93,13 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
                       name={option.icon}
                       size={22}
                     />
-                    <Text style={[styles.optionLabel, { color: theme.title }]}>
+                    <Text
+                      style={[
+                        styles.optionLabel,
+                        { color: theme.title },
+                        isSelected && { fontWeight: "700" },
+                      ]}
+                    >
                       {option.label}
                     </Text>
                   </View>
@@ -112,7 +120,7 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
               styles.doneButton,
               { backgroundColor: theme.confirmButton },
             ]}
-            onPress={onClose}
+            onPress={handleConfirm}
           >
             <Text style={[styles.doneButtonText, { color: theme.confirmText }]}>
               完成
@@ -126,8 +134,8 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
 
 const styles = StyleSheet.create({
   content: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     paddingBottom: 32,
     paddingHorizontal: 24,
     paddingTop: 12,
@@ -153,8 +161,7 @@ const styles = StyleSheet.create({
     width: 36,
   },
   optionLabel: {
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 15,
   },
   optionLeft: {
     alignItems: "center",
