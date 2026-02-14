@@ -13,7 +13,12 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  SlideInDown,
+  SlideOutDown,
+} from "react-native-reanimated";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useMessage } from "../ui";
 import { createTagSchema, CreateTagForm } from "@/lib/validations";
@@ -74,116 +79,124 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
 
   return (
     <Modal
-      animationType="fade"
+      animationType="none"
       hardwareAccelerated={true}
       statusBarTranslucent={true}
       transparent={true}
       visible={visible}
       onRequestClose={onClose}
     >
-      <Pressable
+      <Animated.View
+        entering={FadeIn.duration(200)}
+        exiting={FadeOut.duration(200)}
         style={[styles.overlay, { backgroundColor: theme.overlay }]}
-        onPress={onClose}
       >
-        <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
-          <Animated.View
-            entering={SlideInDown.springify()
-              .damping(15)
-              .stiffness(120)
-              .duration(250)}
-            exiting={SlideOutDown.duration(200)}
-            style={[styles.content, { backgroundColor: theme.background }]}
-          >
-            <Pressable onPress={(e) => e.stopPropagation()}>
-              <View
-                style={[
-                  styles.dragHandle,
-                  { backgroundColor: theme.inputPlaceholder + "4D" },
-                ]}
-              />
-
-              <View style={styles.header}>
-                <Text style={[styles.title, { color: theme.title }]}>
-                  新增标签
-                </Text>
-              </View>
-
-              <Controller
-                control={control}
-                name="name"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <View>
-                    <TextInput
-                      editable={!addTagMutation.isPending}
-                      maxLength={10}
-                      placeholder="例如：话唠、亲人、干饭王"
-                      placeholderTextColor={theme.inputPlaceholder}
-                      ref={inputRef}
-                      returnKeyType="done"
-                      style={[
-                        styles.input,
-                        {
-                          backgroundColor: theme.inputBackground,
-                          color: theme.inputText,
-                        },
-                        errors.name && {
-                          borderColor: theme.inputBorderError,
-                          borderWidth: 1,
-                        },
-                      ]}
-                      value={value}
-                      onBlur={onBlur}
-                      onChangeText={onChange}
-                      onSubmitEditing={handleSubmit(onConfirm)}
-                    />
-                    {errors.name && (
-                      <Text
-                        style={[styles.errorText, { color: theme.errorText }]}
-                      >
-                        {errors.name.message}
-                      </Text>
-                    )}
-                  </View>
-                )}
-              />
-
-              <View style={styles.footer}>
-                <TouchableOpacity
-                  disabled={addTagMutation.isPending}
-                  style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-                  onPress={onClose}
-                >
-                  <Text style={[styles.btnText, { color: theme.cancelText }]}>
-                    取消
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  disabled={addTagMutation.isPending}
+        <Pressable style={[styles.overlay]} onPress={onClose}>
+          <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
+            <Animated.View
+              entering={SlideInDown.springify()
+                .damping(15)
+                .stiffness(120)
+                .duration(250)}
+              exiting={SlideOutDown.duration(200)}
+              style={[styles.content, { backgroundColor: theme.background }]}
+            >
+              <Pressable onPress={(e) => e.stopPropagation()}>
+                <View
                   style={[
-                    styles.btn,
-                    styles.confirmBtn,
-                    {
-                      backgroundColor: addTagMutation.isPending
-                        ? theme.buttonDisabled
-                        : theme.confirmButton,
-                    },
+                    styles.dragHandle,
+                    { backgroundColor: theme.inputPlaceholder + "4D" },
                   ]}
-                  onPress={handleSubmit(onConfirm)}
-                >
-                  <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                    {addTagMutation.isPending ? (
-                      <ActivityIndicator color={theme.confirmText} />
-                    ) : (
-                      "确定"
-                    )}
+                />
+
+                <View style={styles.header}>
+                  <Text style={[styles.title, { color: theme.title }]}>
+                    新增标签
                   </Text>
-                </TouchableOpacity>
-              </View>
-            </Pressable>
-          </Animated.View>
-        </KeyboardAvoidingView>
-      </Pressable>
+                </View>
+
+                <Controller
+                  control={control}
+                  name="name"
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <View>
+                      <TextInput
+                        editable={!addTagMutation.isPending}
+                        maxLength={10}
+                        placeholder="例如：话唠、亲人、干饭王"
+                        placeholderTextColor={theme.inputPlaceholder}
+                        ref={inputRef}
+                        returnKeyType="done"
+                        style={[
+                          styles.input,
+                          {
+                            backgroundColor: theme.inputBackground,
+                            color: theme.inputText,
+                          },
+                          errors.name && {
+                            borderColor: theme.inputBorderError,
+                            borderWidth: 1,
+                          },
+                        ]}
+                        value={value}
+                        onBlur={onBlur}
+                        onChangeText={onChange}
+                        onSubmitEditing={handleSubmit(onConfirm)}
+                      />
+                      {errors.name && (
+                        <Text
+                          style={[styles.errorText, { color: theme.errorText }]}
+                        >
+                          {errors.name.message}
+                        </Text>
+                      )}
+                    </View>
+                  )}
+                />
+
+                <View style={styles.footer}>
+                  <TouchableOpacity
+                    disabled={addTagMutation.isPending}
+                    style={[
+                      styles.btn,
+                      { backgroundColor: theme.cancelButton },
+                    ]}
+                    onPress={onClose}
+                  >
+                    <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                      取消
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    disabled={addTagMutation.isPending}
+                    style={[
+                      styles.btn,
+                      styles.confirmBtn,
+                      {
+                        backgroundColor: addTagMutation.isPending
+                          ? theme.buttonDisabled
+                          : theme.confirmButton,
+                      },
+                    ]}
+                    onPress={handleSubmit(onConfirm)}
+                  >
+                    <Text
+                      style={[styles.btnText, { color: theme.confirmText }]}
+                    >
+                      {addTagMutation.isPending ? (
+                        <ActivityIndicator color={theme.confirmText} />
+                      ) : (
+                        "确定"
+                      )}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </Pressable>
+            </Animated.View>
+          </KeyboardAvoidingView>
+        </Pressable>
+      </Animated.View>
     </Modal>
   );
 };

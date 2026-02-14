@@ -8,7 +8,12 @@ import {
   View,
   useColorScheme,
 } from "react-native";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  SlideInDown,
+  SlideOutDown,
+} from "react-native-reanimated";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { Ionicons } from "@expo/vector-icons";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
@@ -44,89 +49,97 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
     <Modal
       statusBarTranslucent
       transparent
-      animationType="fade"
+      animationType="none"
       visible={visible}
       onRequestClose={onClose}
     >
-      <Pressable
+      <Animated.View
+        entering={FadeIn.duration(200)}
+        exiting={FadeOut.duration(200)}
         style={[styles.overlay, { backgroundColor: theme.overlay }]}
-        onPress={onClose}
       >
-        <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
-          <Animated.View
-            entering={SlideInDown.springify()
-              .damping(15)
-              .stiffness(120)
-              .duration(250)}
-            exiting={SlideOutDown.duration(200)}
-          >
-            <Pressable
-              style={[styles.content, { backgroundColor: theme.background }]}
-              onPress={(e) => e.stopPropagation()}
+        <Pressable style={[styles.overlay]} onPress={onClose}>
+          <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
+            <Animated.View
+              entering={SlideInDown.springify()
+                .damping(15)
+                .stiffness(120)
+                .duration(250)}
+              exiting={SlideOutDown.duration(200)}
             >
-              <View
-                style={[
-                  styles.dragHandle,
-                  { backgroundColor: theme.inputPlaceholder + "4D" },
-                ]}
-              />
-
-              <View style={styles.iconContainer}>
-                <Ionicons
-                  color={theme.confirmButton}
-                  name="log-out-outline"
-                  size={48}
-                />
-              </View>
-
-              <View style={styles.header}>
-                <Text style={[styles.title, { color: theme.title }]}>
-                  退出登录
-                </Text>
-                <Text
-                  style={[styles.subtitle, { color: theme.inputPlaceholder }]}
-                >
-                  确定要退出登录吗？
-                </Text>
-              </View>
-
-              <View style={styles.footer}>
-                <TouchableOpacity
-                  disabled={logoutMutation.isPending}
-                  style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-                  onPress={handleClose}
-                >
-                  <Text style={[styles.btnText, { color: theme.cancelText }]}>
-                    取消
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  disabled={logoutMutation.isPending}
+              <Pressable
+                style={[styles.content, { backgroundColor: theme.background }]}
+                onPress={(e) => e.stopPropagation()}
+              >
+                <View
                   style={[
-                    styles.btn,
-                    styles.confirmBtn,
-                    {
-                      backgroundColor: logoutMutation.isPending
-                        ? theme.buttonDisabled
-                        : theme.confirmButton,
-                    },
+                    styles.dragHandle,
+                    { backgroundColor: theme.inputPlaceholder + "4D" },
                   ]}
-                  onPress={handleConfirm}
-                >
-                  <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                    {logoutMutation.isPending ? (
-                      <ActivityIndicator color={theme.confirmText} />
-                    ) : (
-                      "确定退出"
-                    )}
+                />
+
+                <View style={styles.iconContainer}>
+                  <Ionicons
+                    color={theme.confirmButton}
+                    name="log-out-outline"
+                    size={48}
+                  />
+                </View>
+
+                <View style={styles.header}>
+                  <Text style={[styles.title, { color: theme.title }]}>
+                    退出登录
                   </Text>
-                </TouchableOpacity>
-              </View>
-            </Pressable>
-          </Animated.View>
-        </KeyboardAvoidingView>
-      </Pressable>
+                  <Text
+                    style={[styles.subtitle, { color: theme.inputPlaceholder }]}
+                  >
+                    确定要退出登录吗？
+                  </Text>
+                </View>
+
+                <View style={styles.footer}>
+                  <TouchableOpacity
+                    disabled={logoutMutation.isPending}
+                    style={[
+                      styles.btn,
+                      { backgroundColor: theme.cancelButton },
+                    ]}
+                    onPress={handleClose}
+                  >
+                    <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                      取消
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    disabled={logoutMutation.isPending}
+                    style={[
+                      styles.btn,
+                      styles.confirmBtn,
+                      {
+                        backgroundColor: logoutMutation.isPending
+                          ? theme.buttonDisabled
+                          : theme.confirmButton,
+                      },
+                    ]}
+                    onPress={handleConfirm}
+                  >
+                    <Text
+                      style={[styles.btnText, { color: theme.confirmText }]}
+                    >
+                      {logoutMutation.isPending ? (
+                        <ActivityIndicator color={theme.confirmText} />
+                      ) : (
+                        "确定退出"
+                      )}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </Pressable>
+            </Animated.View>
+          </KeyboardAvoidingView>
+        </Pressable>
+      </Animated.View>
     </Modal>
   );
 };

@@ -9,7 +9,12 @@ import {
   ActivityIndicator,
   Dimensions,
 } from "react-native";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  SlideInDown,
+  SlideOutDown,
+} from "react-native-reanimated";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Controller, useForm } from "react-hook-form";
@@ -97,105 +102,111 @@ const AvatarUploadModal = ({
     <Modal
       statusBarTranslucent
       transparent
-      animationType="fade"
+      animationType="none"
       visible={visible}
       onRequestClose={handleClose}
     >
-      <Pressable
+      <Animated.View
+        entering={FadeIn.duration(200)}
+        exiting={FadeOut.duration(200)}
         style={[styles.overlay, { backgroundColor: theme.overlay }]}
-        onPress={handleClose}
       >
-        <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
-          <Animated.View
-            entering={SlideInDown.springify()
-              .damping(15)
-              .stiffness(120)
-              .duration(250)}
-            exiting={SlideOutDown.duration(200)}
-            style={[styles.content, { backgroundColor: theme.background }]}
-            onTouchStart={(e) => e.stopPropagation()}
-          >
-            <View
-              style={[
-                styles.dragHandle,
-                { backgroundColor: theme.inputPlaceholder + "4D" },
-              ]}
-            />
-
-            <View style={styles.header}>
-              <Text style={[styles.title, { color: theme.title }]}>
-                更换头像
-              </Text>
-              <Text
-                style={[styles.subtitle, { color: theme.inputPlaceholder }]}
-              >
-                选择一张新照片作为头像
-              </Text>
-            </View>
-
-            <View style={styles.inputWrapper}>
-              <Controller
-                control={control}
-                name={"image"}
-                render={({ field: { onChange, value } }) => (
-                  <ImagePicker
-                    borderRadius={20}
-                    disabled={uploadMutation.isPending}
-                    hasError={!!errors.image}
-                    height={SCREEN_WIDTH - 48}
-                    placeholderSubtitle="支持高质量图片，最大 10MB"
-                    placeholderTitle="点击上传照片"
-                    rePickText="重选"
-                    value={value}
-                    onChange={onChange}
-                  />
-                )}
-              />
-              {errors.image && (
-                <Text
-                  style={[styles.errorText, { color: theme.inputBorderError }]}
-                >
-                  {errors.image.message}
-                </Text>
-              )}
-            </View>
-
-            <View style={styles.footer}>
-              <TouchableOpacity
-                disabled={uploadMutation.isPending}
-                style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-                onPress={handleClose}
-              >
-                <Text style={[styles.btnText, { color: theme.cancelText }]}>
-                  取消
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                disabled={uploadMutation.isPending}
+        <Pressable style={[styles.overlay]} onPress={handleClose}>
+          <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
+            <Animated.View
+              entering={SlideInDown.springify()
+                .damping(15)
+                .stiffness(120)
+                .duration(250)}
+              exiting={SlideOutDown.duration(200)}
+              style={[styles.content, { backgroundColor: theme.background }]}
+              onTouchStart={(e) => e.stopPropagation()}
+            >
+              <View
                 style={[
-                  styles.btn,
-                  styles.confirmBtn,
-                  {
-                    backgroundColor: uploadMutation.isPending
-                      ? theme.buttonDisabled
-                      : theme.confirmButton,
-                  },
+                  styles.dragHandle,
+                  { backgroundColor: theme.inputPlaceholder + "4D" },
                 ]}
-                onPress={handleSubmit(onConfirm)}
-              >
-                <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                  {uploadMutation.isPending ? (
-                    <ActivityIndicator color={theme.confirmText} />
-                  ) : (
-                    "立即上传"
-                  )}
+              />
+
+              <View style={styles.header}>
+                <Text style={[styles.title, { color: theme.title }]}>
+                  更换头像
                 </Text>
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
-        </KeyboardAvoidingView>
-      </Pressable>
+                <Text
+                  style={[styles.subtitle, { color: theme.inputPlaceholder }]}
+                >
+                  选择一张新照片作为头像
+                </Text>
+              </View>
+
+              <View style={styles.inputWrapper}>
+                <Controller
+                  control={control}
+                  name={"image"}
+                  render={({ field: { onChange, value } }) => (
+                    <ImagePicker
+                      borderRadius={20}
+                      disabled={uploadMutation.isPending}
+                      hasError={!!errors.image}
+                      height={SCREEN_WIDTH - 48}
+                      placeholderSubtitle="支持高质量图片，最大 10MB"
+                      placeholderTitle="点击上传照片"
+                      rePickText="重选"
+                      value={value}
+                      onChange={onChange}
+                    />
+                  )}
+                />
+                {errors.image && (
+                  <Text
+                    style={[
+                      styles.errorText,
+                      { color: theme.inputBorderError },
+                    ]}
+                  >
+                    {errors.image.message}
+                  </Text>
+                )}
+              </View>
+
+              <View style={styles.footer}>
+                <TouchableOpacity
+                  disabled={uploadMutation.isPending}
+                  style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+                  onPress={handleClose}
+                >
+                  <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                    取消
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  disabled={uploadMutation.isPending}
+                  style={[
+                    styles.btn,
+                    styles.confirmBtn,
+                    {
+                      backgroundColor: uploadMutation.isPending
+                        ? theme.buttonDisabled
+                        : theme.confirmButton,
+                    },
+                  ]}
+                  onPress={handleSubmit(onConfirm)}
+                >
+                  <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                    {uploadMutation.isPending ? (
+                      <ActivityIndicator color={theme.confirmText} />
+                    ) : (
+                      "立即上传"
+                    )}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
+          </KeyboardAvoidingView>
+        </Pressable>
+      </Animated.View>
     </Modal>
   );
 };

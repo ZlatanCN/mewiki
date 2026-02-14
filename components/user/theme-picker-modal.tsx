@@ -7,7 +7,12 @@ import {
   View,
   useColorScheme,
 } from "react-native";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  SlideInDown,
+  SlideOutDown,
+} from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
@@ -52,96 +57,104 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
     <Modal
       statusBarTranslucent
       transparent
-      animationType="fade"
+      animationType="none"
       visible={visible}
       onRequestClose={onClose}
     >
-      <Pressable
+      <Animated.View
+        entering={FadeIn.duration(200)}
+        exiting={FadeOut.duration(200)}
         style={[styles.overlay, { backgroundColor: theme.overlay }]}
-        onPress={onClose}
       >
-        <KeyboardAvoidingView behavior="padding" style={styles.container}>
-          <Animated.View
-            entering={SlideInDown.springify()
-              .damping(15)
-              .stiffness(120)
-              .duration(250)}
-            exiting={SlideOutDown.duration(200)}
-          >
-            <Pressable
-              style={[styles.content, { backgroundColor: theme.background }]}
-              onPress={(e) => e.stopPropagation()}
+        <Pressable style={[styles.overlay]} onPress={onClose}>
+          <KeyboardAvoidingView behavior="padding" style={styles.container}>
+            <Animated.View
+              entering={SlideInDown.springify()
+                .damping(15)
+                .stiffness(120)
+                .duration(250)}
+              exiting={SlideOutDown.duration(200)}
             >
-              <View
-                style={[
-                  styles.dragHandle,
-                  { backgroundColor: theme.inputPlaceholder + "4D" },
-                ]}
-              />
-
-              <Text style={[styles.title, { color: theme.title }]}>外观</Text>
-
-              <View style={styles.optionsContainer}>
-                {THEME_OPTIONS.map((option, index) => {
-                  const isSelected = option.value === themePreference;
-
-                  return (
-                    <TouchableOpacity
-                      key={option.value}
-                      style={[
-                        styles.optionRow,
-                        index !== THEME_OPTIONS.length - 1 && {
-                          borderBottomWidth: StyleSheet.hairlineWidth,
-                          borderBottomColor: theme.inputPlaceholder + "33",
-                        },
-                      ]}
-                      onPress={() => handleSelect(option.value)}
-                    >
-                      <View style={styles.optionLeft}>
-                        <Ionicons
-                          color={isSelected ? theme.confirmButton : theme.title}
-                          name={option.icon}
-                          size={22}
-                        />
-                        <Text
-                          style={[
-                            styles.optionLabel,
-                            { color: theme.title },
-                            isSelected && { fontWeight: "700" },
-                          ]}
-                        >
-                          {option.label}
-                        </Text>
-                      </View>
-                      {isSelected && (
-                        <Ionicons
-                          color={theme.confirmButton}
-                          name="checkmark"
-                          size={22}
-                        />
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              <TouchableOpacity
-                style={[
-                  styles.doneButton,
-                  { backgroundColor: theme.confirmButton },
-                ]}
-                onPress={handleConfirm}
+              <Pressable
+                style={[styles.content, { backgroundColor: theme.background }]}
+                onPress={(e) => e.stopPropagation()}
               >
-                <Text
-                  style={[styles.doneButtonText, { color: theme.confirmText }]}
+                <View
+                  style={[
+                    styles.dragHandle,
+                    { backgroundColor: theme.inputPlaceholder + "4D" },
+                  ]}
+                />
+
+                <Text style={[styles.title, { color: theme.title }]}>外观</Text>
+
+                <View style={styles.optionsContainer}>
+                  {THEME_OPTIONS.map((option, index) => {
+                    const isSelected = option.value === themePreference;
+
+                    return (
+                      <TouchableOpacity
+                        key={option.value}
+                        style={[
+                          styles.optionRow,
+                          index !== THEME_OPTIONS.length - 1 && {
+                            borderBottomWidth: StyleSheet.hairlineWidth,
+                            borderBottomColor: theme.inputPlaceholder + "33",
+                          },
+                        ]}
+                        onPress={() => handleSelect(option.value)}
+                      >
+                        <View style={styles.optionLeft}>
+                          <Ionicons
+                            color={
+                              isSelected ? theme.confirmButton : theme.title
+                            }
+                            name={option.icon}
+                            size={22}
+                          />
+                          <Text
+                            style={[
+                              styles.optionLabel,
+                              { color: theme.title },
+                              isSelected && { fontWeight: "700" },
+                            ]}
+                          >
+                            {option.label}
+                          </Text>
+                        </View>
+                        {isSelected && (
+                          <Ionicons
+                            color={theme.confirmButton}
+                            name="checkmark"
+                            size={22}
+                          />
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                <TouchableOpacity
+                  style={[
+                    styles.doneButton,
+                    { backgroundColor: theme.confirmButton },
+                  ]}
+                  onPress={handleConfirm}
                 >
-                  完成
-                </Text>
-              </TouchableOpacity>
-            </Pressable>
-          </Animated.View>
-        </KeyboardAvoidingView>
-      </Pressable>
+                  <Text
+                    style={[
+                      styles.doneButtonText,
+                      { color: theme.confirmText },
+                    ]}
+                  >
+                    完成
+                  </Text>
+                </TouchableOpacity>
+              </Pressable>
+            </Animated.View>
+          </KeyboardAvoidingView>
+        </Pressable>
+      </Animated.View>
     </Modal>
   );
 };

@@ -11,7 +11,12 @@ import {
   ScrollView,
   Dimensions,
 } from "react-native";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  SlideInDown,
+  SlideOutDown,
+} from "react-native-reanimated";
 import { useState } from "react";
 import {
   notificationAsync,
@@ -92,154 +97,160 @@ const EditableAttribute = ({
       </TouchableOpacity>
 
       <Modal
-        animationType="fade"
+        animationType="none"
         hardwareAccelerated={true}
         statusBarTranslucent={true}
         transparent={true}
         visible={state.modalVisible}
         onRequestClose={closeModal}
       >
-        <Pressable
+        <Animated.View
+          entering={FadeIn.duration(200)}
+          exiting={FadeOut.duration(200)}
           style={[styles.overlay, { backgroundColor: colors.overlay }]}
-          onPress={closeModal}
         >
-          {/* 阻止点击内容区域关闭 Modal */}
-          <KeyboardAvoidingView behavior="padding" style={styles.container}>
-            <Animated.View
-              entering={SlideInDown.springify()
-                .damping(15)
-                .stiffness(120)
-                .duration(250)}
-              exiting={SlideOutDown.duration(200)}
-            >
-              <Pressable
-                style={[styles.modalContent, { backgroundColor: colors.card }]}
-                onPress={(e) => e.stopPropagation()}
+          <Pressable style={[styles.overlay]} onPress={closeModal}>
+            {/* 阻止点击内容区域关闭 Modal */}
+            <KeyboardAvoidingView behavior="padding" style={styles.container}>
+              <Animated.View
+                entering={SlideInDown.springify()
+                  .damping(15)
+                  .stiffness(120)
+                  .duration(250)}
+                exiting={SlideOutDown.duration(200)}
               >
-                <View style={styles.modalHeader}>
-                  <View
-                    style={[
-                      styles.indicator,
-                      { backgroundColor: colors.indicator },
-                    ]}
-                  />
-                  <Text style={[styles.modalTitle, { color: colors.text }]}>
-                    {config.title}
-                  </Text>
-                </View>
-
-                {/* 搜索框 UI */}
-                <View
+                <Pressable
                   style={[
-                    styles.searchContainer,
-                    { backgroundColor: colors.searchBg },
+                    styles.modalContent,
+                    { backgroundColor: colors.card },
                   ]}
+                  onPress={(e) => e.stopPropagation()}
                 >
-                  <Ionicons color={colors.subtitle} name="search" size={18} />
-                  <TextInput
-                    clearButtonMode="while-editing"
-                    enterKeyHint="done"
-                    placeholder={`搜索选项...`}
-                    placeholderTextColor={colors.subtitle}
-                    returnKeyType="done"
-                    style={[styles.searchInput, { color: colors.text }]}
-                    value={state.searchQuery}
-                    onChangeText={(text) =>
-                      setState((prev) => ({ ...prev, searchQuery: text }))
-                    }
-                  />
-                </View>
-
-                {/* 3. 核心修复：ScrollView 的布局与滑动 */}
-                <ScrollView
-                  contentContainerStyle={styles.scrollContent}
-                  keyboardShouldPersistTaps="handled"
-                  showsVerticalScrollIndicator={true}
-                  style={styles.scrollArea}
-                >
-                  <View style={styles.gridContainer}>
-                    {filteredOptions.map((opt: any) => {
-                      const isSelected = opt.value === value;
-
-                      return (
-                        <TouchableOpacity
-                          activeOpacity={0.7}
-                          key={String(opt.value)}
-                          style={[
-                            styles.gridItem,
-                            {
-                              backgroundColor: isSelected
-                                ? colors.selectedItemBg
-                                : colors.itemBg,
-                            },
-                            isSelected && {
-                              borderColor: colors.confirmButton,
-                              borderWidth: 1.5,
-                            },
-                          ]}
-                          onPress={() => handleSelect(opt.value)}
-                        >
-                          <Ionicons
-                            color={
-                              isSelected ? colors.confirmButton : colors.text
-                            }
-                            name={opt.icon}
-                            size={18}
-                          />
-                          <Text
-                            numberOfLines={1}
-                            style={[
-                              styles.optionText,
-                              { color: colors.text },
-                              isSelected && { fontWeight: "700" },
-                            ]}
-                          >
-                            {opt.label}
-                          </Text>
-                          {isSelected && (
-                            <Ionicons
-                              color={colors.confirmButton}
-                              name="checkmark-circle"
-                              size={16}
-                              style={styles.checkIcon}
-                            />
-                          )}
-                        </TouchableOpacity>
-                      );
-                    })}
-                    {/* 占位 View，确保奇数个时左对齐 */}
-                    {filteredOptions.length % 2 !== 0 && (
-                      <View style={styles.gridItemPlaceholder} />
-                    )}
+                  <View style={styles.modalHeader}>
+                    <View
+                      style={[
+                        styles.indicator,
+                        { backgroundColor: colors.indicator },
+                      ]}
+                    />
+                    <Text style={[styles.modalTitle, { color: colors.text }]}>
+                      {config.title}
+                    </Text>
                   </View>
 
-                  {filteredOptions.length === 0 && (
-                    <Text
-                      style={[styles.emptyText, { color: colors.subtitle }]}
-                    >
-                      未找到匹配的{config.title}
-                    </Text>
-                  )}
-                </ScrollView>
-
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  style={[
-                    styles.cancelBtn,
-                    { backgroundColor: colors.cancelBtnBg },
-                  ]}
-                  onPress={closeModal}
-                >
-                  <Text
-                    style={[styles.cancelBtnText, { color: colors.subtitle }]}
+                  {/* 搜索框 UI */}
+                  <View
+                    style={[
+                      styles.searchContainer,
+                      { backgroundColor: colors.searchBg },
+                    ]}
                   >
-                    取消
-                  </Text>
-                </TouchableOpacity>
-              </Pressable>
-            </Animated.View>
-          </KeyboardAvoidingView>
-        </Pressable>
+                    <Ionicons color={colors.subtitle} name="search" size={18} />
+                    <TextInput
+                      clearButtonMode="while-editing"
+                      enterKeyHint="done"
+                      placeholder={`搜索选项...`}
+                      placeholderTextColor={colors.subtitle}
+                      returnKeyType="done"
+                      style={[styles.searchInput, { color: colors.text }]}
+                      value={state.searchQuery}
+                      onChangeText={(text) =>
+                        setState((prev) => ({ ...prev, searchQuery: text }))
+                      }
+                    />
+                  </View>
+
+                  {/* 3. 核心修复：ScrollView 的布局与滑动 */}
+                  <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={true}
+                    style={styles.scrollArea}
+                  >
+                    <View style={styles.gridContainer}>
+                      {filteredOptions.map((opt: any) => {
+                        const isSelected = opt.value === value;
+
+                        return (
+                          <TouchableOpacity
+                            activeOpacity={0.7}
+                            key={String(opt.value)}
+                            style={[
+                              styles.gridItem,
+                              {
+                                backgroundColor: isSelected
+                                  ? colors.selectedItemBg
+                                  : colors.itemBg,
+                              },
+                              isSelected && {
+                                borderColor: colors.confirmButton,
+                                borderWidth: 1.5,
+                              },
+                            ]}
+                            onPress={() => handleSelect(opt.value)}
+                          >
+                            <Ionicons
+                              color={
+                                isSelected ? colors.confirmButton : colors.text
+                              }
+                              name={opt.icon}
+                              size={18}
+                            />
+                            <Text
+                              numberOfLines={1}
+                              style={[
+                                styles.optionText,
+                                { color: colors.text },
+                                isSelected && { fontWeight: "700" },
+                              ]}
+                            >
+                              {opt.label}
+                            </Text>
+                            {isSelected && (
+                              <Ionicons
+                                color={colors.confirmButton}
+                                name="checkmark-circle"
+                                size={16}
+                                style={styles.checkIcon}
+                              />
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                      {/* 占位 View，确保奇数个时左对齐 */}
+                      {filteredOptions.length % 2 !== 0 && (
+                        <View style={styles.gridItemPlaceholder} />
+                      )}
+                    </View>
+
+                    {filteredOptions.length === 0 && (
+                      <Text
+                        style={[styles.emptyText, { color: colors.subtitle }]}
+                      >
+                        未找到匹配的{config.title}
+                      </Text>
+                    )}
+                  </ScrollView>
+
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    style={[
+                      styles.cancelBtn,
+                      { backgroundColor: colors.cancelBtnBg },
+                    ]}
+                    onPress={closeModal}
+                  >
+                    <Text
+                      style={[styles.cancelBtnText, { color: colors.subtitle }]}
+                    >
+                      取消
+                    </Text>
+                  </TouchableOpacity>
+                </Pressable>
+              </Animated.View>
+            </KeyboardAvoidingView>
+          </Pressable>
+        </Animated.View>
       </Modal>
     </>
   );
