@@ -11,6 +11,7 @@ import {
   useColorScheme,
   View,
 } from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { LikeButton, useMessage } from "../ui";
 import { ReplyItem } from "./reply-item";
 import { UserWithStats } from "@/types/user";
@@ -110,7 +111,8 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
           />
         </View>
         {state.isExpanded && (
-          <View
+          <Animated.View
+            layout={LinearTransition.duration(300)}
             style={[
               styles.repliesContainer,
               { backgroundColor: theme.repliesBackground },
@@ -129,7 +131,7 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
                 />
               ))
             )}
-          </View>
+          </Animated.View>
         )}
       </View>
     </View>

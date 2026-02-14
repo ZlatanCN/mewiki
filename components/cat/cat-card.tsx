@@ -51,7 +51,7 @@ const CatCard = ({ cat }: CatCardProps) => {
       }}
       style={[styles.card, { backgroundColor: theme.card }]}
     >
-      <TouchableOpacity>
+      <TouchableOpacity activeOpacity={0.7}>
         <Image
           contentFit={"cover"}
           recyclingKey={cat.id}

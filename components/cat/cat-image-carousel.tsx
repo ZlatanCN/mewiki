@@ -4,7 +4,6 @@ import {
   View,
   Text,
   useColorScheme,
-  Animated,
 } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { NativeSyntheticEvent } from "react-native/Libraries/Types/CoreEventTypes";
@@ -12,6 +11,11 @@ import { NativeScrollEvent } from "react-native/Libraries/Components/ScrollView/
 import { Image } from "expo-image";
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from "react-native-reanimated";
 import { CatImage } from "@/types/cat";
 import { CAT_IMAGE_CAROUSEL_THEME } from "@/constants/theme";
 
@@ -25,11 +29,17 @@ const HIDE_DELAY = 3000;
 const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
   const colorScheme = useColorScheme();
   const flashListRef = useRef<FlashListRef<CatImage>>(null);
-  const opacity = useRef(new Animated.Value(1)).current;
+  const opacity = useSharedValue(1);
   const insets = useSafeAreaInsets();
   const timerRef = useRef<ReturnType<typeof setTimeout>>(null);
   const [state, setState] = useState({
     currentIndex: 0,
+  });
+  const animatedStyle = useAnimatedStyle(() => {
+    "worklet";
+    return {
+      opacity: opacity.value,
+    };
   });
 
   const theme =
@@ -42,11 +52,7 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: 200,
-      useNativeDriver: true,
-    }).start();
+    opacity.value = withTiming(1, { duration: 200 });
   };
 
   const handleMomentumScrollEnd = (
@@ -56,45 +62,29 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
     setState((prevState) => ({ ...prevState, currentIndex: newIndex }));
 
     // 立即显示
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: 200,
-      useNativeDriver: true,
-    }).start();
+    opacity.value = withTiming(1, { duration: 200 });
 
     // 清除旧计时器并开启新计时器
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 600,
-        useNativeDriver: true,
-      }).start();
+      opacity.value = withTiming(0, { duration: 600 });
     }, HIDE_DELAY);
   };
 
   useEffect(() => {
     // 立即显示
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: 200,
-      useNativeDriver: true,
-    }).start();
+    opacity.value = withTiming(1, { duration: 200 });
 
     // 清除旧计时器并开启新计时器
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 600,
-        useNativeDriver: true,
-      }).start();
+      opacity.value = withTiming(0, { duration: 600 });
     }, HIDE_DELAY);
 
     return () => {
       timerRef.current && clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [opacity]);
 
   if (!images || images.length === 0) {
     return null;
@@ -127,7 +117,7 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
 
       <Animated.View
         pointerEvents="none"
-        style={[styles.controlsLayer, { opacity }]}
+        style={[styles.controlsLayer, animatedStyle]}
       >
         {images.length > 1 && (
           <>

@@ -1,6 +1,5 @@
 import {
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   TouchableOpacity,
@@ -10,6 +9,7 @@ import {
   ActivityIndicator,
   Dimensions,
 } from "react-native";
+import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Controller, useForm } from "react-hook-form";
@@ -97,7 +97,7 @@ const AvatarUploadModal = ({
     <Modal
       statusBarTranslucent
       transparent
-      animationType="slide"
+      animationType="fade"
       visible={visible}
       onRequestClose={handleClose}
     >
@@ -105,13 +105,15 @@ const AvatarUploadModal = ({
         style={[styles.overlay, { backgroundColor: theme.overlay }]}
         onPress={handleClose}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.container}
-        >
-          <Pressable
+        <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
+          <Animated.View
+            entering={SlideInDown.springify()
+              .damping(15)
+              .stiffness(120)
+              .duration(250)}
+            exiting={SlideOutDown.duration(200)}
             style={[styles.content, { backgroundColor: theme.background }]}
-            onPress={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
           >
             <View
               style={[
@@ -191,7 +193,7 @@ const AvatarUploadModal = ({
                 </Text>
               </TouchableOpacity>
             </View>
-          </Pressable>
+          </Animated.View>
         </KeyboardAvoidingView>
       </Pressable>
     </Modal>

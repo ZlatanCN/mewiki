@@ -2,10 +2,15 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
-  View,
   useColorScheme,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, {
+  useSharedValue,
+  withSpring,
+  useAnimatedStyle,
+} from "react-native-reanimated";
+import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { LIKE_BUTTON_THEME } from "@/constants/theme";
 
 type LikeButtonProps = {
@@ -17,23 +22,39 @@ type LikeButtonProps = {
 
 const LikeButton = ({ liked, count, onToggle, size = 16 }: LikeButtonProps) => {
   const colorScheme = useColorScheme();
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
 
   const theme =
     colorScheme === "dark" ? LIKE_BUTTON_THEME.dark : LIKE_BUTTON_THEME.light;
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.8, { damping: 15, stiffness: 400 });
+  };
+
+  const handlePressOut = async () => {
+    // 确保回到原始大小
+    scale.value = withSpring(1, { damping: 15, stiffness: 400 });
+    await notificationAsync(NotificationFeedbackType.Success);
+    onToggle();
+  };
 
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       style={styles.container}
-      onPress={onToggle}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
     >
-      <View style={styles.iconContainer}>
+      <Animated.View style={[styles.iconContainer, animatedStyle]}>
         <Ionicons
           color={liked ? theme.heart : theme.inactive}
           name={liked ? "heart" : "heart-outline"}
           size={size}
         />
-      </View>
+      </Animated.View>
       <Text
         style={[
           styles.countText,

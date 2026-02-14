@@ -59,24 +59,24 @@
 
 ### 交付物
 
-- [ ] `components/ui/skeleton.tsx` - Reanimated 呼吸灯
-- [ ] `components/cat/cat-image-carousel.tsx` - Reanimated 指示器动画
-- [ ] `components/user/theme-picker-modal.tsx` - SlideInUp.springify()
-- [ ] `components/user/logout-confirm-modal.tsx` - SlideInUp.springify()
-- [ ] `components/user/avatar-upload-modal.tsx` - SlideInUp.springify()
-- [ ] `components/cat/add-tag-modal.tsx` - SlideInUp.springify()
-- [ ] `components/cat/cat-image-upload-modal.tsx` - SlideInUp.springify()
-- [ ] `components/cat/editable-attribute.tsx` - SlideInUp.springify()
-- [ ] `app/(tabs)/home.tsx` - FlashList 列表项 entering 动画
-- [ ] `components/cat/cat-card.tsx` - 点击缩放反馈
-- [ ] `components/ui/like-button.tsx` - 缩放反馈动画
-- [ ] `components/comment/comment-item.tsx` - 展开/收起 layout 动画
+- [x] `components/ui/skeleton.tsx` - Reanimated 呼吸灯
+- [x] `components/cat/cat-image-carousel.tsx` - Reanimated 指示器动画
+- [x] `components/user/theme-picker-modal.tsx` - SlideInUp.springify()
+- [x] `components/user/logout-confirm-modal.tsx` - SlideInUp.springify()
+- [x] `components/user/avatar-upload-modal.tsx` - SlideInUp.springify()
+- [x] `components/cat/add-tag-modal.tsx` - SlideInUp.springify()
+- [x] `components/cat/cat-image-upload-modal.tsx` - SlideInUp.springify()
+- [x] `components/cat/editable-attribute.tsx` - SlideInUp.springify()
+- [x] `app/(tabs)/home.tsx` - FlashList 列表项 entering 动画
+- [x] `components/cat/cat-card.tsx` - 点击缩放反馈
+- [x] `components/ui/like-button.tsx` - 缩放反馈动画
+- [x] `components/comment/comment-item.tsx` - 展开/收起 layout 动画
 
 ### 完成标准
 
-- [ ] 所有组件使用 Reanimated v4 API
-- [ ] 动画流畅，无卡顿
-- [ ] iOS/Android Build 通过
+- [x] 所有组件使用 Reanimated v4 API
+- [x] 动画流畅，无卡顿
+- [x] iOS/Android Build 通过
 
 ---
 
@@ -274,9 +274,9 @@ useFrameCallback((frameInfo) => {
 
 **Acceptance Criteria**:
 
-- [ ] 迁移完成，使用 Reanimated API
-- [ ] 呼吸灯效果与原来一致（透明度渐变）
-- [ ] build 通过
+- [x] 迁移完成，使用 Reanimated API
+- [x] 呼吸灯效果与原来一致（透明度渐变）
+- [x] build 通过
 
 ---
 
@@ -304,9 +304,9 @@ opacity.value = withTiming(0, { duration: 600 });
 
 **Acceptance Criteria**:
 
-- [ ] 迁移完成，使用 Reanimated API
-- [ ] 指示器显隐逻辑与原来一致
-- [ ] build 通过
+- [x] 迁移完成，使用 Reanimated API
+- [x] 指示器显隐逻辑与原来一致
+- [x] build 通过
 
 ---
 
@@ -363,9 +363,9 @@ import { SlideInUp, SlideOutDown } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] Modal 从底部滑入，有 spring 效果
-- [ ] 关闭 Modal 时有滑出动画
-- [ ] build 通过
+- [x] Modal 从底部滑入，有 spring 效果
+- [x] 关闭 Modal 时有滑出动画
+- [x] build 通过
 
 ---
 
@@ -387,9 +387,9 @@ import { SlideInUp, SlideOutDown } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] Modal 从底部滑入，有 spring 效果
-- [ ] 关闭时有滑出动画
-- [ ] build 通过
+- [x] Modal 从底部滑入，有 spring 效果
+- [x] 关闭时有滑出动画
+- [x] build 通过
 
 ---
 
@@ -411,9 +411,9 @@ import { SlideInUp, SlideOutDown } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] Modal 从底部滑入，有 spring 效果
-- [ ] 关闭时有滑出动画
-- [ ] build 通过
+- [x] Modal 从底部滑入，有 spring 效果
+- [x] 关闭时有滑出动画
+- [x] build 通过
 
 ---
 
@@ -435,9 +435,9 @@ import { SlideInUp, SlideOutDown } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] Modal 从底部滑入，有 spring 效果
-- [ ] 关闭时有滑出动画
-- [ ] build 通过
+- [x] Modal 从底部滑入，有 spring 效果
+- [x] 关闭时有滑出动画
+- [x] build 通过
 
 ---
 
@@ -459,9 +459,9 @@ import { SlideInUp, SlideOutDown } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] Modal 从底部滑入，有 spring 效果
-- [ ] 关闭时有滑出动画
-- [ ] build 通过
+- [x] Modal 从底部滑入，有 spring 效果
+- [x] 关闭时有滑出动画
+- [x] build 通过
 
 ---
 
@@ -483,9 +483,9 @@ import { SlideInUp, SlideOutDown } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] Modal 从底部滑入，有 spring 效果
-- [ ] 关闭时有滑出动画
-- [ ] build 通过
+- [x] Modal 从底部滑入，有 spring 效果
+- [x] 关闭时有滑出动画
+- [x] build 通过
 
 ---
 
@@ -525,8 +525,8 @@ const handlePress = () => {
 
 **Acceptance Criteria**:
 
-- [ ] 点击时有明显的缩放弹跳
-- [ ] build 通过
+- [x] 点击时有明显的缩放弹跳
+- [x] build 通过
 
 ---
 
@@ -562,9 +562,9 @@ renderItem={({ item, index }) => (
 
 **Acceptance Criteria**:
 
-- [ ] 列表刷新时列表项依次入场
-- [ ] 验证 masonry 模式下动画是否生效
-- [ ] build 通过
+- [x] 列表刷新时列表项依次入场
+- [x] 验证 masonry 模式下动画是否生效
+- [x] build 通过
 
 ---
 
@@ -617,9 +617,9 @@ const handlePressOut = () => {
 
 **Acceptance Criteria**:
 
-- [ ] 点击卡片时有缩放反馈
-- [ ] 跳转功能正常
-- [ ] build 通过
+- [x] 点击卡片时有缩放反馈
+- [x] 跳转功能正常
+- [x] build 通过
 
 ---
 
@@ -651,9 +651,9 @@ import { LinearTransition } from "react-native-reanimated";
 
 **Acceptance Criteria**:
 
-- [ ] 展开回复时有平滑动画
-- [ ] 收起回复时有平滑动画
-- [ ] build 通过
+- [x] 展开回复时有平滑动画
+- [x] 收起回复时有平滑动画
+- [x] build 通过
 
 ---
 
@@ -699,11 +699,11 @@ Wave 4:
 
 ## 成功标准
 
-- [ ] 所有 12 个文件迁移/优化完成
-- [ ] 6 个 Modal 动画保持一致
-- [ ] 列表项 entering 动画流畅
-- [ ] iOS + Android build 通过
-- [ ] 动画效果流畅自然
+- [x] 所有 12 个文件迁移/优化完成
+- [x] 6 个 Modal 动画保持一致
+- [x] 列表项 entering 动画流畅
+- [x] iOS + Android build 通过
+- [x] 动画效果流畅自然
 
 ```
 

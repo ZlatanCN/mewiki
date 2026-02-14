@@ -1,5 +1,10 @@
-import React, { useEffect, useRef } from "react";
-import { Animated, useColorScheme, ViewStyle } from "react-native";
+import { useColorScheme } from "react-native";
+import type { ViewStyle } from "react-native";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  useFrameCallback,
+} from "react-native-reanimated";
 import { SKELETON_THEME } from "@/constants/theme";
 
 type SkeletonProps = {
@@ -16,28 +21,21 @@ const Skeleton = ({
   style,
 }: SkeletonProps) => {
   const colorScheme = useColorScheme();
-  const opacity = useRef(new Animated.Value(0.3)).current;
+  const opacity = useSharedValue(0.25);
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
 
   const theme =
     colorScheme === "dark" ? SKELETON_THEME.dark : SKELETON_THEME.light;
 
-  useEffect(() => {
-    // 呼吸灯动画：循环 0.3 到 0.7 的透明度
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 0.6,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.25,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-      ]),
-    ).start();
-  }, [opacity]);
+  useFrameCallback((frameInfo) => {
+    "worklet";
+    const t = frameInfo.timestamp;
+    const phase = (t % 1000) / 1000;
+    // 0.25 到 0.6 振荡
+    opacity.value = 0.25 + Math.abs(phase * 2 - 1) * 0.35;
+  });
 
   return (
     <Animated.View
@@ -46,9 +44,9 @@ const Skeleton = ({
           width: width,
           height: height,
           borderRadius,
-          opacity,
           backgroundColor: theme.background,
         },
+        animatedStyle,
         style,
       ]}
     />
