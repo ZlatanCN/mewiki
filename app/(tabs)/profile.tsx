@@ -2,7 +2,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Alert,
   ScrollView,
   useColorScheme,
   TouchableOpacity,
@@ -10,27 +9,29 @@ import {
 import { useState } from "react";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { AvatarUploadModal } from "@/components/user";
-import { useLogout } from "@/hooks/auth/use-logout";
+import {
+  AvatarUploadModal,
+  LogoutConfirmModal,
+  ThemePickerModal,
+} from "@/components/user";
+import { useThemeStore } from "@/stores";
 import { PROFILE_THEME } from "@/constants/theme";
 import { MenuItem } from "@/components/ui";
 import { useUser } from "@/hooks/user";
 
 const ProfilePage = () => {
-  const { mutate: logout } = useLogout();
   const { data: user } = useUser();
   const colorScheme = useColorScheme();
+  const theme = useThemeStore((state) => state.theme);
+  const [state, setState] = useState({
+    isAvatarModalVisible: false,
+    isThemeModalVisible: false,
+    isLogoutModalVisible: false,
+  });
+
+  const themeLabelMap = { system: "系统", light: "浅色", dark: "深色" };
   const colors =
     colorScheme === "dark" ? PROFILE_THEME.dark : PROFILE_THEME.light;
-
-  const [isModalVisible, setIsModalVisible] = useState(false);
-
-  const handleLogout = () => {
-    Alert.alert("退出登录", "确定要退出登录吗？", [
-      { text: "取消", style: "cancel" },
-      { text: "确定", onPress: () => logout() },
-    ]);
-  };
 
   return (
     <ScrollView
@@ -57,7 +58,12 @@ const ProfilePage = () => {
                 backgroundColor: colors.avatarBg,
               },
             ]}
-            onPress={() => setIsModalVisible(true)}
+            onPress={() =>
+              setState((prevState) => ({
+                ...prevState,
+                isAvatarModalVisible: true,
+              }))
+            }
           >
             {user?.avatar_url ? (
               <Image
@@ -92,11 +98,30 @@ const ProfilePage = () => {
 
       <View style={styles.section}>
         <MenuItem
+          icon="color-palette"
+          subtitle={themeLabelMap[theme]}
+          title="外观"
+          onPress={() =>
+            setState((prevState) => ({
+              ...prevState,
+              isThemeModalVisible: true,
+            }))
+          }
+        />
+      </View>
+
+      <View style={styles.section}>
+        <MenuItem
           destructive
           isLast
           icon="log-out"
           title="退出登录"
-          onPress={handleLogout}
+          onPress={() =>
+            setState((prevState) => ({
+              ...prevState,
+              isLogoutModalVisible: true,
+            }))
+          }
         />
       </View>
 
@@ -110,8 +135,31 @@ const ProfilePage = () => {
 
       <AvatarUploadModal
         defaultAvatarUrl={user?.avatar_url}
-        visible={isModalVisible}
-        onClose={() => setIsModalVisible(false)}
+        visible={state.isAvatarModalVisible}
+        onClose={() =>
+          setState((prevState) => ({
+            ...prevState,
+            isAvatarModalVisible: false,
+          }))
+        }
+      />
+      <LogoutConfirmModal
+        visible={state.isLogoutModalVisible}
+        onClose={() =>
+          setState((prevState) => ({
+            ...prevState,
+            isLogoutModalVisible: false,
+          }))
+        }
+      />
+      <ThemePickerModal
+        visible={state.isThemeModalVisible}
+        onClose={() =>
+          setState((prevState) => ({
+            ...prevState,
+            isThemeModalVisible: false,
+          }))
+        }
       />
     </ScrollView>
   );
@@ -127,7 +175,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 60,
     borderWidth: 8,
-    elevation: 4,
+
     height: 120,
     justifyContent: "center",
     width: 120,
@@ -139,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 15,
     bottom: 0,
-    elevation: 6,
+
     height: 30,
     justifyContent: "center",
     position: "absolute",
@@ -158,24 +206,18 @@ const styles = StyleSheet.create({
   profileCard: {
     alignItems: "center",
     borderRadius: 32,
-    elevation: 8,
+
     paddingVertical: 44,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.08,
-    shadowRadius: 30,
   },
   scrollContent: {
     paddingBottom: 60,
   },
   section: {
     borderRadius: 24,
-    elevation: 4,
+
     marginHorizontal: 20,
     marginTop: 24,
     overflow: "hidden",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.05,
-    shadowRadius: 18,
   },
   subtitle: {
     fontSize: 14,

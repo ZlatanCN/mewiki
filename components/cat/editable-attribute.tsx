@@ -227,129 +227,109 @@ const EditableAttribute = ({
 };
 
 const styles = StyleSheet.create({
-  // --- 外部 Chip 样式 ---
-  chip: {
-    flexDirection: "row",
+  cancelBtn: {
     alignItems: "center",
+    borderRadius: 18,
+    marginTop: 12,
+    padding: 16,
+  },
+  cancelBtnText: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  checkIcon: {
+    marginLeft: "auto",
+  },
+  chip: {
+    alignItems: "center",
+    borderRadius: 10,
+    flexDirection: "row",
+    gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
-    gap: 6,
   },
   chipText: {
     fontSize: 13,
     fontWeight: "600",
   },
+  emptyText: {
+    fontSize: 14,
+    marginTop: 60,
+    textAlign: "center",
+  },
+  gridContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+  },
 
-  // --- Modal 基础布局 ---
-  overlay: {
-    flex: 1,
-    justifyContent: "flex-end",
+  gridItem: {
+    alignItems: "center",
+    borderColor: "transparent",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 18,
+    width: "48.5%",
+  },
+  gridItemPlaceholder: {
+    width: "48.5%",
+  },
+  indicator: {
+    borderRadius: 2.5,
+    height: 5,
+    marginBottom: 12,
+    width: 40,
   },
   modalContent: {
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
+    maxHeight: SCREEN_HEIGHT * 0.85,
+    minHeight: SCREEN_HEIGHT * 0.55,
+    paddingBottom: 24,
     paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 24,
-    // 限制 Modal 最大高度，防止冲出屏幕
-    maxHeight: SCREEN_HEIGHT * 0.85,
-    // 核心修复：确保 Modal 展开时有一个舒适的基础高度
-    minHeight: SCREEN_HEIGHT * 0.55,
   },
   modalHeader: {
     alignItems: "center",
     marginBottom: 16,
   },
-  indicator: {
-    width: 40,
-    height: 5,
-    borderRadius: 2.5,
-    marginBottom: 12,
-  },
   modalTitle: {
     fontSize: 18,
     fontWeight: "700",
   },
-
-  // --- 搜索框 UI ---
+  optionText: {
+    flex: 1,
+    fontSize: 15,
+    marginRight: 2,
+  },
+  overlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  scrollArea: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingVertical: 4,
+  },
   searchContainer: {
-    flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 14,
     borderRadius: 14,
+    flexDirection: "row",
+    gap: 10,
     height: 48,
     marginBottom: 16,
-    gap: 10,
+    paddingHorizontal: 14,
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
     height: "100%",
-  },
-
-  // --- 核心滚动区域修复 ---
-  scrollArea: {
-    // 强制占据剩余所有垂直空间
-    flex: 1,
-  },
-  scrollContent: {
-    // 允许内部内容撑开，并保持底部间距
-    flexGrow: 1,
-    paddingVertical: 4,
-  },
-
-  // --- 网格布局控制 ---
-  gridContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    // 左右对齐，中间留空
-    justifyContent: "space-between",
-  },
-  gridItem: {
-    // 使用 48.5% 确保一行两个，并留出微小间隙
-    width: "48.5%",
-    flexDirection: "row",
-    alignItems: "center",
-    // 增加垂直高度，让点击区域更舒适
-    paddingVertical: 18,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1.5,
-    borderColor: "transparent",
-    gap: 8,
-  },
-  gridItemPlaceholder: {
-    width: "48.5%",
-  },
-
-  // --- 选项内部元素 ---
-  optionText: {
-    fontSize: 15,
-    flex: 1,
-    marginRight: 2,
-  },
-  checkIcon: {
-    // 将对号推至最右侧
-    marginLeft: "auto",
-  },
-  emptyText: {
-    textAlign: "center",
-    marginTop: 60,
-    fontSize: 14,
-  },
-
-  // --- 底部取消按钮 ---
-  cancelBtn: {
-    marginTop: 12,
-    padding: 16,
-    borderRadius: 18,
-    alignItems: "center",
-  },
-  cancelBtnText: {
-    fontSize: 16,
-    fontWeight: "700",
   },
 });
 

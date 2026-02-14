@@ -11,6 +11,7 @@ import { MENU_ITEM_THEME, PROFILE_THEME } from "@/constants/theme";
 type MenuItemProps = {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
+  subtitle?: string;
   isLast?: boolean;
   destructive?: boolean;
   onPress: () => void;
@@ -22,6 +23,7 @@ const MenuItem = ({
   isLast = false,
   onPress,
   title,
+  subtitle,
 }: MenuItemProps) => {
   const colorScheme = useColorScheme();
 
@@ -50,14 +52,21 @@ const MenuItem = ({
           />
         </View>
 
-        <Text
-          style={[
-            styles.title,
-            { color: destructive ? colors.logout : colors.title },
-          ]}
-        >
-          {title}
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles.title,
+              { color: destructive ? colors.logout : colors.title },
+            ]}
+          >
+            {title}
+          </Text>
+          {subtitle && (
+            <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+              {subtitle}
+            </Text>
+          )}
+        </View>
       </View>
 
       <Ionicons
@@ -85,6 +94,12 @@ const styles = StyleSheet.create({
   leftSection: {
     alignItems: "center",
     flexDirection: "row",
+  },
+  subtitle: {
+    fontSize: 13,
+    fontWeight: "400",
+    marginLeft: 16,
+    marginTop: 2,
   },
   title: {
     fontSize: 16,

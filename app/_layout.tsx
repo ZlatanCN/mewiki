@@ -6,10 +6,12 @@ import { MessageProvider } from "@/components/ui";
 import { queryClient } from "@/lib/react-query";
 import { useTanstackQueryManager } from "@/hooks";
 import { useAuthListener } from "@/hooks/auth";
+import { useThemeListener } from "@/hooks/user";
 
 const AppRoot = () => {
   useTanstackQueryManager();
   useAuthListener();
+  useThemeListener();
 
   return (
     <>
