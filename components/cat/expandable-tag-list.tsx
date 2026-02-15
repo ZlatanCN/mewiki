@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { CAT_DETAIL_THEME, EXPANDABLE_TAG_LIST_THEME } from "@/constants/theme";
+import { EXPANDABLE_TAG_LIST_THEME } from "@/constants/theme";
 
 type ExpandableTagListProps = {
   children: ReactNode;
@@ -35,7 +35,7 @@ const ExpandableTagList = ({
   const theme =
     colorScheme === "dark"
       ? EXPANDABLE_TAG_LIST_THEME.dark
-      : CAT_DETAIL_THEME.light;
+      : EXPANDABLE_TAG_LIST_THEME.light;
   const maxHeight = maxRows * ESTIMATED_ROW_HEIGHT;
 
   const onContentLayout = (e: LayoutChangeEvent) => {

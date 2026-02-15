@@ -327,12 +327,14 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- =============================================
--- 4. 获取评论列表 (get_comments_with_stats) - 深度优化
+-- 获取评论列表 (get_comments_with_stats) - 支持分页
 -- =============================================
-DROP FUNCTION IF EXISTS get_comments_with_stats(UUID, UUID);
+DROP FUNCTION IF EXISTS get_comments_with_stats(UUID, UUID, INT, INT);
 CREATE OR REPLACE FUNCTION get_comments_with_stats(
     p_cat_id UUID DEFAULT NULL,
-    p_root_comment_id UUID DEFAULT NULL
+    p_root_comment_id UUID DEFAULT NULL,
+    p_limit INT DEFAULT 20,
+    p_offset INT DEFAULT 0
 )
 RETURNS TABLE (
     id UUID,
@@ -357,7 +359,7 @@ BEGIN
         jsonb_build_object('id', u.id, 'name', u.name, 'avatar_url', u.avatar_url),
         c.parent_id,
         c.root_comment_id,
-        -- ✨ 实时统计点赞
+        -- 实时统计点赞
         (SELECT COUNT(*) FROM public.comment_likes cl WHERE cl.comment_id = c.id)::BIGINT,
         EXISTS (
             SELECT 1 FROM public.comment_likes cl
@@ -369,7 +371,7 @@ BEGIN
             JOIN public.users pu ON pc.user_id = pu.id
             WHERE pc.id = c.parent_id
         ),
-        -- ✨ 实时统计子回复
+        -- 实时统计子回复
         (SELECT COUNT(*) FROM public.comments rc WHERE rc.root_comment_id = c.id)::BIGINT
     FROM public.comments c
     LEFT JOIN public.users u ON c.user_id = u.id
@@ -379,7 +381,8 @@ BEGIN
         (p_root_comment_id IS NOT NULL AND c.root_comment_id = p_root_comment_id)
     ORDER BY
         (p_root_comment_id IS NULL) DESC, -- 顶级评论排序逻辑
-        c.created_at DESC;
+        c.created_at DESC
+    LIMIT p_limit OFFSET p_offset;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 

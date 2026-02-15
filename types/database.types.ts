@@ -649,22 +649,44 @@ export type Database = {
           updated_at: string;
         }[];
       };
-      get_comments_with_stats: {
-        Args: { p_cat_id?: string; p_root_comment_id?: string };
-        Returns: {
-          content: string;
-          created_at: string;
-          id: string;
-          is_liked: boolean;
-          likes_count: number;
-          parent_id: string;
-          reply_count: number;
-          reply_to_user: Json;
-          root_comment_id: string;
-          user_id: string;
-          user_info: Json;
-        }[];
-      };
+      get_comments_with_stats:
+        | {
+            Args: { p_cat_id?: string; p_root_comment_id?: string };
+            Returns: {
+              content: string;
+              created_at: string;
+              id: string;
+              is_liked: boolean;
+              likes_count: number;
+              parent_id: string;
+              reply_count: number;
+              reply_to_user: Json;
+              root_comment_id: string;
+              user_id: string;
+              user_info: Json;
+            }[];
+          }
+        | {
+            Args: {
+              p_cat_id?: string;
+              p_limit?: number;
+              p_offset?: number;
+              p_root_comment_id?: string;
+            };
+            Returns: {
+              content: string;
+              created_at: string;
+              id: string;
+              is_liked: boolean;
+              likes_count: number;
+              parent_id: string;
+              reply_count: number;
+              reply_to_user: Json;
+              root_comment_id: string;
+              user_id: string;
+              user_info: Json;
+            }[];
+          };
       get_current_user_profile: {
         Args: never;
         Returns: {

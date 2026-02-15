@@ -51,7 +51,7 @@ const AvatarUploadModal = ({
       ? {
           image: {
             uri: defaultAvatarUrl,
-            type: "image/jpeg",
+            type: "image/webp",
             size: 0,
             width: 512,
             height: 512,
