@@ -23,6 +23,7 @@ const useUpdateCat = (catId: string, options: UseUpdateCatOptions = {}) => {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: ["cat", catId] }),
         queryClient.cancelQueries({ queryKey: ["cats"] }),
+        queryClient.cancelQueries({ queryKey: ["cat", catId, "auditLogs"] }),
       ]);
 
       // 2. 备份当前数据
@@ -77,6 +78,9 @@ const useUpdateCat = (catId: string, options: UseUpdateCatOptions = {}) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["cat", catId] }),
         queryClient.invalidateQueries({ queryKey: ["cats"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["cat", catId, "auditLogs"],
+        }),
       ]);
       onSettled?.();
     },

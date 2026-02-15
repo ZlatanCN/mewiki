@@ -20,6 +20,7 @@ const useAddTag = (catId: string) => {
           tags: [...currentTags, newTag],
         };
       });
+      queryClient.invalidateQueries({ queryKey: ["cat", catId, "auditLogs"] });
     },
   });
 };

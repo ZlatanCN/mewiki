@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { getCatAuditLogs } from "@/services/cats";
 import { AuditLog } from "@/types/audit";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 5;
 
 const useCatAuditLogs = (catId: string) => {
   return useInfiniteQuery<AuditLog[]>({

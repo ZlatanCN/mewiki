@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flexDirection: "row",
-    paddingHorizontal: 16,
   },
   content: {
     borderRadius: 12,

@@ -19,6 +19,9 @@ const useDeleteCatTag = (catId: string) => {
     onMutate: async (variables) => {
       // 1. 取消正在进行的重新获取
       await queryClient.cancelQueries({ queryKey: ["cat", catId] });
+      await queryClient.cancelQueries({
+        queryKey: ["cat", catId, "auditLogs"],
+      });
 
       // 2. 保存之前的值用于回滚
       const previousCat = queryClient.getQueryData<CatWithStats>([
@@ -52,6 +55,7 @@ const useDeleteCatTag = (catId: string) => {
     onSettled: () => {
       // 重新获取确保同步
       queryClient.invalidateQueries({ queryKey: ["cat", catId] });
+      queryClient.invalidateQueries({ queryKey: ["cat", catId, "auditLogs"] });
     },
   });
 };

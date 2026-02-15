@@ -101,8 +101,7 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   sectionHeader: {
-    paddingBottom: 8,
-
+    paddingBottom: 20,
     paddingTop: 12,
   },
   sectionTitle: {
