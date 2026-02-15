@@ -1,17 +1,30 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { CommentWithStats } from "@/types/comment";
 import { getComments } from "@/services/comments";
 
+const PAGE_SIZE = 20;
+
 const useComments = (catId: string | null) => {
-  return useQuery({
+  return useInfiniteQuery<CommentWithStats[]>({
     queryKey: ["comments", catId],
-    queryFn: async (): Promise<CommentWithStats[]> => {
+    queryFn: ({ pageParam = 0 }) => {
       if (!catId) return [];
-      return getComments(catId);
+      return getComments(catId, {
+        limit: PAGE_SIZE,
+        offset: (pageParam as number) * PAGE_SIZE,
+      });
+    },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      // 如果最后一页返回的数据量小于 PAGE_SIZE，说明没有更多数据了
+      if (lastPage.length < PAGE_SIZE) {
+        return undefined;
+      }
+      // 否则，下一页的索引就是当前已加载的页面总数
+      return allPages.length;
     },
     enabled: !!catId,
-    // 建议：评论不需要频繁重新获取，除非手动刷新
-    staleTime: 1000 * 60 * 2, // 2分钟内认为是“新鲜”的
+    staleTime: 1000 * 60 * 2,
   });
 };
 

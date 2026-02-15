@@ -156,7 +156,7 @@ const CAT_IMAGE_CAROUSEL_THEME = {
 
 const COMMENT_ITEM_THEME = {
   light: {
-    repliesBackground: "#F2F4F7",
+    repliesBackground: "#F0EBE5",
     replyUserName: "#1A2B48",
     time: "#999999",
     actionText: "#636E72",
@@ -743,6 +743,88 @@ const LOGOUT_CONFIRM_MODAL_THEME = {
   },
 } as const;
 
+const ANIMATED_SEGMENTED_CONTROL_THEME = {
+  light: {
+    background: "#F0EBE5",
+    border: "#F1E1D5",
+    thumbBackground: "#ffffff",
+    text: "#636E72",
+    textActive: "#1A2B48",
+    shadow: "rgba(26, 43, 72, 0.15)",
+  },
+  dark: {
+    background: "#253552",
+    border: "#2D3E5E",
+    thumbBackground: "#1A2B48",
+    text: "#A0A0A0",
+    textActive: "#F2F4F7",
+    shadow: "rgba(0, 0, 0, 0.3)",
+  },
+} as const;
+
+const AUDIT_LOG_ITEM_THEME = {
+  light: {
+    card: "#ffffff",
+    border: "#F1E1D5",
+    title: "#1A2B48",
+    subtitle: "#636E72",
+    time: "#999999",
+    line: "#F1E1D5",
+    dot: "#F7A8B8",
+    icon: "#F7A8B8",
+    iconBg: "rgba(247, 168, 184, 0.1)",
+    dotCreate: "#22C55E",
+    dotUpdate: "#3B82F6",
+    dotDelete: "#EF4444",
+  },
+  dark: {
+    card: "#1A2B48",
+    border: "#2D3E5E",
+    title: "#F2F4F7",
+    subtitle: "#A0A0A0",
+    time: "#A0A0A0",
+    line: "#2D3E5E",
+    dot: "#F7A8B8",
+    icon: "#F7A8B8",
+    iconBg: "rgba(247, 168, 184, 0.15)",
+    dotCreate: "#22C55E",
+    dotUpdate: "#3B82F6",
+    dotDelete: "#EF4444",
+  },
+} as const;
+
+const CAT_COMMENTS_SECTION_THEME = {
+  light: {
+    title: "#1A2B48",
+    subtitle: "#636E72",
+    emptyText: "#999999",
+    divider: "#F1E1D5",
+  },
+  dark: {
+    title: "#F2F4F7",
+    subtitle: "#A0A0A0",
+    emptyText: "#A0A0A0",
+    divider: "#2D3E5E",
+  },
+} as const;
+
+const CAT_AUDIT_SECTION_THEME = {
+  light: {
+    title: "#1A2B48",
+    subtitle: "#636E72",
+    emptyText: "#999999",
+    divider: "#F1E1D5",
+    loading: "#F7A8B8",
+  },
+  dark: {
+    title: "#F2F4F7",
+    subtitle: "#A0A0A0",
+    emptyText: "#A0A0A0",
+    divider: "#2D3E5E",
+    loading: "#F7A8B8",
+  },
+} as const;
+
 export {
   LOGIN_THEME,
   REGISTER_THEME,
@@ -773,4 +855,8 @@ export {
   UPLOAD_AVATAR_MODAL_THEME,
   THEME_PICKER_MODAL_THEME,
   LOGOUT_CONFIRM_MODAL_THEME,
+  ANIMATED_SEGMENTED_CONTROL_THEME,
+  AUDIT_LOG_ITEM_THEME,
+  CAT_COMMENTS_SECTION_THEME,
+  CAT_AUDIT_SECTION_THEME,
 };

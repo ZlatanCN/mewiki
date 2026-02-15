@@ -1,8 +1,13 @@
 import { supabase } from "@/lib/supabase";
 
-const getComments = async (catId: string) => {
+const getComments = async (
+  catId: string,
+  options?: { limit?: number; offset?: number },
+) => {
   const { data, error } = await supabase.rpc("get_comments_with_stats", {
     p_cat_id: catId,
+    p_limit: options?.limit ?? 20,
+    p_offset: options?.offset ?? 0,
   });
 
   if (error) {
@@ -12,16 +17,21 @@ const getComments = async (catId: string) => {
   return data;
 };
 
-const getReplies = async (rootCommentId: string) => {
+const getReplies = async (
+  rootCommentId: string,
+  options?: { limit?: number; offset?: number },
+) => {
   const { data, error } = await supabase.rpc("get_comments_with_stats", {
     p_root_comment_id: rootCommentId,
+    p_limit: options?.limit ?? 20,
+    p_offset: options?.offset ?? 0,
   });
 
   if (error) {
     throw error;
   }
 
-  return data;
+  return data ?? [];
 };
 
 const addComment = async (

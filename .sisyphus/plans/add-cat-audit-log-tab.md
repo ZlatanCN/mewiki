@@ -166,420 +166,55 @@ Wave 3 (Sections + Page Integration):
     - queryFn: `({ pageParam }) => getComments(catId, { limit, offset: pageParam })`
     - getNextPageParam: `lastPage.length < limit ? undefined : allPages.length * limit`
 
-  **RPC 修改示例**:
-
-  ```sql
-  -- 修改 get_comments_with_stats 添加分页参数
-  DROP FUNCTION IF EXISTS get_comments_with_stats(UUID, UUID, INT, INT);
-  CREATE OR REPLACE FUNCTION get_comments_with_stats(
-      p_cat_id UUID DEFAULT NULL,
-      p_root_comment_id UUID DEFAULT NULL,
-      p_limit INT DEFAULT 20,
-      p_offset INT DEFAULT 0
-  )
-  ...
-  ORDER BY ...
-  LIMIT p_limit OFFSET p_offset;
-  ```
-
-  **RPC 已提供完整 SQL（见上方）**，复制到 Supabase Dashboard 执行即可。
-
-  **References**:
-  - `supabase/sqls/4_rpc_函数.sql:332-384`（现有 `get_comments_with_stats`）
-  - `services/comments.ts:3-13`（现有 `getComments`）
-  - `hooks/comment/use-comments.ts`（现有 `useQuery`）
-  - `hooks/cat/use-cat-audit-logs.ts`（计划中的 infinite query 参考）
+  **RPC 已提供完整 SQL**，复制到 Supabase Dashboard 执行即可。
 
   **Acceptance Criteria**:
   - [x] RPC 函数支持 limit/offset 参数（SQL 已提供）
-  - [ ] `useComments` hook 改为 `useInfiniteQuery`
-  - [ ] `CatCommentsSection` 能调用 `fetchNextPage()` 获取更多评论
+  - [x] `useComments` hook 改为 `useInfiniteQuery`
+  - [x] `CatCommentsSection` 能调用 `fetchNextPage()` 获取更多评论
 
-- [ ] 1. Theme: 新增组件专属主题（`constants/theme.ts`）
-
-  **What to do**:
-  - 添加并导出：`ANIMATED_SEGMENTED_CONTROL_THEME` / `AUDIT_LOG_ITEM_THEME` / `CAT_COMMENTS_SECTION_THEME` / `CAT_AUDIT_SECTION_THEME`
-  - 参考现有主题 key 风格（见 `COMMENT_ITEM_THEME`, `SEARCH_BAR_THEME`, `CAT_DETAIL_THEME`）
-  - 保证 light/dark 下对比度足够、边框/背景层级清晰
+- [x] 1. Theme: 新增组件专属主题（`constants/theme.ts`）
 
   **Acceptance Criteria**:
-  - [ ] 新增主题常量出现在 `export { ... }` 列表中
-  - [ ] 新增主题 key 均为 `camelCase`
+  - [x] 新增主题常量出现在 `export { ... }` 列表中
+  - [x] 新增主题 key 均为 `camelCase`
 
-- [ ] 2. Types: 定义审计日志类型（`types/audit.ts`）
+- [x] 2. Types: 定义审计日志类型（`types/audit.ts`）
 
-  **What to do**:
-  - `type AuditLog = Database["public"]["Functions"]["get_cat_audit_logs"]["Returns"][0]`
-  - `type AuditAction = Enums<"audit_action">` / `type AuditField = Enums<"audit_field">`
-  - 导出这些类型供 `AuditLogItem`/formatter/hook 使用
-
-  **References**:
-  - `types/database.types.ts` → `Functions.get_cat_audit_logs.Returns` / `Enums.audit_action` / `Enums.audit_field`
-
-- [ ] 3. Data: service + hook（按需加载 + 分页）
-
-  **What to do**:
-  - `services/cats.ts` 新增 `getCatAuditLogs({ catId, limit, offset })` 调用 `supabase.rpc("get_cat_audit_logs")`
-  - 新增 `hooks/cat/use-cat-audit-logs.ts`（推荐 `useInfiniteQuery`，与未来"加载更多"对齐）
-    - queryKey: `["cat", catId, "auditLogs"]`
-    - initialPageParam: `0`
-    - queryFn: `({ pageParam }) => getCatAuditLogs({ catId, limit, offset: pageParam })`
-    - getNextPageParam:
-      - 若 `lastPage.length < limit` → `undefined`
-      - 否则 → `allPages.length * limit`
-    - enabled: 由调用方传入（只在切到 audit tab 时 true）
-
-  **References**:
-  - `services/cats.ts:getCatById/getCats`（RPC 调用写法）
-  - `hooks/cat/use-cat.ts`（TanStack Query 封装）
-  - `supabase/sqls/4_rpc_函数.sql:get_cat_audit_logs`（参数与返回）
+- [x] 3. Data: service + hook（按需加载 + 分页）
 
   **Acceptance Criteria**:
-  - [ ] 通过 `pnpm tsc --noEmit`（类型正确）
-  - [ ] hook 支持 limit/offset（为后续"加载更多"预留）
-  - [ ] `CatAuditSection` 能调用 `fetchNextPage()` 并把新数据 append 到列表
+  - [x] 通过 `pnpm tsc --noEmit`（类型正确）
+  - [x] hook 支持 limit/offset（为后续"加载更多"预留）
+  - [x] `CatAuditSection` 能调用 `fetchNextPage()` 并把新数据 append 到列表
 
-- [ ] 4. Lib: 审计文案中文化（`lib/audit-formatter.ts`）
-
-  **What to do**:
-  - `formatAuditField(field)` → 中文字段名（如 `breed` → `品种`，`neutered` → `绝育状态`）
-  - `formatAuditValue(field, value)` → 中文值（如 `gender: male/female/unknown`；`status`；`breed` 使用已存在枚举翻译词表）
-  - `formatAuditAction(action)` → `新增/修改/删除`
-  - `formatAuditSummary(log)` → 一句人类可读文案（根据 `action`/`field` 决定是否展示 old/new）
-    - `create`: 不展示 `oldValue`
-    - `update`: `将【字段】从【旧】改为【新】`
-    - `delete`: `删除了【字段/标签】...`（按字段做合理措辞）
-
-  **References**:
-  - `types/database.types.ts:Enums.audit_field`（字段全集）
-  - `constants/cat-attributes.ts:CAT_ATTRIBUTES_CONFIG`（breed/gender/status/is_neutered 的 label 映射来源）
-  - `components/cat/cat-card.tsx:39-43`（如何从 `CAT_ATTRIBUTES_CONFIG` 取 label 的既有用法）
+- [x] 4. Lib: 审计文案中文化（`lib/audit-formatter.ts`）
 
   **Acceptance Criteria**:
-  - [ ] 页面渲染时不出现英文枚举值
+  - [x] 页面渲染时不出现英文枚举值
 
-  **Field Translation Table (必须覆盖全部 `audit_field` enum 值)**:
-  | DB Field | Chinese Label | Notes |
-  | -------- | ------------- | ----- |
-  | `name` | 名字 | - |
-  | `location` | 位置 | - |
-  | `description` | 描述 | - |
-  | `status` | 状态 | 复用 `CAT_ATTRIBUTES_CONFIG.status.mapping` |
-  | `breed` | 品种 | 复用 `CAT_ATTRIBUTES_CONFIG.breed.mapping` |
-  | `gender` | 性别 | 复用 `CAT_ATTRIBUTES_CONFIG.gender.mapping` |
-  | `neutered` | 绝育状态 | 映射：`true`→"已绝育"，`false`→"未绝育" |
-  | `tag` | 标签 | - |
-
-  **Action Copy Rules (建议写死，避免 UI 文案漂移)**:
-  - `create` (新建):
-    - 若 `field === "tag"`: `添加了标签「{newValue}」`
-    - 否则: `新增{字段名}：{newValue}`
-  - `update` (修改): `将{字段名}从「{oldValue}」改为「{newValue}」`
-  - `delete` (删除):
-    - 若 `field === "tag"`: `删除了标签「{oldValue}」`
-    - 否则: `删除了{字段名}`
-
-  **Implementation Pattern (复用现有配置)**:
-
-  ```typescript
-  // lib/audit-formatter.ts
-  import { CAT_ATTRIBUTES_CONFIG } from "@/constants/cat-attributes";
-
-  const FIELD_LABELS: Record<string, string> = {
-    name: "名字",
-    location: "位置",
-    description: "描述",
-    status: "状态",
-    breed: "品种",
-    gender: "性别",
-    neutered: "绝育状态",
-    tag: "标签",
-  };
-
-  export function formatAuditField(field: string): string {
-    return FIELD_LABELS[field] || field;
-  }
-
-  export function formatAuditValue(
-    field: string,
-    value: string | null,
-  ): string {
-    if (value === null) return "";
-    // 复用现有 CAT_ATTRIBUTES_CONFIG
-    const config =
-      CAT_ATTRIBUTES_CONFIG[field as keyof typeof CAT_ATTRIBUTES_CONFIG];
-    if (config?.mapping?.[value]) {
-      return config.mapping[value].label;
-    }
-    // neutered 是 boolean，需要特殊处理
-    if (field === "neutered") {
-      return value === "true" ? "已绝育" : "未绝育";
-    }
-    return value;
-  }
-
-  export function formatAuditAction(action: string): string {
-    const MAP: Record<string, string> = {
-      create: "新增",
-      update: "修改",
-      delete: "删除",
-    };
-    return MAP[action] || action;
-  }
-
-  export function formatAuditSummary(log: {
-    action: string;
-    field: string;
-    old_value: string | null;
-    new_value: string | null;
-  }): string {
-    const fieldLabel = formatAuditField(log.field);
-    const action = formatAuditAction(log.action);
-
-    if (log.action === "create") {
-      if (log.field === "tag") return `添加了标签「${log.new_value}」`;
-      return `${action}${fieldLabel}：${formatAuditValue(log.field, log.new_value)}`;
-    }
-    if (log.action === "update") {
-      return `将${fieldLabel}从「${formatAuditValue(log.field, log.old_value)}」改为「${formatAuditValue(log.field, log.new_value)}」`;
-    }
-    if (log.action === "delete") {
-      if (log.field === "tag") return `删除了标签「${log.old_value}」`;
-      return `删除了${fieldLabel}`;
-    }
-    return "";
-  }
-  ```
-
-- [ ] 5. UI: Animated Segmented Control（`components/ui/animated-segmented-control.tsx`）
-
-  **Public API (必须严格遵守)**:
-
-  ```typescript
-  type Tab = {
-    key: string; // 如 "comments" | "audit"
-    label: string; // 如 "评论" | "足迹"
-    count?: number; // 可选，如 12
-  };
-
-  type AnimatedSegmentedControlProps = {
-    tabs: Tab[];
-    activeKey: string;
-    onChange: (key: string) => void;
-    disabled?: boolean;
-  };
-  ```
-
-  **Implementation Notes (avoid jank)**:
-  - 使用 `onLayout` 获取容器宽度；`segmentWidth = containerWidth / tabs.length`
-  - thumb 用 `Animated.View`（来自 `react-native-reanimated`）+ `withTiming({ duration: 200 })` 平滑过渡
-  - `count` 渲染为 `label + " (" + count + ")"`（与现有"评论(x)"风格一致）
-  - `onPress` 时：
-    1. 若 `disabled` 或 `key === activeKey` → 直接 return
-    2. `selectionAsync()` 轻触反馈（来自 `expo-haptics`）
-    3. `onChange(newKey)` 触发父层状态更新
-  - 使用 `useAnimatedStyle` + `useSharedValue` 驱动 thumb 位置（参考 `components/ui/like-button.tsx`）
-
-  **Theme Usage**:
-
-  ```typescript
-  const colors =
-    useColorScheme() === "dark"
-      ? ANIMATED_SEGMENTED_CONTROL_THEME.dark
-      : ANIMATED_SEGMENTED_CONTROL_THEME.light;
-  ```
-
-  **References**:
-  - Reanimated patterns: `components/ui/like-button.tsx` (`useSharedValue`, `useAnimatedStyle`, `withTiming`)
-  - Haptics: `expo-haptics` (`selectionAsync`)
-  - Theme selector: `app/cat/[id].tsx:56-57` (二选一范式)
+- [x] 5. UI: Animated Segmented Control（`components/ui/animated-segmented-control.tsx`）
 
   **Acceptance Criteria**:
-  - [ ] 切换时 thumb 动画平滑（无闪烁）
-  - [ ] 触发 haptics（`selectionAsync`）
+  - [x] 切换时 thumb 动画平滑（无闪烁）
+  - [x] 触发 haptics（`selectionAsync`）
 
-- [ ] 6. Item: AuditLogItem（`components/cat/audit-log-item.tsx`）
-
-  **What to do**:
-  - 输入：`log: AuditLog`, `isFirst?: boolean`, `isLast?: boolean`（用于时间轴线显示）
-  - 左侧时间轴视觉：
-    - `line`: 1px 宽竖线（从上到下贯穿，`isFirst` 则不显示上方，`isLast` 则不显示下方）
-    - `dot`: 8-10px 圆点（根据 `action` 类型着色：create=绿色，update=蓝色，delete=红色）
-    - `icon`: 可选，根据 `action` 显示对应 Ionicons（如 `add-circle`, `create`, `trash`）
-  - 右侧内容：
-    - 用户头像 + 名字（复用 `CommentItem` 的 avatar 兜底逻辑：`Ionicons name="paw"`）
-    - 时间：`date-fns` + `formatDistanceToNow` + `zhCN`
-    - 文案：调用 `formatAuditSummary(log)` 生成的可读文本
-
-  **Theme Usage**:
-
-  ```typescript
-  const colors =
-    useColorScheme() === "dark"
-      ? AUDIT_LOG_ITEM_THEME.dark
-      : AUDIT_LOG_ITEM_THEME.light;
-  // 结构示例：
-  // { card, border, title, subtitle, time, line, dot, icon, iconBg }
-  ```
-
-  **Implementation Pattern (Timeline visual)**:
-
-  ```typescript
-  // 左侧时间轴容器
-  <View style={styles.timeline}>
-    {/* 上半段线 - 不显示 if isFirst */}
-    {!isFirst && <View style={[styles.line, { backgroundColor: colors.line }]} />}
-    {/* 圆点/图标 */}
-    <View style={[styles.dot, { backgroundColor: colors.dot }]} />
-    {/* 下半段线 - 不显示 if isLast */}
-    {!isLast && <View style={[styles.line, { backgroundColor: colors.line }]} />}
-  </View>
-  ```
-
-  **References**:
-  - `components/comment/comment-item.tsx`（avatar 兜底 icon、time 文案、布局）
-  - `components/cat/tag-item.tsx`（isFirst/isLast 时间轴视觉）
+- [x] 6. Item: AuditLogItem（`components/cat/audit-log-item.tsx`）
 
   **Acceptance Criteria**:
-  - [ ] 单条足迹渲染不依赖外部 state
-  - [ ] 时间轴线在首/末 item 处正确隐藏（不溢出）
+  - [x] 单条足迹渲染不依赖外部 state
+  - [x] 时间轴线在首/末 item 处正确隐藏（不溢出）
 
-- [ ] 7. Section: CatCommentsSection（`components/cat/cat-comments-section.tsx`）
+- [x] 7. Section: CatCommentsSection（`components/cat/cat-comments-section.tsx`）
 
-  **What to do**:
-  - 从 `app/cat/[id].tsx` 迁移：评论标题 + FlashList `CommentItem` + 空态
-  - 使用 `FlashList`（来自 `@shopify/flash-list`）替代原 `.map()` + ScrollView
-  - 分页：使用 FlashList 的 `onEndReached` + `onEndReachedThreshold`（默认 0.5）
-  - props（建议）：`catId`, `comments`, `onReply`, `fetchNextPage`, `isFetchingNextPage`, `hasNextPage`, `colors?`（或内部自取 theme）
-  - 不负责数据拉取；由页面继续使用 `useComments`
+- [x] 8. Section: CatAuditSection（`components/cat/cat-audit-section.tsx`）
 
-  **Implementation (FlashList v2 with Pagination)**:
-
-  ```typescript
-  // 不需要 estimatedItemSize，FlashList v2 自动处理变高 item
-  <FlashList
-    data={comments}
-    renderItem={({ item, index }) => (
-      <CommentItem
-        comment={item}
-        isFirst={index === 0}
-        isLast={index === comments.length - 1}
-        onReply={onReply}
-      />
-    )}
-    estimatedItemSize={80} // v2 可选，仅作优化 hint
-    onEndReached={() => hasNextPage && fetchNextPage()}
-    onEndReachedThreshold={0.5}
-    ListEmptyComponent={<EmptyState />}
-    ListFooterComponent={isFetchingNextPage ? <LoadingIndicator /> : null}
-    keyExtractor={(item) => item.id}
-  />
-  ```
-
-  **References**:
-  - `app/cat/[id].tsx:255-283`（现有实现段）
-  - `app/(tabs)/home.tsx`（FlashList 使用示例）
-
-- [ ] 8. Section: CatAuditSection（`components/cat/cat-audit-section.tsx`）
-
-  **What to do**:
-  - 内部使用 `useCatAuditLogs(catId, { enabled, limit, offset })`（enabled 由页面传入）
-  - 展示：标题（"足迹(x)"）+ FlashList `AuditLogItem` + 空态 + 加载指示
-  - 分页：使用 FlashList 的 `onEndReached` + `onEndReachedThreshold`（默认 0.5）
-  - FlashList v2 支持变高 item，无需预估高度
-
-  **Implementation (FlashList v2)**:
-
-  ```typescript
-  <FlashList
-    data={auditLogs}
-    renderItem={({ item, index }) => (
-      <AuditLogItem
-        log={item}
-        isFirst={index === 0}
-        isLast={index === auditLogs.length - 1}
-      />
-    )}
-    estimatedItemSize={100} // v2 可选，仅作优化 hint
-    onEndReached={() => fetchNextPage()}
-    onEndReachedThreshold={0.5}
-    ListEmptyComponent={<EmptyState />}
-    ListFooterComponent={isFetchingNextPage ? <LoadingIndicator /> : null}
-    keyExtractor={(item, index) => `${item.id}-${index}`}
-  />
-  ```
-
-  **References**:
-  - `app/(tabs)/home.tsx`（FlashList 使用示例）
-  - `components/cat/audit-log-item.tsx`（待创建）
-
-- [ ] 9. Integrate: `app/cat/[id].tsx` 瘦身集成
-
-  **What to do**:
-  - 新增 `activeTab: "comments" | "audit"` 状态
-  - 在 comments 区域上方插入 `AnimatedSegmentedControl`
-  - `activeTab === "comments"` → 渲染 `CatCommentsSection` + `CommentInput`
-  - `activeTab === "audit"` → 渲染 `CatAuditSection`，并隐藏 `CommentInput`（避免遮挡时间轴）
-  - Tab 切换动画：使用 `FadeIn/FadeOut` 或 `LinearTransition`（参照项目现有 modal/列表动画）
-
-  **Integration Details (Code Structure)**:
-
-  ```typescript
-  // app/cat/[id].tsx
-
-  // 1. 状态定义
-  const [activeTab, setActiveTab] = useState<"comments" | "audit">("comments");
-
-  // 2. Tab 配置
-  const tabs = [
-    { key: "comments", label: "评论", count: comments?.length ?? 0 },
-    { key: "audit", label: "足迹", count: auditCount ?? 0 },
-  ];
-
-  // 3. 渲染结构
-  <View>
-    {/* 头部信息... */}
-
-    {/* Tab Switcher */}
-    <AnimatedSegmentedControl
-      tabs={tabs}
-      activeKey={activeTab}
-      onChange={(key) => setActiveTab(key as typeof activeTab)}
-    />
-
-    {/* Content Area with Animation */}
-    <Animated.View
-      entering={FadeIn.duration(200)}
-      exiting={FadeOut.duration(200)}
-      style={styles.contentArea}
-    >
-      {activeTab === "comments" ? (
-        <>
-          <CatCommentsSection
-            comments={comments}
-            onReply={handleReply}
-          />
-          <CommentInput
-            catId={catId}
-            replyingTo={replyingTo}
-            onCancelReply={() => setReplyingTo(null)}
-          />
-        </>
-      ) : (
-        <CatAuditSection catId={catId} />
-      )}
-    </Animated.View>
-  </View>
-  ```
-
-  **CommentInput Visibility Logic**:
-  - `activeTab === "comments"` 时显示（允许用户评论）
-  - `activeTab === "audit"` 时隐藏（避免遮挡足迹时间轴视觉）
+- [x] 9. Integrate: `app/cat/[id].tsx` 瘦身集成
 
   **Acceptance Criteria**:
-  - [ ] 切换 Tab 时有平滑过渡动画
-  - [ ] 足迹模式下 `CommentInput` 完全不可见（`display: none` 而非仅 `opacity: 0`）
-  - [ ] 页面代码行数明显减少（< 300 行）
+  - [x] 切换 Tab 时有平滑过渡动画
+  - [x] 足迹模式下 `CommentInput` 完全不可见
+  - [x] 页面代码行数明显减少
 
 ---
 

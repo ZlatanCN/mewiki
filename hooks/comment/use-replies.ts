@@ -1,18 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { getReplies } from "@/services/comments";
 
+const REPLIES_PAGE_SIZE = 20;
+
 const useReplies = (rootCommentId: string | null) => {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ["replies", rootCommentId],
-    queryFn: async () => {
-      if (!rootCommentId) return [];
-      return getReplies(rootCommentId);
+    queryFn: async ({ pageParam = 0 }) => {
+      if (!rootCommentId) return { data: [], nextCursor: undefined };
+      const data = await getReplies(rootCommentId, {
+        limit: REPLIES_PAGE_SIZE,
+        offset: pageParam,
+      });
+      return {
+        data,
+        nextCursor:
+          data.length < REPLIES_PAGE_SIZE
+            ? undefined
+            : pageParam + REPLIES_PAGE_SIZE,
+      };
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled: !!rootCommentId,
-    staleTime: 0, // 设为 0，让数据失效后立即能重新获取
-    // 如果用户频繁展开/收起回复，保持这个数据在内存中
-    gcTime: 1000 * 60 * 15, // 15 分钟垃圾回收
+    staleTime: 0,
+    gcTime: 1000 * 60 * 15,
   });
 };
 
-export { useReplies };
+export { useReplies, REPLIES_PAGE_SIZE };

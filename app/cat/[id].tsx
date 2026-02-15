@@ -1,34 +1,37 @@
 import { useLocalSearchParams } from "expo-router";
 import {
+  Keyboard,
+  ScrollView,
   StyleSheet,
+  Text,
+  TouchableOpacity,
   useColorScheme,
   View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Keyboard,
 } from "react-native";
 import { useState } from "react";
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
-import { useMessage, LikeButton } from "@/components/ui";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { AnimatedSegmentedControl } from "@/components/ui/animated-segmented-control";
+import { LikeButton, useMessage } from "@/components/ui";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
-import { CommentWithStats } from "@/types/comment";
+import type { CommentWithStats } from "@/types/comment";
+import type { CatImage } from "@/types/cat";
+import type { Tag } from "@/types/tag";
 import {
-  CatImageCarousel,
   AddTagModal,
-  ExpandableTagList,
-  EditableAttribute,
-  CatImageUploadModal,
-  EditableText,
-  TagItem,
+  CatAuditSection,
+  CatCommentsSection,
   CatDetailSkeleton,
+  CatImageCarousel,
+  CatImageUploadModal,
+  EditableAttribute,
+  EditableText,
+  ExpandableTagList,
+  TagItem,
 } from "@/components/cat";
-import { CommentItem, CommentInput } from "@/components/comment";
+import { CommentInput } from "@/components/comment";
 import { useCat, useCatLike, useDeleteCatTag, useUpdateCat } from "@/hooks/cat";
-import { CatImage } from "@/types/cat";
-import { Tag } from "@/types/tag";
-import { useComments } from "@/hooks/comment";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
@@ -37,10 +40,16 @@ type CatDetailPageState = {
   openUploadModal: boolean;
 };
 
+const TABS = [
+  { key: "comments", label: "评论" },
+  { key: "audit", label: "足迹" },
+];
+
 const CatDetailPage = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const message = useMessage();
   const colorScheme = useColorScheme();
+  const [activeTab, setActiveTab] = useState<"comments" | "audit">("comments");
   const [state, setState] = useState<CatDetailPageState>({
     replyingTo: null,
     openAddTagModal: false,
@@ -49,14 +58,13 @@ const CatDetailPage = () => {
   });
   const deleteTagMutation = useDeleteCatTag(id);
   const { data: cat, isLoading: catLoading } = useCat(id);
-  const { data: comments, isLoading: commentsLoading } = useComments(id);
   const toggleLikeMutation = useCatLike(id);
   const updateCatMutation = useUpdateCat(id);
 
   const colors =
     colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
 
-  if (catLoading || commentsLoading) {
+  if (catLoading) {
     return <CatDetailSkeleton />;
   }
 
@@ -251,45 +259,49 @@ const CatDetailPage = () => {
           </TouchableOpacity>
         </View>
 
-        {/* 评论列表 */}
-        <View style={styles.commentsSection}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              评论 ({comments?.length || 0})
-            </Text>
-          </View>
-
-          {comments && comments.length > 0 ? (
-            comments.map((comment: CommentWithStats) => (
-              <CommentItem
-                catId={id}
-                comment={comment}
-                key={comment.id}
-                onReply={() =>
-                  setState((prevState) => ({
-                    ...prevState,
-                    replyingTo: comment,
-                  }))
-                }
-              />
-            ))
-          ) : (
-            <View style={styles.emptyContainer}>
-              <Text style={[styles.emptyText, { color: colors.subtitle }]}>
-                暂无评论，快来抢沙发~
-              </Text>
-            </View>
-          )}
+        <View style={styles.tabContainer}>
+          <AnimatedSegmentedControl
+            activeKey={activeTab}
+            tabs={TABS}
+            onChange={(key) => setActiveTab(key as "comments" | "audit")}
+          />
         </View>
+
+        {activeTab === "comments" ? (
+          <Animated.View
+            entering={FadeIn}
+            exiting={FadeOut}
+            style={styles.tabContent}
+          >
+            <CatCommentsSection
+              catId={id}
+              onReply={(comment) =>
+                setState((prevState) => ({
+                  ...prevState,
+                  replyingTo: comment,
+                }))
+              }
+            />
+          </Animated.View>
+        ) : (
+          <Animated.View
+            entering={FadeIn}
+            exiting={FadeOut}
+            style={styles.tabContent}
+          >
+            <CatAuditSection catId={id} />
+          </Animated.View>
+        )}
       </ScrollView>
 
-      {/* 评论输入框 */}
-      <CommentInput
-        catId={id}
-        replyingTo={state.replyingTo}
-        onCancel={() => setState((prev) => ({ ...prev, replyingTo: null }))}
-        onSuccess={() => setState((prev) => ({ ...prev, replyingTo: null }))}
-      />
+      {activeTab === "comments" && (
+        <CommentInput
+          catId={id}
+          replyingTo={state.replyingTo}
+          onCancel={() => setState((prev) => ({ ...prev, replyingTo: null }))}
+          onSuccess={() => setState((prev) => ({ ...prev, replyingTo: null }))}
+        />
+      )}
 
       <AddTagModal
         catId={id}
@@ -332,19 +344,10 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 16,
   },
-  commentsSection: {
-    paddingBottom: 16,
-  },
   container: {
     flex: 1,
   },
-  emptyContainer: {
-    alignItems: "center",
-    padding: 32,
-  },
-  emptyText: {
-    fontSize: 14,
-  },
+
   errorContainer: {
     alignItems: "center",
     flex: 1,
@@ -363,13 +366,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 8,
   },
-  sectionHeader: {
-    padding: 16,
-    paddingBottom: 8,
+  tabContainer: {
+    marginBottom: 8,
+    paddingHorizontal: 20,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "600",
+  tabContent: {
+    flex: 1,
+    minHeight: 300,
   },
 });
 

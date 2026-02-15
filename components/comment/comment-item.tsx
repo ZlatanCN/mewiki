@@ -11,11 +11,17 @@ import {
   useColorScheme,
   View,
 } from "react-native";
-import Animated, { LinearTransition } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  useAnimatedStyle,
+  withTiming,
+} from "react-native-reanimated";
 import { LikeButton, useMessage } from "../ui";
 import { ReplyItem } from "./reply-item";
-import { UserWithStats } from "@/types/user";
-import { CommentWithStats } from "@/types/comment";
+import type { UserWithStats } from "@/types/user";
+import type { CommentWithStats } from "@/types/comment";
 import { useCommentLike, useReplies } from "@/hooks/comment";
 import { COMMENT_ITEM_THEME } from "@/constants/theme";
 
@@ -32,31 +38,38 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
   const [state, setState] = useState({
     isExpanded: false,
   });
-  const { data: replies, isLoading } = useReplies(
-    state.isExpanded ? comment.id : null,
-  );
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useReplies(state.isExpanded ? comment.id : null);
+  const repliesContainerStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(state.isExpanded ? 1 : 0, { duration: 200 }),
+    maxHeight: withTiming(state.isExpanded ? 2000 : 0, { duration: 200 }),
+    overflow: "hidden",
+  }));
 
+  const replies = data?.pages.flatMap((page) => page.data) ?? [];
+  const loadedCount = replies.length;
+  const remainingCount = Math.max(0, comment.reply_count - loadedCount);
   const theme =
     colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
   const user = comment.user_info as UserWithStats;
-  const hasReplies = comment.reply_count > 0 || (replies && replies.length > 0);
+  const hasReplies = comment.reply_count > 0 || loadedCount > 0;
 
-  const handleLike = async (
-    comment: CommentWithStats,
-    rootCommentId?: string | null,
-  ) => {
+  const handleLike = async (comment: CommentWithStats) => {
     try {
       await toggleCommentLikeMutation.mutateAsync({
         commentId: comment.id,
-        rootCommentId,
       });
-    } catch {
+    } catch (error) {
+      console.error("toggleCommentLikeMutation", error);
       message.error("操作失败，请重试");
     }
   };
 
   return (
-    <View style={styles.container}>
+    <Animated.View
+      layout={LinearTransition.duration(300)}
+      style={styles.container}
+    >
       {user?.avatar_url ? (
         <Image
           source={user.avatar_url}
@@ -97,9 +110,15 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
               }
             >
               <Text style={[styles.actionText, { color: theme.actionText }]}>
-                {state.isExpanded
-                  ? "收起回复"
-                  : `查看回复(${comment.reply_count})`}
+                {state.isExpanded ? (
+                  isLoading ? (
+                    <ActivityIndicator color={theme.likeActive} size="small" />
+                  ) : (
+                    "收起回复"
+                  )
+                ) : (
+                  `查看回复(${comment.reply_count})`
+                )}
               </Text>
             </TouchableOpacity>
           )}
@@ -110,31 +129,48 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
             onToggle={() => handleLike(comment)}
           />
         </View>
-        {state.isExpanded && (
+
+        {replies.length > 0 && (
           <Animated.View
-            layout={LinearTransition.duration(300)}
+            entering={FadeIn.duration(200)}
+            exiting={FadeOut.duration(200)}
             style={[
               styles.repliesContainer,
+              repliesContainerStyle,
               { backgroundColor: theme.repliesBackground },
             ]}
           >
-            {isLoading ? (
-              <ActivityIndicator size="small" />
-            ) : (
-              replies &&
-              replies.map((reply) => (
+            <>
+              {replies.map((reply) => (
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  onLike={(r) => handleLike(r, r.root_comment_id)}
+                  rootCommentId={comment.id}
                   onReply={onReply}
                 />
-              ))
-            )}
+              ))}
+              {hasNextPage && remainingCount > 0 && (
+                <TouchableOpacity
+                  disabled={isFetchingNextPage}
+                  style={styles.loadMoreButton}
+                  onPress={() => fetchNextPage()}
+                >
+                  {isFetchingNextPage ? (
+                    <ActivityIndicator color={theme.likeActive} size="small" />
+                  ) : (
+                    <Text
+                      style={[styles.loadMoreText, { color: theme.actionText }]}
+                    >
+                      还有 {remainingCount} 条回复，点击加载更多
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              )}
+            </>
           </Animated.View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
@@ -150,7 +186,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flexDirection: "row",
-    padding: 12,
+    paddingVertical: 12,
   },
   content: {
     fontSize: 14,
@@ -158,6 +194,13 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
+  },
+  loadMoreButton: {
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  loadMoreText: {
+    fontSize: 12,
   },
   metaRow: {
     alignItems: "center",

@@ -1,6 +1,8 @@
 export * from "./add-tag-modal";
+export * from "./cat-audit-section";
 export * from "./cat-card";
 export * from "./cat-card-skeleton";
+export * from "./cat-comments-section";
 export * from "./cat-detail-skeleton";
 export * from "./cat-image-carousel";
 export * from "./cat-image-upload-modal";
@@ -8,3 +10,4 @@ export * from "./editable-attribute";
 export * from "./editable-text";
 export * from "./expandable-tag-list";
 export * from "./tag-item";
+export * from "./audit-log-item";

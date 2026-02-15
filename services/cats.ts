@@ -3,6 +3,28 @@ import { Tag } from "@/types/tag";
 import { CatWithStats } from "@/types/cat";
 import { Enums } from "@/types/database.types";
 
+const getCatAuditLogs = async ({
+  catId,
+  limit = 20,
+  offset = 0,
+}: {
+  catId: string;
+  limit?: number;
+  offset?: number;
+}) => {
+  const { data, error } = await supabase.rpc("get_cat_audit_logs", {
+    p_cat_id: catId,
+    p_limit: limit,
+    p_offset: offset,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+};
+
 const getCats = async ({
   pageParam = 0,
   campusId,
@@ -121,6 +143,7 @@ const createCat = async (data: {
 };
 
 export {
+  getCatAuditLogs,
   getCats,
   getCatById,
   toggleCatLike,

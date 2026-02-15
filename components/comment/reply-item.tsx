@@ -9,26 +9,42 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
-import { LikeButton } from "../ui";
+import { LikeButton, useMessage } from "../ui";
 import { CommentWithStats } from "@/types/comment";
 import { REPLY_ITEM_THEME } from "@/constants/theme";
+import { useReplyLike } from "@/hooks/comment";
+import { User } from "@/types/user";
 
 type ReplyItemProps = {
   reply: CommentWithStats;
+  rootCommentId: string;
   onReply: (comment: CommentWithStats) => void;
-  onLike: (comment: CommentWithStats, rootCommentId?: string | null) => void;
 };
 
-const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
+const ReplyItem = ({ reply, rootCommentId, onReply }: ReplyItemProps) => {
   const colorScheme = useColorScheme();
+  const replyLikeMutation = useReplyLike();
+  const message = useMessage();
 
   const theme =
     colorScheme === "dark" ? REPLY_ITEM_THEME.dark : REPLY_ITEM_THEME.light;
-  const user = reply.user_info as any;
-  const replyTo = reply.reply_to_user as any;
+  const user = reply.user_info as User;
+  const replyTo = reply.reply_to_user as User;
+
+  const handleLike = async () => {
+    try {
+      await replyLikeMutation.mutateAsync({
+        commentId: reply.id,
+        rootCommentId,
+      });
+    } catch (error) {
+      console.error("replyLikeMutation", error);
+      message.error("操作失败，请重试");
+    }
+  };
 
   return (
-    <View style={styles.replyItem}>
+    <View style={[styles.replyItem]}>
       {user?.avatar_url ? (
         <Image
           source={{ uri: user.avatar_url }}
@@ -73,7 +89,7 @@ const ReplyItem = ({ reply, onReply, onLike }: ReplyItemProps) => {
             count={reply.likes_count}
             liked={reply.is_liked}
             size={14}
-            onToggle={() => onLike(reply, reply.root_comment_id)}
+            onToggle={handleLike}
           />
         </View>
       </View>
