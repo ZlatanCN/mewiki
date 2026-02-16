@@ -34,17 +34,21 @@ const LikeButton = ({ liked, count, onToggle, size = 16 }: LikeButtonProps) => {
     scale.value = withSpring(0.8, { damping: 15, stiffness: 400 });
   };
 
+  const handlePress = async () => {
+    await notificationAsync(NotificationFeedbackType.Success);
+    onToggle();
+  };
+
   const handlePressOut = async () => {
     // 确保回到原始大小
     scale.value = withSpring(1, { damping: 15, stiffness: 400 });
-    await notificationAsync(NotificationFeedbackType.Success);
-    onToggle();
   };
 
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       style={styles.container}
+      onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >

@@ -8,23 +8,27 @@ import {
   useColorScheme,
   ActivityIndicator,
   Dimensions,
+  Keyboard,
 } from "react-native";
 import Animated, {
-  FadeIn,
-  FadeOut,
-  SlideInDown,
-  SlideOutDown,
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  Easing,
 } from "react-native-reanimated";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { scheduleOnRN } from "react-native-worklets";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
 import { ImagePicker, useMessage } from "@/components/ui";
 import { UPLOAD_AVATAR_MODAL_THEME } from "@/constants/theme";
 import { useUpdateUserAvatar } from "@/hooks/user";
 import { UploadImageForm, uploadImageSchema } from "@/lib/validations";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
+const SHEET_OFFSCREEN = 1000;
 
 type AvatarUploadModalProps = {
   visible: boolean;
@@ -40,6 +44,17 @@ const AvatarUploadModal = ({
   const message = useMessage();
   const uploadMutation = useUpdateUserAvatar();
   const colorScheme = useColorScheme();
+  const [state, setState] = useState({
+    isSubmitting: false,
+  });
+  const translateY = useSharedValue(SHEET_OFFSCREEN);
+  const overlayOpacity = useSharedValue(0);
+  const overlayStyle = useAnimatedStyle(() => ({
+    opacity: overlayOpacity.value,
+  }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
   const {
     control,
     handleSubmit,
@@ -65,13 +80,41 @@ const AvatarUploadModal = ({
       ? UPLOAD_AVATAR_MODAL_THEME.dark
       : UPLOAD_AVATAR_MODAL_THEME.light;
 
+  const finishClose = () => {
+    onClose();
+  };
+
+  const closeWithAnimation = () => {
+    if (state.isSubmitting || uploadMutation.isPending) return;
+
+    translateY.value = withTiming(
+      SHEET_OFFSCREEN,
+      {
+        duration: 220,
+        easing: Easing.in(Easing.cubic),
+      },
+      (finished) => {
+        if (finished) {
+          scheduleOnRN(finishClose);
+        }
+      },
+    );
+
+    overlayOpacity.value = withTiming(0, { duration: 200 });
+  };
+
   const onConfirm = async (data: UploadImageForm) => {
+    if (state.isSubmitting || uploadMutation.isPending) return;
+
     if (data.image.uri === defaultAvatarUrl) {
-      handleClose();
+      closeWithAnimation();
       return;
     }
 
+    setState((prev) => ({ ...prev, isSubmitting: true }));
+
     await notificationAsync(NotificationFeedbackType.Success);
+
     uploadMutation.mutate(
       {
         fileUri: data.image.uri,
@@ -82,46 +125,68 @@ const AvatarUploadModal = ({
       {
         onSuccess: () => {
           message.success("头像更换成功");
-          handleClose();
+
+          setState((prev) => ({ ...prev, isSubmitting: false }));
+          reset();
+          closeWithAnimation();
         },
         onError: (error: any) => {
-          message.error(error.message || "上传失败，请重试");
+          message.error(error?.message || "上传失败，请重试");
+
+          setState((prev) => ({ ...prev, isSubmitting: false }));
         },
       },
     );
   };
 
-  const handleClose = () => {
-    if (!uploadMutation.isPending) {
+  useEffect(() => {
+    if (visible) {
       reset();
-      onClose();
+      Keyboard.dismiss();
+
+      translateY.value = SHEET_OFFSCREEN;
+      overlayOpacity.value = 0;
+
+      translateY.value = withTiming(0, {
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+      });
+
+      overlayOpacity.value = withTiming(1, { duration: 250 });
     }
-  };
+  }, [visible, reset, translateY, overlayOpacity]);
 
   return (
     <Modal
+      hardwareAccelerated
       statusBarTranslucent
       transparent
       animationType="none"
       visible={visible}
-      onRequestClose={handleClose}
+      onRequestClose={closeWithAnimation}
     >
-      <Animated.View
-        entering={FadeIn.duration(200)}
-        exiting={FadeOut.duration(200)}
-        style={[styles.overlay, { backgroundColor: theme.overlay }]}
-      >
-        <Pressable style={[styles.overlay]} onPress={handleClose}>
-          <KeyboardAvoidingView behavior={"padding"} style={styles.container}>
-            <Animated.View
-              entering={SlideInDown.springify()
-                .damping(15)
-                .stiffness(120)
-                .duration(250)}
-              exiting={SlideOutDown.duration(200)}
-              style={[styles.content, { backgroundColor: theme.background }]}
-              onTouchStart={(e) => e.stopPropagation()}
-            >
+      <View style={styles.fullscreen}>
+        {/* 遮罩 */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={closeWithAnimation}>
+          <Animated.View
+            style={[
+              styles.overlay,
+              { backgroundColor: theme.overlay },
+              overlayStyle,
+            ]}
+          />
+        </Pressable>
+
+        {/* Bottom Sheet */}
+        <KeyboardAvoidingView behavior="padding" style={styles.container}>
+          <Animated.View
+            style={[
+              styles.content,
+              { backgroundColor: theme.background },
+              sheetStyle,
+            ]}
+          >
+            <Pressable onPress={(e) => e.stopPropagation()}>
               <View
                 style={[
                   styles.dragHandle,
@@ -143,11 +208,11 @@ const AvatarUploadModal = ({
               <View style={styles.inputWrapper}>
                 <Controller
                   control={control}
-                  name={"image"}
+                  name="image"
                   render={({ field: { onChange, value } }) => (
                     <ImagePicker
                       borderRadius={20}
-                      disabled={uploadMutation.isPending}
+                      disabled={state.isSubmitting}
                       hasError={!!errors.image}
                       height={SCREEN_WIDTH - 48}
                       placeholderSubtitle="支持高质量图片，最大 10MB"
@@ -158,6 +223,7 @@ const AvatarUploadModal = ({
                     />
                   )}
                 />
+
                 {errors.image && (
                   <Text
                     style={[
@@ -172,9 +238,9 @@ const AvatarUploadModal = ({
 
               <View style={styles.footer}>
                 <TouchableOpacity
-                  disabled={uploadMutation.isPending}
+                  disabled={state.isSubmitting}
                   style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-                  onPress={handleClose}
+                  onPress={closeWithAnimation}
                 >
                   <Text style={[styles.btnText, { color: theme.cancelText }]}>
                     取消
@@ -182,31 +248,33 @@ const AvatarUploadModal = ({
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  disabled={uploadMutation.isPending}
+                  disabled={state.isSubmitting}
                   style={[
                     styles.btn,
                     styles.confirmBtn,
                     {
-                      backgroundColor: uploadMutation.isPending
+                      backgroundColor: state.isSubmitting
                         ? theme.buttonDisabled
                         : theme.confirmButton,
                     },
                   ]}
                   onPress={handleSubmit(onConfirm)}
                 >
-                  <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                    {uploadMutation.isPending ? (
-                      <ActivityIndicator color={theme.confirmText} />
-                    ) : (
-                      "立即上传"
-                    )}
-                  </Text>
+                  {state.isSubmitting ? (
+                    <ActivityIndicator color={theme.confirmText} />
+                  ) : (
+                    <Text
+                      style={[styles.btnText, { color: theme.confirmText }]}
+                    >
+                      立即上传
+                    </Text>
+                  )}
                 </TouchableOpacity>
               </View>
-            </Animated.View>
-          </KeyboardAvoidingView>
-        </Pressable>
-      </Animated.View>
+            </Pressable>
+          </Animated.View>
+        </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 };
@@ -244,11 +312,10 @@ const styles = StyleSheet.create({
     position: "absolute",
   },
   footer: { flexDirection: "row", gap: 12, marginTop: 24 },
+  fullscreen: { flex: 1, justifyContent: "flex-end" },
   header: { alignItems: "center", marginBottom: 24 },
-  inputWrapper: {
-    position: "relative",
-  },
-  overlay: { flex: 1, justifyContent: "flex-end" },
+  inputWrapper: { position: "relative" },
+  overlay: { flex: 1 },
   subtitle: { fontSize: 13, marginTop: 4 },
   title: { fontSize: 18, fontWeight: "800" },
 });
