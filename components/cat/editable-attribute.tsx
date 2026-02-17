@@ -13,6 +13,7 @@ import {
   BottomSheetScrollView,
   BottomSheetFooter,
   BottomSheetTextInput,
+  useBottomSheetModal,
 } from "@gorhom/bottom-sheet";
 import {
   notificationAsync,
@@ -29,7 +30,7 @@ import { EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 
 type EditableAttributeProps = {
   field: AttributeField;
-  value: string;
+  value: any;
   onUpdate: (payload: object) => void;
 };
 
@@ -41,6 +42,7 @@ const EditableAttribute = ({
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const colorScheme = useColorScheme();
   const [searchQuery, setSearchQuery] = useState("");
+  const { dismissAll } = useBottomSheetModal();
 
   const colors =
     colorScheme === "dark"
@@ -67,6 +69,7 @@ const EditableAttribute = ({
         onPress={async () => {
           Keyboard.dismiss();
           await selectionAsync();
+          dismissAll();
           setSearchQuery("");
           bottomSheetRef.current?.present();
         }}
@@ -128,7 +131,7 @@ const EditableAttribute = ({
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
         ref={bottomSheetRef}
-        snapPoints={["44%"]}
+        snapPoints={["52%"]}
       >
         <View style={styles.modalContent}>
           <View style={styles.header}>
@@ -155,70 +158,68 @@ const EditableAttribute = ({
           >
             {filteredOptions.length > 0 ? (
               <View style={styles.grid}>
-                <View style={styles.grid}>
-                  {filteredOptions.map((opt) => {
-                    const isSelected = opt.value === value;
-                    return (
-                      <TouchableOpacity
-                        activeOpacity={0.7}
-                        key={String(opt.value)}
-                        style={[
-                          styles.item,
-                          {
-                            backgroundColor: isSelected
-                              ? colors.selectedItemBg
-                              : colors.itemBg,
-                            // 选中的边框稍微细一点，颜色更亮
-                            borderColor: isSelected
-                              ? colors.confirmButton
-                              : "transparent",
-                            borderWidth: 1.5,
-                          },
-                        ]}
-                        onPress={async () => {
-                          if (!isSelected) {
-                            await notificationAsync(
-                              NotificationFeedbackType.Success,
-                            );
-                            onUpdate({ [config.dbField]: opt.value });
+                {filteredOptions.map((opt) => {
+                  const isSelected = opt.value === value;
+                  return (
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      key={String(opt.value)}
+                      style={[
+                        styles.item,
+                        {
+                          backgroundColor: isSelected
+                            ? colors.selectedItemBg
+                            : colors.itemBg,
+                          // 选中的边框稍微细一点，颜色更亮
+                          borderColor: isSelected
+                            ? colors.confirmButton
+                            : "transparent",
+                          borderWidth: 1.5,
+                        },
+                      ]}
+                      onPress={async () => {
+                        if (!isSelected) {
+                          await notificationAsync(
+                            NotificationFeedbackType.Success,
+                          );
+                          onUpdate({ [config.dbField]: opt.value });
+                        }
+                        bottomSheetRef.current?.dismiss();
+                      }}
+                    >
+                      <View style={styles.itemInner}>
+                        <Ionicons
+                          color={
+                            isSelected ? colors.confirmButton : colors.text
                           }
-                          bottomSheetRef.current?.dismiss();
-                        }}
-                      >
-                        <View style={styles.itemInner}>
-                          <Ionicons
-                            color={
-                              isSelected ? colors.confirmButton : colors.text
-                            }
-                            name={opt.icon as any}
-                            size={20}
-                          />
-                          <Text
-                            numberOfLines={1}
-                            style={[
-                              styles.itemText,
-                              {
-                                color: colors.text,
-                                fontWeight: isSelected ? "700" : "500", // 选中时加粗字体
-                              },
-                            ]}
-                          >
-                            {opt.label}
-                          </Text>
-                        </View>
+                          name={opt.icon as any}
+                          size={20}
+                        />
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.itemText,
+                            {
+                              color: colors.text,
+                              fontWeight: isSelected ? "700" : "500", // 选中时加粗字体
+                            },
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </View>
 
-                        {/* 增加选中态的 Checkmark，提升 UX 直觉 */}
-                        {isSelected && (
-                          <Ionicons
-                            color={colors.confirmButton}
-                            name="checkmark-circle"
-                            size={18}
-                          />
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                      {/* 增加选中态的 Checkmark，提升 UX 直觉 */}
+                      {isSelected && (
+                        <Ionicons
+                          color={colors.confirmButton}
+                          name="checkmark-circle"
+                          size={18}
+                        />
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             ) : (
               <View style={styles.emptyState}>

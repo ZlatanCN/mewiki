@@ -41,7 +41,6 @@ const AvatarUploadModal = ({
   const uploadMutation = useUpdateUserAvatar();
   const colorScheme = useColorScheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const {
     control,
     handleSubmit,
@@ -49,20 +48,23 @@ const AvatarUploadModal = ({
     formState: { errors },
   } = useForm<UploadImageForm>({
     resolver: zodResolver(uploadImageSchema),
+    defaultValues: defaultAvatarUrl
+      ? {
+          image: {
+            uri: defaultAvatarUrl,
+            type: "image/webp",
+            size: 0,
+            width: 512,
+            height: 512,
+          },
+        }
+      : undefined,
   });
 
   const theme =
     colorScheme === "dark"
       ? UPLOAD_AVATAR_MODAL_THEME.dark
       : UPLOAD_AVATAR_MODAL_THEME.light;
-
-  useEffect(() => {
-    if (visible) {
-      bottomSheetRef.current?.present();
-    } else {
-      bottomSheetRef.current?.dismiss();
-    }
-  }, [visible]);
 
   const handleClose = () => {
     if (isSubmitting || uploadMutation.isPending) return;
@@ -103,6 +105,14 @@ const AvatarUploadModal = ({
       },
     );
   };
+
+  useEffect(() => {
+    if (visible) {
+      bottomSheetRef.current?.present();
+    } else {
+      bottomSheetRef.current?.dismiss();
+    }
+  }, [visible]);
 
   return (
     <BottomSheetModal
@@ -180,6 +190,7 @@ const AvatarUploadModal = ({
                 disabled={isSubmitting}
                 hasError={!!errors.image}
                 height={SCREEN_WIDTH - 48}
+                key={defaultAvatarUrl}
                 placeholderSubtitle="支持高质量图片，最大 10MB"
                 placeholderTitle="点击上传照片"
                 rePickText="重选"
