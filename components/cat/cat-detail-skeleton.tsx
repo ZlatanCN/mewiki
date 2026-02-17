@@ -13,6 +13,7 @@ const CAROUSEL_HEIGHT = SCREEN_WIDTH * 1.33;
 
 const CatDetailSkeleton = () => {
   const colorScheme = useColorScheme();
+
   const colors =
     colorScheme === "dark"
       ? CAT_DETAIL_SKELETON_THEME.dark

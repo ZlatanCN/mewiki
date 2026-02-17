@@ -8,6 +8,7 @@ import {
 } from "react-native";
 
 import { AuditLogItem } from "./audit-log-item";
+import { AuditLogsSkeleton } from "./audit-logs-skeleton";
 import { CAT_AUDIT_SECTION_THEME } from "@/constants/theme";
 import { useCatAuditLogs } from "@/hooks/cat/use-cat-audit-logs";
 
@@ -27,18 +28,7 @@ const CatAuditSection = ({ catId }: CatAuditSectionProps) => {
   const auditLogs = data?.pages.flat() ?? [];
 
   if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.title }]}>
-            足迹
-          </Text>
-        </View>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator color={theme.loading} size="small" />
-        </View>
-      </View>
-    );
+    return <AuditLogsSkeleton />;
   }
 
   return (
@@ -55,7 +45,7 @@ const CatAuditSection = ({ catId }: CatAuditSectionProps) => {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={[styles.emptyText, { color: theme.emptyText }]}>
-              暂无足迹记录
+              暂无足迹，快去记录吧~
             </Text>
           </View>
         }
@@ -95,13 +85,8 @@ const styles = StyleSheet.create({
   footerLoader: {
     marginVertical: 12,
   },
-  loadingContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 40,
-  },
   sectionHeader: {
-    paddingBottom: 20,
+    paddingBottom: 8,
     paddingTop: 12,
   },
   sectionTitle: {
