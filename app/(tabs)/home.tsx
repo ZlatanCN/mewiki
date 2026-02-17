@@ -11,10 +11,9 @@ import Animated, { FadeInUp } from "react-native-reanimated";
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { selectionAsync } from "expo-haptics";
 import { HOME_THEME } from "@/constants/theme";
-import { CatCard, CatCardSkeleton } from "@/components/cat";
+import { AddCatModal, CatCard, CatCardSkeleton } from "@/components/cat";
 import { useCats } from "@/hooks/cat";
 import { useDebounce } from "@/hooks";
 import { CatWithStats } from "@/types/cat";
@@ -22,14 +21,15 @@ import { SearchBar } from "@/components/ui";
 
 type HomePageState = {
   searchInput: string;
+  addCatModalVisible: boolean;
 };
 
 const HomePage = () => {
-  const router = useRouter();
   const colorScheme = useColorScheme();
   const listRef = useRef<FlashListRef<CatWithStats>>(null);
   const [state, setState] = useState<HomePageState>({
     searchInput: "",
+    addCatModalVisible: false,
   });
   const debouncedSearch = useDebounce(state.searchInput, 300);
   const {
@@ -128,7 +128,11 @@ const HomePage = () => {
               ]}
               onPress={async () => {
                 await selectionAsync();
-                router.push("/cat/add");
+
+                setState((prevState) => ({
+                  ...prevState,
+                  addCatModalVisible: true,
+                }));
               }}
             >
               <Ionicons
@@ -157,6 +161,13 @@ const HomePage = () => {
         )}
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
+      />
+
+      <AddCatModal
+        visible={state.addCatModalVisible}
+        onClose={() =>
+          setState((prevState) => ({ ...prevState, addCatModalVisible: false }))
+        }
       />
     </SafeAreaView>
   );

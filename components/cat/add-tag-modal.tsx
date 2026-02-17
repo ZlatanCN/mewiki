@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
+  BackHandler,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -75,6 +76,25 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
       sheetRef.current?.dismiss();
     }
   }, [visible, reset]);
+
+  useEffect(() => {
+    const handleBackPress = () => {
+      if (visible) {
+        onClose(); // 如果 Modal 可见，执行关闭
+        return true; // 返回 true 表示拦截该事件，不执行系统默认返回
+      }
+      return false; // 如果 Modal 不可见，不拦截
+    };
+
+    // 添加监听
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      handleBackPress,
+    );
+
+    // 清理函数：组件卸载或 visible 改变时移除监听
+    return () => subscription.remove();
+  }, [visible, onClose]);
 
   return (
     <BottomSheetModal

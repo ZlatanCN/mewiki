@@ -28,7 +28,6 @@ const AppRoot = () => {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="cat/[id]" />
-          <Stack.Screen name="cat/add" options={{ presentation: "modal" }} />
         </Stack>
       </BottomSheetModalProvider>
     </GestureHandlerRootView>

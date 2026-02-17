@@ -12,3 +12,4 @@ export * from "./expandable-tag-list";
 export * from "./tag-item";
 export * from "./audit-log-item";
 export * from "./audit-logs-skeleton";
+export * from "./add-cat-modal";

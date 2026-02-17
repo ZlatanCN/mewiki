@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   StyleSheet,
   View,
@@ -6,6 +6,7 @@ import {
   Text,
   Keyboard,
   useColorScheme,
+  BackHandler,
 } from "react-native";
 import {
   BottomSheetModal,
@@ -41,6 +42,7 @@ const EditableAttribute = ({
 }: EditableAttributeProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const colorScheme = useColorScheme();
+  const isPresent = useRef(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { dismissAll } = useBottomSheetModal();
 
@@ -53,6 +55,22 @@ const EditableAttribute = ({
   const filteredOptions = config.options.filter((opt) =>
     opt.label.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+
+  useEffect(() => {
+    const handleBackPress = () => {
+      if (isPresent.current) {
+        bottomSheetRef.current?.dismiss();
+        return true;
+      }
+      return false;
+    };
+
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      handleBackPress,
+    );
+    return () => subscription.remove();
+  }, []); // 这里的依赖项为空，监听器全局唯一
 
   return (
     <>
@@ -71,6 +89,7 @@ const EditableAttribute = ({
           await selectionAsync();
           dismissAll();
           setSearchQuery("");
+          isPresent.current = true;
           bottomSheetRef.current?.present();
         }}
       >
@@ -102,7 +121,6 @@ const EditableAttribute = ({
             {...props}
             appearsOnIndex={0}
             disappearsOnIndex={-1}
-            pressBehavior="close"
           />
         )}
         backgroundStyle={[styles.background, { backgroundColor: colors.card }]}
@@ -132,6 +150,10 @@ const EditableAttribute = ({
         keyboardBlurBehavior="restore"
         ref={bottomSheetRef}
         snapPoints={["52%"]}
+        onDismiss={() => {
+          isPresent.current = false;
+          setSearchQuery("");
+        }}
       >
         <View style={styles.modalContent}>
           <View style={styles.header}>
