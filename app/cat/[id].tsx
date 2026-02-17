@@ -13,31 +13,33 @@ import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { AnimatedSegmentedControl } from "@/components/ui/animated-segmented-control";
-import { LikeButton, useMessage } from "@/components/ui";
+import { AttributeChip, LikeButton, useMessage } from "@/components/ui";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
 import type { CommentWithStats } from "@/types/comment";
 import type { CatImage } from "@/types/cat";
 import type { Tag } from "@/types/tag";
 import {
   AddTagModal,
+  AttributeUpdateModal,
   CatAuditSection,
   CatCommentsSection,
   CatDetailSkeleton,
   CatImageCarousel,
   CatImageUploadModal,
-  EditableAttribute,
   EditableText,
   ExpandableTagList,
   TagItem,
 } from "@/components/cat";
 import { CommentInput } from "@/components/comment";
 import { useCat, useCatLike, useDeleteCatTag, useUpdateCat } from "@/hooks/cat";
+import { AttributeField } from "@/constants/cat-attributes";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
   openAddTagModal: boolean;
   tagEditMode: boolean;
   openUploadModal: boolean;
+  selectedAttribute: string;
 };
 
 const TABS = [
@@ -55,6 +57,7 @@ const CatDetailPage = () => {
     openAddTagModal: false,
     tagEditMode: false,
     openUploadModal: false,
+    selectedAttribute: "",
   });
   const deleteTagMutation = useDeleteCatTag(id);
   const { data: cat, isLoading: catLoading } = useCat(id);
@@ -160,7 +163,7 @@ const CatDetailPage = () => {
 
           {/* 基础属性 */}
           <View style={styles.attributesRow}>
-            <EditableAttribute
+            {/*<EditableAttribute
               field="status"
               value={cat.status}
               onUpdate={(payload) =>
@@ -170,9 +173,18 @@ const CatDetailPage = () => {
                   },
                 })
               }
+            />*/}
+            <AttributeChip
+              field="status"
+              value={cat.status}
+              onPress={() => {
+                setState((prevState) => ({
+                  ...prevState,
+                  selectedAttribute: "status",
+                }));
+              }}
             />
-
-            <EditableAttribute
+            {/*<EditableAttribute
               field="breed"
               value={cat.breed}
               onUpdate={(payload) =>
@@ -180,8 +192,18 @@ const CatDetailPage = () => {
                   onSuccess: () => message.success("更新品种成功"),
                 })
               }
+            />*/}
+            <AttributeChip
+              field="breed"
+              value={cat.breed}
+              onPress={() => {
+                setState((prevState) => ({
+                  ...prevState,
+                  selectedAttribute: "breed",
+                }));
+              }}
             />
-            <EditableAttribute
+            {/*<EditableAttribute
               field="gender"
               value={cat.gender}
               onUpdate={(payload) =>
@@ -191,8 +213,18 @@ const CatDetailPage = () => {
                   },
                 })
               }
+            />*/}
+            <AttributeChip
+              field="gender"
+              value={cat.gender}
+              onPress={() => {
+                setState((prevState) => ({
+                  ...prevState,
+                  selectedAttribute: "gender",
+                }));
+              }}
             />
-            <EditableAttribute
+            {/*<EditableAttribute
               field="is_neutered"
               value={cat.is_neutered}
               onUpdate={(payload) =>
@@ -202,6 +234,16 @@ const CatDetailPage = () => {
                   },
                 })
               }
+            />*/}
+            <AttributeChip
+              field="is_neutered"
+              value={cat.is_neutered}
+              onPress={() => {
+                setState((prevState) => ({
+                  ...prevState,
+                  selectedAttribute: "is_neutered",
+                }));
+              }}
             />
           </View>
 
@@ -317,6 +359,20 @@ const CatDetailPage = () => {
         onClose={() =>
           setState((prev) => ({ ...prev, openUploadModal: false }))
         }
+      />
+
+      <AttributeUpdateModal
+        catId={id}
+        field={state.selectedAttribute as AttributeField}
+        key={state.selectedAttribute}
+        value={cat[state.selectedAttribute as AttributeField]}
+        visible={state.selectedAttribute !== ""}
+        onClose={() => {
+          setState((prevState) => ({
+            ...prevState,
+            selectedAttribute: "",
+          }));
+        }}
       />
     </View>
   );

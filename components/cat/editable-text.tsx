@@ -25,7 +25,6 @@ type EditableTextProps = {
   textStyle?: Pick<TextStyle, "fontSize" | "fontWeight" | "lineHeight">;
 };
 
-// TODO: 使用 Controller 包裹 TextInput
 const EditableText = ({
   value,
   onUpdate,
