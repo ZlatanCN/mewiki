@@ -48,15 +48,9 @@ const EditableAttribute = ({
       : EDITABLE_ATTRIBUTE_THEME.light;
   const config = CAT_ATTRIBUTES_CONFIG[field];
   const displayInfo = config.mapping[value];
-
   const filteredOptions = config.options.filter((opt) =>
     opt.label.toLowerCase().includes(searchQuery.toLowerCase()),
   );
-
-  const rows = [];
-  for (let i = 0; i < filteredOptions.length; i += 2) {
-    rows.push(filteredOptions.slice(i, i + 2));
-  }
 
   return (
     <>
@@ -158,30 +152,31 @@ const EditableAttribute = ({
           <BottomSheetScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
-            style={styles.scrollView}
           >
-            {rows.length > 0 ? (
+            {filteredOptions.length > 0 ? (
               <View style={styles.grid}>
-                {rows.map((row, rowIndex) => (
-                  <View key={rowIndex} style={styles.row}>
-                    {row.map((opt) => (
+                <View style={styles.grid}>
+                  {filteredOptions.map((opt) => {
+                    const isSelected = opt.value === value;
+                    return (
                       <TouchableOpacity
+                        activeOpacity={0.7}
                         key={String(opt.value)}
                         style={[
                           styles.item,
                           {
-                            backgroundColor:
-                              opt.value === value
-                                ? colors.selectedItemBg
-                                : colors.itemBg,
-                          },
-                          opt.value === value && {
-                            borderColor: colors.confirmButton,
+                            backgroundColor: isSelected
+                              ? colors.selectedItemBg
+                              : colors.itemBg,
+                            // 选中的边框稍微细一点，颜色更亮
+                            borderColor: isSelected
+                              ? colors.confirmButton
+                              : "transparent",
                             borderWidth: 1.5,
                           },
                         ]}
                         onPress={async () => {
-                          if (opt.value !== value) {
+                          if (!isSelected) {
                             await notificationAsync(
                               NotificationFeedbackType.Success,
                             );
@@ -190,28 +185,40 @@ const EditableAttribute = ({
                           bottomSheetRef.current?.dismiss();
                         }}
                       >
-                        <Ionicons
-                          color={
-                            opt.value === value
-                              ? colors.confirmButton
-                              : colors.text
-                          }
-                          name={opt.icon}
-                          size={18}
-                        />
-                        <Text
-                          numberOfLines={1}
-                          style={[styles.itemText, { color: colors.text }]}
-                        >
-                          {opt.label}
-                        </Text>
+                        <View style={styles.itemInner}>
+                          <Ionicons
+                            color={
+                              isSelected ? colors.confirmButton : colors.text
+                            }
+                            name={opt.icon as any}
+                            size={20}
+                          />
+                          <Text
+                            numberOfLines={1}
+                            style={[
+                              styles.itemText,
+                              {
+                                color: colors.text,
+                                fontWeight: isSelected ? "700" : "500", // 选中时加粗字体
+                              },
+                            ]}
+                          >
+                            {opt.label}
+                          </Text>
+                        </View>
+
+                        {/* 增加选中态的 Checkmark，提升 UX 直觉 */}
+                        {isSelected && (
+                          <Ionicons
+                            color={colors.confirmButton}
+                            name="checkmark-circle"
+                            size={18}
+                          />
+                        )}
                       </TouchableOpacity>
-                    ))}
-                    {row.length === 1 && (
-                      <View style={styles.itemPlaceholder} />
-                    )}
-                  </View>
-                ))}
+                    );
+                  })}
+                </View>
               </View>
             ) : (
               <View style={styles.emptyState}>
@@ -243,23 +250,33 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: "600" },
   emptyState: { alignItems: "center", height: 120, justifyContent: "center" },
   footer: { paddingBottom: 24, paddingHorizontal: 20, paddingTop: 12 },
-  grid: { gap: 12 },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
   header: { paddingBottom: 16, paddingHorizontal: 20, paddingTop: 8 },
   item: {
     alignItems: "center",
-    borderRadius: 16,
+    borderRadius: 18,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 14,
+    paddingVertical: 16,
+    width: "48.5%",
+  },
+  itemInner: {
+    alignItems: "center",
     flexDirection: "row",
     flex: 1,
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 18,
+    gap: 10,
   },
-  itemPlaceholder: { flex: 1 },
-  itemText: { flex: 1, fontSize: 15 },
+  itemText: {
+    flex: 1,
+    fontSize: 15,
+  },
   modalContent: { flex: 1 },
-  row: { flexDirection: "row", gap: 12 },
   scrollContent: { paddingBottom: 100, paddingHorizontal: 20 },
-  scrollView: { flex: 1 },
   searchBox: {
     alignItems: "center",
     borderRadius: 14,
