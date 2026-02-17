@@ -12,6 +12,7 @@ import {
   BottomSheetModal,
   BottomSheetView,
   BottomSheetBackdrop,
+  BottomSheetFooter,
 } from "@gorhom/bottom-sheet";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Controller, useForm } from "react-hook-form";
@@ -117,6 +118,43 @@ const AvatarUploadModal = ({
         { backgroundColor: theme.background },
       ]}
       enablePanDownToClose={true}
+      footerComponent={(footerProps) => (
+        <BottomSheetFooter {...footerProps}>
+          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+            <TouchableOpacity
+              disabled={isSubmitting}
+              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              onPress={handleClose}
+            >
+              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                取消
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              disabled={isSubmitting}
+              style={[
+                styles.btn,
+                styles.confirmBtn,
+                {
+                  backgroundColor: isSubmitting
+                    ? theme.buttonDisabled
+                    : theme.confirmButton,
+                },
+              ]}
+              onPress={handleSubmit(onConfirm)}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator color={theme.confirmText} />
+              ) : (
+                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                  立即上传
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </BottomSheetFooter>
+      )}
       handleIndicatorStyle={{
         backgroundColor: theme.inputPlaceholder + "4D",
       }}
@@ -132,11 +170,11 @@ const AvatarUploadModal = ({
           </Text>
         </View>
 
-        <View style={styles.inputWrapper}>
-          <Controller
-            control={control}
-            name="image"
-            render={({ field: { onChange, value } }) => (
+        <Controller
+          control={control}
+          name="image"
+          render={({ field: { onChange, value } }) => (
+            <View>
               <ImagePicker
                 borderRadius={20}
                 disabled={isSubmitting}
@@ -148,49 +186,16 @@ const AvatarUploadModal = ({
                 value={value}
                 onChange={onChange}
               />
-            )}
-          />
-
-          {errors.image && (
-            <Text style={[styles.errorText, { color: theme.inputBorderError }]}>
-              {errors.image.message}
-            </Text>
+              {errors.image && (
+                <Text
+                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                >
+                  {errors.image.message}
+                </Text>
+              )}
+            </View>
           )}
-        </View>
-
-        <View style={styles.footer}>
-          <TouchableOpacity
-            disabled={isSubmitting}
-            style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-            onPress={handleClose}
-          >
-            <Text style={[styles.btnText, { color: theme.cancelText }]}>
-              取消
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            disabled={isSubmitting}
-            style={[
-              styles.btn,
-              styles.confirmBtn,
-              {
-                backgroundColor: isSubmitting
-                  ? theme.buttonDisabled
-                  : theme.confirmButton,
-              },
-            ]}
-            onPress={handleSubmit(onConfirm)}
-          >
-            {isSubmitting ? (
-              <ActivityIndicator color={theme.confirmText} />
-            ) : (
-              <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                立即上传
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        />
       </BottomSheetView>
     </BottomSheetModal>
   );
@@ -213,20 +218,23 @@ const styles = StyleSheet.create({
   content: {
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    paddingBottom: 24,
+    paddingBottom: 100,
     paddingHorizontal: 24,
     paddingTop: 12,
   },
   errorText: {
-    bottom: -18,
     fontSize: 12,
-    fontWeight: "500",
-    left: 8,
-    position: "absolute",
+    marginTop: 6,
   },
-  footer: { flexDirection: "row", gap: 12, marginTop: 24 },
+  footer: {
+    flexDirection: "row",
+    gap: 12,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+  },
   header: { alignItems: "center", marginBottom: 24 },
-  inputWrapper: { position: "relative" },
+
   subtitle: { fontSize: 13, marginTop: 4 },
   title: { fontSize: 18, fontWeight: "800" },
 });

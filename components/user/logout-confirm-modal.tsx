@@ -10,6 +10,7 @@ import {
   BottomSheetModal,
   BottomSheetBackdrop,
   BottomSheetView,
+  BottomSheetFooter,
 } from "@gorhom/bottom-sheet";
 import { Ionicons } from "@expo/vector-icons";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
@@ -72,6 +73,43 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
         { backgroundColor: theme.background },
       ]}
       enablePanDownToClose={!logoutMutation.isPending}
+      footerComponent={(footerProps) => (
+        <BottomSheetFooter {...footerProps}>
+          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+            <TouchableOpacity
+              disabled={logoutMutation.isPending}
+              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              onPress={handleClose}
+            >
+              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                取消
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              disabled={logoutMutation.isPending}
+              style={[
+                styles.btn,
+                styles.confirmBtn,
+                {
+                  backgroundColor: logoutMutation.isPending
+                    ? theme.buttonDisabled
+                    : theme.confirmButton,
+                },
+              ]}
+              onPress={handleConfirm}
+            >
+              {logoutMutation.isPending ? (
+                <ActivityIndicator color={theme.confirmText} />
+              ) : (
+                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                  确定退出
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </BottomSheetFooter>
+      )}
       handleIndicatorStyle={{
         backgroundColor: theme.inputPlaceholder + "4D",
       }}
@@ -92,40 +130,6 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
           <Text style={[styles.subtitle, { color: theme.inputPlaceholder }]}>
             确定要退出登录吗？
           </Text>
-        </View>
-
-        <View style={styles.footer}>
-          <TouchableOpacity
-            disabled={logoutMutation.isPending}
-            style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-            onPress={handleClose}
-          >
-            <Text style={[styles.btnText, { color: theme.cancelText }]}>
-              取消
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            disabled={logoutMutation.isPending}
-            style={[
-              styles.btn,
-              styles.confirmBtn,
-              {
-                backgroundColor: logoutMutation.isPending
-                  ? theme.buttonDisabled
-                  : theme.confirmButton,
-              },
-            ]}
-            onPress={handleConfirm}
-          >
-            {logoutMutation.isPending ? (
-              <ActivityIndicator color={theme.confirmText} />
-            ) : (
-              <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                确定退出
-              </Text>
-            )}
-          </TouchableOpacity>
         </View>
       </BottomSheetView>
     </BottomSheetModal>
@@ -152,14 +156,16 @@ const styles = StyleSheet.create({
     flex: 2,
   },
   content: {
-    paddingBottom: 24,
+    paddingBottom: 100,
     paddingHorizontal: 24,
     paddingTop: 12,
   },
   footer: {
     flexDirection: "row",
     gap: 12,
-    marginTop: 24,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    paddingTop: 12,
   },
   header: {
     alignItems: "center",

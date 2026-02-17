@@ -1,17 +1,17 @@
-import { useState, useRef, useMemo } from "react";
+import React, { useState, useRef } from "react";
 import {
-  useColorScheme,
   StyleSheet,
   View,
   TouchableOpacity,
   Text,
   Keyboard,
-  Dimensions,
+  useColorScheme,
 } from "react-native";
 import {
   BottomSheetModal,
   BottomSheetBackdrop,
   BottomSheetScrollView,
+  BottomSheetFooter,
   BottomSheetTextInput,
 } from "@gorhom/bottom-sheet";
 import {
@@ -29,17 +29,9 @@ import { EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 
 type EditableAttributeProps = {
   field: AttributeField;
-  value: any;
+  value: string;
   onUpdate: (payload: object) => void;
 };
-
-type Option = {
-  value: any;
-  label: string;
-  icon: string;
-};
-
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const EditableAttribute = ({
   field,
@@ -55,179 +47,178 @@ const EditableAttribute = ({
       ? EDITABLE_ATTRIBUTE_THEME.dark
       : EDITABLE_ATTRIBUTE_THEME.light;
   const config = CAT_ATTRIBUTES_CONFIG[field];
-  const displayInfo = config.mapping[String(value)];
+  const displayInfo = config.mapping[value];
 
-  const filteredOptions = useMemo(
-    () =>
-      config.options.filter((opt: Option) =>
-        opt.label.toLowerCase().includes(searchQuery.toLowerCase()),
-      ),
-    [config.options, searchQuery],
+  const filteredOptions = config.options.filter((opt) =>
+    opt.label.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const bg =
-    colors[`${displayInfo.colorKey}Bg` as keyof typeof colors] ||
-    colors.neutralBg;
-  const textColor =
-    colors[`${displayInfo.colorKey}Text` as keyof typeof colors] || colors.text;
-
-  const openModal = async () => {
-    Keyboard.dismiss();
-    await selectionAsync();
-    setSearchQuery("");
-    bottomSheetRef.current?.present();
-  };
-
-  const closeModal = () => {
-    bottomSheetRef.current?.dismiss();
-  };
-
-  const handleSelect = async (newValue: any) => {
-    if (newValue !== value) {
-      await notificationAsync(NotificationFeedbackType.Success);
-      onUpdate({ [config.dbField]: newValue });
-    }
-    closeModal();
-  };
-
-  // 将选项分成每行两个
-  const rows = useMemo(() => {
-    const result: Option[][] = [];
-    for (let i = 0; i < filteredOptions.length; i += 2) {
-      result.push(filteredOptions.slice(i, i + 2));
-    }
-    return result;
-  }, [filteredOptions]);
+  const rows = [];
+  for (let i = 0; i < filteredOptions.length; i += 2) {
+    rows.push(filteredOptions.slice(i, i + 2));
+  }
 
   return (
     <>
       <TouchableOpacity
         activeOpacity={0.6}
-        style={[styles.chip, { backgroundColor: bg }]}
-        onPress={openModal}
+        style={[
+          styles.chip,
+          {
+            backgroundColor:
+              colors[`${displayInfo.colorKey}Bg` as keyof typeof colors] ||
+              colors.neutralBg,
+          },
+        ]}
+        onPress={async () => {
+          Keyboard.dismiss();
+          await selectionAsync();
+          setSearchQuery("");
+          bottomSheetRef.current?.present();
+        }}
       >
-        <Ionicons color={textColor} name={displayInfo.icon as any} size={14} />
-        <Text style={[styles.chipText, { color: textColor }]}>
+        <Ionicons
+          color={
+            colors[`${displayInfo.colorKey}Text` as keyof typeof colors] ||
+            colors.text
+          }
+          name={displayInfo.icon}
+          size={14}
+        />
+        <Text
+          style={[
+            styles.chipText,
+            {
+              color:
+                colors[`${displayInfo.colorKey}Text` as keyof typeof colors] ||
+                colors.text,
+            },
+          ]}
+        >
           {displayInfo.label}
         </Text>
       </TouchableOpacity>
 
       <BottomSheetModal
-        enablePanDownToClose
         backdropComponent={(props) => (
           <BottomSheetBackdrop
             {...props}
             appearsOnIndex={0}
             disappearsOnIndex={-1}
+            pressBehavior="close"
           />
         )}
         backgroundStyle={[styles.background, { backgroundColor: colors.card }]}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        footerComponent={(props) => (
+          <BottomSheetFooter {...props}>
+            <View style={[styles.footer, { backgroundColor: colors.card }]}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={[
+                  styles.cancelBtn,
+                  { backgroundColor: colors.cancelBtnBg },
+                ]}
+                onPress={() => bottomSheetRef.current?.dismiss()}
+              >
+                <Text style={[styles.cancelText, { color: colors.subtitle }]}>
+                  取消
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </BottomSheetFooter>
+        )}
         handleIndicatorStyle={{ backgroundColor: colors.indicator }}
+        index={0}
+        keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
         ref={bottomSheetRef}
+        snapPoints={["44%"]}
       >
-        {/* 固定头部 */}
-        <View style={[styles.header]}>
-          <Text style={[styles.title, { color: colors.text }]}>
-            {config.title}
-          </Text>
-          <View
-            style={[styles.searchBox, { backgroundColor: colors.searchBg }]}
-          >
-            <Ionicons color={colors.subtitle} name="search" size={18} />
-            <BottomSheetTextInput
-              placeholder="搜索选项..."
-              placeholderTextColor={colors.subtitle}
-              style={[styles.searchInput, { color: colors.text }]}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
+        <View style={styles.modalContent}>
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: colors.text }]}>
+              {config.title}
+            </Text>
+            <View
+              style={[styles.searchBox, { backgroundColor: colors.searchBg }]}
+            >
+              <Ionicons color={colors.subtitle} name="search" size={18} />
+              <BottomSheetTextInput
+                placeholder="搜索选项..."
+                placeholderTextColor={colors.subtitle}
+                style={[styles.searchInput, { color: colors.text }]}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+            </View>
           </View>
-        </View>
 
-        {/* 可滚动内容区域 */}
-        <BottomSheetScrollView
-          showsVerticalScrollIndicator
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          style={styles.scrollView}
-        >
-          {rows.length > 0 ? (
-            <View style={styles.grid}>
-              {rows.map((row, rowIndex) => (
-                <View key={rowIndex} style={styles.row}>
-                  {row.map((opt) => {
-                    const isSelected = opt.value === value;
-                    return (
+          <BottomSheetScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            style={styles.scrollView}
+          >
+            {rows.length > 0 ? (
+              <View style={styles.grid}>
+                {rows.map((row, rowIndex) => (
+                  <View key={rowIndex} style={styles.row}>
+                    {row.map((opt) => (
                       <TouchableOpacity
-                        activeOpacity={0.7}
                         key={String(opt.value)}
                         style={[
                           styles.item,
                           {
-                            backgroundColor: isSelected
-                              ? colors.selectedItemBg
-                              : colors.itemBg,
+                            backgroundColor:
+                              opt.value === value
+                                ? colors.selectedItemBg
+                                : colors.itemBg,
                           },
-                          isSelected && {
+                          opt.value === value && {
                             borderColor: colors.confirmButton,
                             borderWidth: 1.5,
                           },
                         ]}
-                        onPress={() => handleSelect(opt.value)}
+                        onPress={async () => {
+                          if (opt.value !== value) {
+                            await notificationAsync(
+                              NotificationFeedbackType.Success,
+                            );
+                            onUpdate({ [config.dbField]: opt.value });
+                          }
+                          bottomSheetRef.current?.dismiss();
+                        }}
                       >
                         <Ionicons
                           color={
-                            isSelected ? colors.confirmButton : colors.text
+                            opt.value === value
+                              ? colors.confirmButton
+                              : colors.text
                           }
-                          name={opt.icon as any}
+                          name={opt.icon}
                           size={18}
                         />
                         <Text
                           numberOfLines={1}
-                          style={[
-                            styles.itemText,
-                            { color: colors.text },
-                            isSelected && { fontWeight: "700" },
-                          ]}
+                          style={[styles.itemText, { color: colors.text }]}
                         >
                           {opt.label}
                         </Text>
-                        {isSelected && (
-                          <Ionicons
-                            color={colors.confirmButton}
-                            name="checkmark-circle"
-                            size={16}
-                          />
-                        )}
                       </TouchableOpacity>
-                    );
-                  })}
-                  {/* 如果只有一项，填充空白占位 */}
-                  {row.length === 1 && <View style={styles.itemPlaceholder} />}
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptyState}>
-              <Text style={[styles.emptyText, { color: colors.subtitle }]}>
-                未找到匹配的{config.title}
-              </Text>
-            </View>
-          )}
-        </BottomSheetScrollView>
-
-        {/* 固定底部 */}
-        <View style={styles.footer}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={[styles.cancelBtn, { backgroundColor: colors.cancelBtnBg }]}
-            onPress={closeModal}
-          >
-            <Text style={[styles.cancelText, { color: colors.subtitle }]}>
-              取消
-            </Text>
-          </TouchableOpacity>
+                    ))}
+                    {row.length === 1 && (
+                      <View style={styles.itemPlaceholder} />
+                    )}
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.emptyState}>
+                <Text style={{ color: colors.subtitle }}>无结果</Text>
+              </View>
+            )}
+          </BottomSheetScrollView>
         </View>
       </BottomSheetModal>
     </>
@@ -239,16 +230,8 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
   },
-  cancelBtn: {
-    alignItems: "center",
-    borderRadius: 18,
-    paddingVertical: 16,
-  },
-
-  cancelText: {
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  cancelBtn: { alignItems: "center", borderRadius: 18, paddingVertical: 16 },
+  cancelText: { fontSize: 16, fontWeight: "700" },
   chip: {
     alignItems: "center",
     borderRadius: 10,
@@ -257,64 +240,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  chipText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  emptyState: {
-    alignItems: "center",
-    height: 200,
-    justifyContent: "center",
-  },
-  emptyText: {
-    fontSize: 14,
-  },
-  footer: {
-    paddingBottom: 24,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-  },
-
-  grid: {
-    gap: 12,
-  },
-  header: {
-    paddingBottom: 16,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-  },
+  chipText: { fontSize: 13, fontWeight: "600" },
+  emptyState: { alignItems: "center", height: 120, justifyContent: "center" },
+  footer: { paddingBottom: 24, paddingHorizontal: 20, paddingTop: 12 },
+  grid: { gap: 12 },
+  header: { paddingBottom: 16, paddingHorizontal: 20, paddingTop: 8 },
   item: {
     alignItems: "center",
-    borderColor: "transparent",
     borderRadius: 16,
-    borderWidth: 1.5,
     flexDirection: "row",
+    flex: 1,
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 18,
-    width: "48.5%",
   },
-  itemPlaceholder: {
-    flex: 1,
-  },
-  itemText: {
-    flex: 1,
-    fontSize: 15,
-  },
-
-  row: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  scrollContent: {
-    minHeight: SCREEN_HEIGHT * 0.55,
-    padding: 20,
-    paddingBottom: 8,
-  },
-
-  scrollView: {
-    flex: 1,
-  },
+  itemPlaceholder: { flex: 1 },
+  itemText: { flex: 1, fontSize: 15 },
+  modalContent: { flex: 1 },
+  row: { flexDirection: "row", gap: 12 },
+  scrollContent: { paddingBottom: 100, paddingHorizontal: 20 },
+  scrollView: { flex: 1 },
   searchBox: {
     alignItems: "center",
     borderRadius: 14,
@@ -323,11 +268,7 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 14,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    height: "100%",
-  },
+  searchInput: { flex: 1, fontSize: 15, height: "100%" },
   title: {
     fontSize: 18,
     fontWeight: "700",

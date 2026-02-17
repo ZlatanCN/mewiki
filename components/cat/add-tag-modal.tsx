@@ -15,6 +15,7 @@ import {
   BottomSheetBackdrop,
   BottomSheetView,
   BottomSheetTextInput,
+  BottomSheetFooter,
 } from "@gorhom/bottom-sheet";
 import { useMessage } from "../ui";
 import { createTagSchema, CreateTagForm } from "@/lib/validations";
@@ -82,7 +83,6 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
           {...props}
           appearsOnIndex={0}
           disappearsOnIndex={-1}
-          opacity={0.5}
         />
       )}
       backgroundStyle={[
@@ -90,6 +90,43 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
         { backgroundColor: theme.background },
       ]}
       enablePanDownToClose={true}
+      footerComponent={(footerProps) => (
+        <BottomSheetFooter {...footerProps}>
+          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+            <TouchableOpacity
+              disabled={addTagMutation.isPending}
+              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              onPress={handleClose}
+            >
+              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+                取消
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              disabled={addTagMutation.isPending}
+              style={[
+                styles.btn,
+                styles.confirmBtn,
+                {
+                  backgroundColor: addTagMutation.isPending
+                    ? theme.buttonDisabled
+                    : theme.confirmButton,
+                },
+              ]}
+              onPress={handleSubmit(onConfirm)}
+            >
+              {addTagMutation.isPending ? (
+                <ActivityIndicator color={theme.confirmText} />
+              ) : (
+                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                  确定
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </BottomSheetFooter>
+      )}
       handleIndicatorStyle={{
         backgroundColor: theme.inputPlaceholder + "4D",
       }}
@@ -136,40 +173,6 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
             </View>
           )}
         />
-
-        <View style={styles.footer}>
-          <TouchableOpacity
-            disabled={addTagMutation.isPending}
-            style={[styles.btn, { backgroundColor: theme.cancelButton }]}
-            onPress={handleClose}
-          >
-            <Text style={[styles.btnText, { color: theme.cancelText }]}>
-              取消
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            disabled={addTagMutation.isPending}
-            style={[
-              styles.btn,
-              styles.confirmBtn,
-              {
-                backgroundColor: addTagMutation.isPending
-                  ? theme.buttonDisabled
-                  : theme.confirmButton,
-              },
-            ]}
-            onPress={handleSubmit(onConfirm)}
-          >
-            {addTagMutation.isPending ? (
-              <ActivityIndicator color={theme.confirmText} />
-            ) : (
-              <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                确定
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
       </BottomSheetView>
     </BottomSheetModal>
   );
@@ -194,7 +197,7 @@ const styles = StyleSheet.create({
     flex: 2,
   },
   content: {
-    paddingBottom: 24,
+    paddingBottom: 100,
     paddingHorizontal: 24,
     paddingTop: 12,
   },
@@ -205,7 +208,9 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: "row",
     gap: 12,
-    marginTop: 24,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    paddingTop: 12,
   },
   input: {
     borderRadius: 12,

@@ -10,6 +10,7 @@ import {
   BottomSheetModal,
   BottomSheetBackdrop,
   BottomSheetView,
+  BottomSheetFooter,
 } from "@gorhom/bottom-sheet";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
@@ -69,6 +70,25 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
         { backgroundColor: theme.background },
       ]}
       enablePanDownToClose={true}
+      footerComponent={(footerProps) => (
+        <BottomSheetFooter {...footerProps}>
+          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+            <TouchableOpacity
+              style={[
+                styles.doneButton,
+                { backgroundColor: theme.confirmButton },
+              ]}
+              onPress={handleConfirm}
+            >
+              <Text
+                style={[styles.doneButtonText, { color: theme.confirmText }]}
+              >
+                完成
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </BottomSheetFooter>
+      )}
       handleIndicatorStyle={{
         backgroundColor: theme.inputPlaceholder + "4D",
       }}
@@ -123,15 +143,6 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
             );
           })}
         </View>
-
-        <TouchableOpacity
-          style={[styles.doneButton, { backgroundColor: theme.confirmButton }]}
-          onPress={handleConfirm}
-        >
-          <Text style={[styles.doneButtonText, { color: theme.confirmText }]}>
-            完成
-          </Text>
-        </TouchableOpacity>
       </BottomSheetView>
     </BottomSheetModal>
   );
@@ -143,7 +154,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 32,
   },
   content: {
-    paddingBottom: 32,
+    paddingBottom: 100,
     paddingHorizontal: 24,
     paddingTop: 12,
   },
@@ -151,13 +162,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 16,
     justifyContent: "center",
-    marginTop: 24,
+
     paddingVertical: 16,
     width: "100%",
   },
   doneButtonText: {
     fontSize: 16,
     fontWeight: "700",
+  },
+  footer: {
+    flexDirection: "row",
+    gap: 12,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    paddingTop: 12,
   },
   optionLabel: {
     fontSize: 15,
