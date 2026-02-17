@@ -5,11 +5,11 @@ import {
   View,
   TouchableOpacity,
   ActivityIndicator,
-  Keyboard,
 } from "react-native";
 import { useRef, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  KeyboardController,
   useKeyboardHandler,
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
@@ -76,9 +76,9 @@ const CommentInput = ({
       ? COMMENT_INPUT_THEME.dark
       : COMMENT_INPUT_THEME.light;
 
-  const handleCancelReply = () => {
+  const handleCancelReply = async () => {
     reset({ content: "" });
-    Keyboard.dismiss();
+    await KeyboardController.dismiss();
     localRef.current?.blur();
     onCancel?.();
   };

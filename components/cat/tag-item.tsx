@@ -5,11 +5,11 @@ import {
   useColorScheme,
   TouchableOpacity,
   Animated,
-  Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { TAG_ITEM_THEME } from "@/constants/theme";
 import { Tag } from "@/types/tag";
 
@@ -43,7 +43,7 @@ const TagItem = ({
 
   const handleLongPress = async () => {
     if (!isAddTagButton && onLongPress) {
-      Keyboard.dismiss();
+      await KeyboardController.dismiss();
       await impactAsync(ImpactFeedbackStyle.Light);
       onLongPress();
     }
@@ -90,8 +90,8 @@ const TagItem = ({
         activeOpacity={isAddTagButton ? 0.7 : 1}
         delayLongPress={500}
         onLongPress={handleLongPress}
-        onPress={() => {
-          Keyboard.dismiss();
+        onPress={async () => {
+          await KeyboardController.dismiss();
           if (onPress) {
             onPress();
           }

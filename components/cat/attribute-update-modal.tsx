@@ -119,6 +119,7 @@ const AttributeUpdateModal = ({
       snapPoints={["52%"]}
       onDismiss={() => {
         setSearchQuery("");
+        onClose();
       }}
     >
       <View style={styles.modalContent}>
@@ -170,7 +171,7 @@ const AttributeUpdateModal = ({
                         await notificationAsync(
                           NotificationFeedbackType.Success,
                         );
-                        await updateCatMutation.mutateAsync(
+                        updateCatMutation.mutate(
                           {
                             [config?.dbField]: opt.value,
                           },

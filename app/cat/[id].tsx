@@ -1,6 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
 import {
-  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +11,7 @@ import { useState } from "react";
 import { selectionAsync } from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { AnimatedSegmentedControl } from "@/components/ui/animated-segmented-control";
 import { AttributeChip, LikeButton, useMessage } from "@/components/ui";
 import { CAT_DETAIL_THEME } from "@/constants/theme";
@@ -163,17 +163,6 @@ const CatDetailPage = () => {
 
           {/* 基础属性 */}
           <View style={styles.attributesRow}>
-            {/*<EditableAttribute
-              field="status"
-              value={cat.status}
-              onUpdate={(payload) =>
-                updateCatMutation.mutate(payload, {
-                  onSuccess: () => {
-                    message.success("更新状态成功");
-                  },
-                })
-              }
-            />*/}
             <AttributeChip
               field="status"
               value={cat.status}
@@ -184,15 +173,6 @@ const CatDetailPage = () => {
                 }));
               }}
             />
-            {/*<EditableAttribute
-              field="breed"
-              value={cat.breed}
-              onUpdate={(payload) =>
-                updateCatMutation.mutate(payload, {
-                  onSuccess: () => message.success("更新品种成功"),
-                })
-              }
-            />*/}
             <AttributeChip
               field="breed"
               value={cat.breed}
@@ -203,17 +183,6 @@ const CatDetailPage = () => {
                 }));
               }}
             />
-            {/*<EditableAttribute
-              field="gender"
-              value={cat.gender}
-              onUpdate={(payload) =>
-                updateCatMutation.mutate(payload, {
-                  onSuccess: () => {
-                    message.success("更新性别成功");
-                  },
-                })
-              }
-            />*/}
             <AttributeChip
               field="gender"
               value={cat.gender}
@@ -224,17 +193,6 @@ const CatDetailPage = () => {
                 }));
               }}
             />
-            {/*<EditableAttribute
-              field="is_neutered"
-              value={cat.is_neutered}
-              onUpdate={(payload) =>
-                updateCatMutation.mutate(payload, {
-                  onSuccess: () => {
-                    message.success("更新绝育状态成功");
-                  },
-                })
-              }
-            />*/}
             <AttributeChip
               field="is_neutered"
               value={cat.is_neutered}
@@ -273,7 +231,7 @@ const CatDetailPage = () => {
               }}
               onPress={async () => {
                 await selectionAsync();
-                Keyboard.dismiss();
+                await KeyboardController.dismiss();
                 setState((prevState) => ({
                   ...prevState,
                   tagEditMode: false,
@@ -364,7 +322,6 @@ const CatDetailPage = () => {
       <AttributeUpdateModal
         catId={id}
         field={state.selectedAttribute as AttributeField}
-        key={state.selectedAttribute}
         value={cat[state.selectedAttribute as AttributeField]}
         visible={state.selectedAttribute !== ""}
         onClose={() => {

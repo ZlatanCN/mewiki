@@ -14,7 +14,6 @@ import {
   BottomSheetScrollView,
   BottomSheetBackdrop,
   BottomSheetTextInput,
-  BottomSheetFooter,
 } from "@gorhom/bottom-sheet";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +21,8 @@ import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useQueryClient } from "@tanstack/react-query";
 import DropDownPicker from "react-native-dropdown-picker";
 
+import { useKeyboardHandler } from "react-native-keyboard-controller";
+import { scheduleOnRN } from "react-native-worklets";
 import { useMessage, ImagePicker } from "@/components/ui";
 import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
@@ -89,6 +90,20 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
     );
   };
 
+  const handleKeyboardDismiss = () => {
+    bottomSheetRef.current?.snapToIndex(0);
+  };
+
+  useKeyboardHandler({
+    onStart: (e) => {
+      "worklet";
+      const willKeyboardDismiss = e.progress === 0;
+      if (willKeyboardDismiss) {
+        scheduleOnRN(handleKeyboardDismiss);
+      }
+    },
+  });
+
   useEffect(() => {
     if (visible) {
       bottomSheetRef.current?.present();
@@ -123,7 +138,6 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
 
   return (
     <BottomSheetModal
-      android_keyboardInputMode="adjustResize"
       backdropComponent={(props) => (
         <BottomSheetBackdrop
           {...props}
@@ -138,47 +152,8 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
       enableContentPanningGesture={false}
       enableDynamicSizing={false}
       enablePanDownToClose={true}
-      footerComponent={(props) => (
-        <BottomSheetFooter {...props}>
-          {/* 操作按钮 */}
-          <View style={[styles.footer, { backgroundColor: theme.background }]}>
-            <TouchableOpacity
-              style={[
-                styles.cancelBtn,
-                { backgroundColor: theme.cancelButton },
-              ]}
-              onPress={onClose}
-            >
-              <Text style={[styles.btnText, { color: theme.cancelText }]}>
-                放弃
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              disabled={createCatMutation.isPending}
-              style={[
-                styles.confirmBtn,
-                {
-                  backgroundColor: createCatMutation.isPending
-                    ? theme.buttonDisabled
-                    : theme.confirmButton,
-                },
-              ]}
-              onPress={handleSubmit(onConfirm)}
-            >
-              <Text style={[styles.btnText, { color: theme.confirmText }]}>
-                {createCatMutation.isPending ? (
-                  <ActivityIndicator color={theme.confirmText} />
-                ) : (
-                  "发布喵咪"
-                )}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </BottomSheetFooter>
-      )}
       handleIndicatorStyle={{ backgroundColor: theme.title + "40" }}
-      index={0}
-      keyboardBlurBehavior="restore"
+      // keyboardBlurBehavior="none"
       ref={bottomSheetRef}
       snapPoints={["80%"]}
       onDismiss={onClose}
@@ -186,7 +161,6 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.title }]}>新增猫咪</Text>
       </View>
-
       <BottomSheetScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -467,6 +441,38 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
             )}
           </View>
         </View>
+
+        {/* 操作按钮 */}
+        <View style={[styles.footer, { backgroundColor: theme.background }]}>
+          <TouchableOpacity
+            style={[styles.cancelBtn, { backgroundColor: theme.cancelButton }]}
+            onPress={onClose}
+          >
+            <Text style={[styles.btnText, { color: theme.cancelText }]}>
+              放弃
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            disabled={createCatMutation.isPending}
+            style={[
+              styles.confirmBtn,
+              {
+                backgroundColor: createCatMutation.isPending
+                  ? theme.buttonDisabled
+                  : theme.confirmButton,
+              },
+            ]}
+            onPress={handleSubmit(onConfirm)}
+          >
+            <Text style={[styles.btnText, { color: theme.confirmText }]}>
+              {createCatMutation.isPending ? (
+                <ActivityIndicator color={theme.confirmText} />
+              ) : (
+                "发布喵咪"
+              )}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );
@@ -501,8 +507,6 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: "row",
     gap: 12,
-    paddingBottom: 24,
-    paddingHorizontal: 24,
     paddingTop: 12,
   },
   formGroup: { gap: 20 },
@@ -520,7 +524,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 15, fontWeight: "700" },
   scrollContent: {
     gap: 24,
-    paddingBottom: 100,
+    paddingBottom: 24,
     paddingHorizontal: 24,
     paddingTop: 12,
   },

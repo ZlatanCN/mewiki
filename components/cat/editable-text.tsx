@@ -5,12 +5,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   useColorScheme,
-  Keyboard,
   View,
   TextStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { selectionAsync } from "expo-haptics";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { useMessage } from "../ui";
 import { EDITABLE_TEXT_THEME } from "@/constants/theme";
 
@@ -59,7 +59,7 @@ const EditableText = ({
 
     if (timeDelta < 300) {
       if (!state.isEditing) {
-        Keyboard.dismiss();
+        await KeyboardController.dismiss();
         await selectionAsync();
         setState((prev) => ({ ...prev, isEditing: true, tempValue: value }));
       }
@@ -91,7 +91,7 @@ const EditableText = ({
       setState((prev) => ({ ...prev, tempValue: value }));
     } finally {
       isSubmittingRef.current = false;
-      Keyboard.dismiss();
+      await KeyboardController.dismiss();
     }
   };
 

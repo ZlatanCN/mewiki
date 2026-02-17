@@ -5,7 +5,8 @@ import {
   StyleSheet,
   useColorScheme,
 } from "react-native";
-import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
+import { selectionAsync } from "expo-haptics";
+import { KeyboardController } from "react-native-keyboard-controller";
 import {
   AttributeField,
   CAT_ATTRIBUTES_CONFIG,
@@ -40,7 +41,8 @@ const AttributeChip = ({ field, value, onPress }: AttributeChipProps) => {
         },
       ]}
       onPress={async () => {
-        await notificationAsync(NotificationFeedbackType.Success);
+        await selectionAsync();
+        await KeyboardController.dismiss();
         onPress();
       }}
     >
