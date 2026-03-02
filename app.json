@@ -8,7 +8,6 @@
     "scheme": "mewiki",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#FFF8F3",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.zhujiayou.mewiki",
@@ -22,7 +21,6 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#FFF8F3"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.zhujiayou.mewiki",
       "versionCode": 1,
       "predictiveBackGestureEnabled": true,
@@ -35,6 +33,7 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      "expo-image",
       [
         "expo-splash-screen",
         {
@@ -53,6 +52,13 @@
         {
           "photosPermission": "我们需要访问您的相册以允许您上传猫咪的照片。",
           "cameraPermission": "我们需要访问您的相机以允许您直接拍摄猫咪照片。"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "buildReactNativeFromSource": true,
+          "useHermesV1": true
         }
       ]
     ],

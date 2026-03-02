@@ -4,44 +4,53 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { preventAutoHideAsync } from "expo-splash-screen";
 import { MessageProvider } from "@/components/ui";
 import { queryClient } from "@/lib/react-query";
 import { useTanstackQueryManager } from "@/hooks";
 import { useAuthListener } from "@/hooks/auth";
 import { useThemeListener } from "@/hooks/user";
 
-const AppRoot = () => {
+preventAutoHideAsync();
+
+const LogicHandlers = () => {
   useTanstackQueryManager();
   useAuthListener();
   useThemeListener();
+  return null;
+};
 
+const AppRoot = () => {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <StatusBar />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <Stack.Screen name="index" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="cat/[id]" />
-        </Stack>
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
+    <>
+      <LogicHandlers />
+      <StatusBar />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="cat/[id]" />
+      </Stack>
+    </>
   );
 };
 
 const RootLayout = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <KeyboardProvider>
-        <MessageProvider>
-          <AppRoot />
-        </MessageProvider>
-      </KeyboardProvider>
+      <MessageProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <KeyboardProvider>
+            <BottomSheetModalProvider>
+              <AppRoot />
+            </BottomSheetModalProvider>
+          </KeyboardProvider>
+        </GestureHandlerRootView>
+      </MessageProvider>
     </QueryClientProvider>
   );
 };

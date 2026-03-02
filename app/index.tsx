@@ -1,40 +1,39 @@
-import { Redirect } from "expo-router";
-import {
-  View,
-  ActivityIndicator,
-  useColorScheme,
-  StyleSheet,
-} from "react-native";
+import { useEffect, useRef } from "react";
+import { useRouter } from "expo-router";
+import { hideAsync } from "expo-splash-screen";
 import { useUser } from "@/hooks/user";
-import { INDEX_THEME } from "@/constants/theme";
 
 const IndexPage = () => {
   const { data: user, isLoading } = useUser();
-  const colorScheme = useColorScheme();
+  const router = useRouter();
+  const hasNavigated = useRef(false);
 
-  const theme = colorScheme === "dark" ? INDEX_THEME.dark : INDEX_THEME.light;
+  useEffect(() => {
+    if (!isLoading && !hasNavigated.current) {
+      hasNavigated.current = true;
 
-  if (isLoading) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.loading} size="large" />
-      </View>
-    );
-  }
+      // 跳转逻辑：用户未登录 -> 登录页；已登录 -> Tabs 首页
+      if (!user) {
+        router.replace("/(auth)/login");
+      } else {
+        router.replace("/(tabs)/home");
+      }
 
-  if (!user) {
-    return <Redirect href="/(auth)/login" />;
-  }
+      // 双 rAF 延迟隐藏 Splash，确保导航 commit + 帧绘制完成
+      requestAnimationFrame(() => {
+        requestAnimationFrame(async () => {
+          try {
+            await hideAsync();
+          } catch (e) {
+            console.warn("Splash hide failed:", e);
+          }
+        });
+      });
+    }
+  }, [isLoading, user, router]);
 
-  return <Redirect href="/(tabs)/home" />;
+  // 不返回任何 View，Splash 屏会持续显示
+  return null;
 };
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "center",
-  },
-});
 
 export default IndexPage;

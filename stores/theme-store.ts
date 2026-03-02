@@ -1,5 +1,9 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import {
+  persist,
+  createJSONStorage,
+  subscribeWithSelector,
+} from "zustand/middleware";
 import AsyncStorage from "expo-sqlite/kv-store";
 
 type Theme = "system" | "light" | "dark";
@@ -10,16 +14,18 @@ type ThemeStore = {
 };
 
 const useThemeStore = create<ThemeStore>()(
-  persist(
-    (set) => ({
-      theme: "system",
-      setTheme: (theme) => set({ theme }),
-    }),
-    {
-      name: "theme",
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ theme: state.theme }),
-    },
+  subscribeWithSelector(
+    persist(
+      (set) => ({
+        theme: "system",
+        setTheme: (theme) => set({ theme }),
+      }),
+      {
+        name: "theme",
+        storage: createJSONStorage(() => AsyncStorage),
+        partialize: (state) => ({ theme: state.theme }),
+      },
+    ),
   ),
 );
 

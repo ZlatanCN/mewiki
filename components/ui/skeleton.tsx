@@ -1,9 +1,10 @@
 import { useColorScheme } from "react-native";
 import type { ViewStyle } from "react-native";
 import Animated, {
-  useSharedValue,
   useAnimatedStyle,
-  useFrameCallback,
+  withRepeat,
+  withSequence,
+  withTiming,
 } from "react-native-reanimated";
 import { SKELETON_THEME } from "@/constants/theme";
 
@@ -21,21 +22,19 @@ const Skeleton = ({
   style,
 }: SkeletonProps) => {
   const colorScheme = useColorScheme();
-  const opacity = useSharedValue(0.25);
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+    opacity: withRepeat(
+      withSequence(
+        withTiming(0.6, { duration: 800 }),
+        withTiming(0.25, { duration: 800 }),
+      ),
+      -1, // 无限循环
+      true, // 反转执行
+    ),
   }));
 
   const theme =
     colorScheme === "dark" ? SKELETON_THEME.dark : SKELETON_THEME.light;
-
-  useFrameCallback((frameInfo) => {
-    "worklet";
-    const t = frameInfo.timestamp;
-    const phase = (t % 1000) / 1000;
-    // 0.25 到 0.6 振荡
-    opacity.value = 0.25 + Math.abs(phase * 2 - 1) * 0.35;
-  });
 
   return (
     <Animated.View
