@@ -13,13 +13,6 @@ import { Link, useRouter } from "expo-router";
 import { useForm, Control, FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
-import { useMessage, Logo } from "@/components/ui";
-import { AUTH_THEME } from "@/constants/theme";
-import { registerSchema, RegisterForm } from "@/lib/validations";
-import { useRegister } from "@/hooks/auth";
-import { useCampuses, useUniversities } from "@/hooks/location";
-import { FormInput } from "@/components/ui/form-input";
-import { BottomSheetSelector } from "@/components/ui/bottom-sheet-selector";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Animated, {
   FadeInUp,
@@ -28,18 +21,27 @@ import Animated, {
   SlideInLeft,
   SlideOutRight,
 } from "react-native-reanimated";
+import { useMessage, Logo } from "@/components/ui";
+import { AUTH_THEME } from "@/constants/theme";
+import { registerSchema, RegisterForm } from "@/lib/validations";
+import { useRegister } from "@/hooks/auth";
+import { useCampuses, useUniversities } from "@/hooks/location";
+import { FormInput } from "@/components/ui/form-input";
+import { BottomSheetSelector } from "@/components/ui/bottom-sheet-selector";
 
 const RegisterPage = () => {
   const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
-
-  const [currentStep, setCurrentStep] = useState<0 | 1 | 2>(0);
-  const [direction, setDirection] = useState<"forward" | "backward">("forward");
-
+  const [state, setState] = useState<{
+    currentStep: 0 | 1 | 2;
+    direction: "forward" | "backward";
+  }>({
+    currentStep: 0,
+    direction: "forward",
+  });
   const emailInputRef = useRef<TextInput>(null);
   const confirmPasswordInputRef = useRef<TextInput>(null);
-
   const {
     control,
     handleSubmit,
@@ -60,23 +62,25 @@ const RegisterPage = () => {
       campusId: "",
     },
   });
-
-  const watchUniversityId = watch("universityId");
-  const watchCampusId = watch("campusId");
-
   const { mutate: register, isPending } = useRegister();
   const { data: universities, isLoading: universitiesLoading } =
     useUniversities();
-  const { data: campuses, isLoading: campusesLoading } =
-    useCampuses(watchUniversityId);
+  const { data: campuses, isLoading: campusesLoading } = useCampuses(
+    watch("universityId"),
+  );
 
+  const watchUniversityId = watch("universityId");
+  const watchCampusId = watch("campusId");
   const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
 
   const proceedToStep2 = async () => {
     const valid = await trigger(["name", "email"]);
     if (valid) {
-      setDirection("forward");
-      setCurrentStep(1);
+      setState((prevState) => ({
+        ...prevState,
+        direction: "forward",
+        currentStep: 1,
+      }));
     }
   };
 
@@ -93,32 +97,23 @@ const RegisterPage = () => {
       return false;
     }
 
-    setDirection("forward");
-    setCurrentStep(2);
+    setState((prevState) => ({
+      ...prevState,
+      direction: "forward",
+      currentStep: 2,
+    }));
     return true;
   };
 
   const goBack = () => {
-    if (currentStep > 0) {
-      setDirection("backward");
-      setCurrentStep((prev) => (prev - 1) as 0 | 1 | 2);
+    if (state.currentStep > 0) {
+      setState((prevState) => ({
+        ...prevState,
+        direction: "backward",
+        currentStep: (prevState.currentStep - 1) as 0 | 1 | 2,
+      }));
     }
   };
-
-  useEffect(() => {
-    const backHandler = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => {
-        if (currentStep > 0) {
-          goBack();
-          return true;
-        }
-        return false;
-      },
-    );
-
-    return () => backHandler.remove();
-  }, [currentStep]);
 
   const onSubmit = async (values: RegisterForm) => {
     register(values, {
@@ -135,6 +130,21 @@ const RegisterPage = () => {
       },
     });
   };
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (state.currentStep > 0) {
+          goBack();
+          return true;
+        }
+        return false;
+      },
+    );
+
+    return () => backHandler.remove();
+  }, [state.currentStep, goBack]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.container }]}>
@@ -168,42 +178,48 @@ const RegisterPage = () => {
                   styles.stepDot,
                   {
                     backgroundColor:
-                      currentStep === step ? "#F7A8B8" : colors.inputBorder,
+                      state.currentStep === step
+                        ? colors.focusedInputBorder
+                        : colors.inputBorder,
                   },
                 ]}
               />
             ))}
           </View>
           <Text style={[styles.stepText, { color: colors.subtitle }]}>
-            {currentStep + 1} / 3
+            {state.currentStep + 1} / 3
           </Text>
         </Animated.View>
 
         <View style={styles.form}>
           <Animated.View
-            key={currentStep}
-            entering={direction === "forward" ? SlideInRight : SlideInLeft}
-            exiting={direction === "forward" ? SlideOutLeft : SlideOutRight}
+            entering={
+              state.direction === "forward" ? SlideInRight : SlideInLeft
+            }
+            exiting={
+              state.direction === "forward" ? SlideOutLeft : SlideOutRight
+            }
+            key={state.currentStep}
             style={{ gap: 16 }}
           >
-            {currentStep === 0 && (
+            {state.currentStep === 0 && (
               <>
                 <FormInput
                   control={control as unknown as Control<FieldValues>}
+                  enterKeyHint="next"
+                  icon="person-outline"
                   name="name"
                   placeholder="请输入昵称"
-                  icon="person-outline"
-                  enterKeyHint="next"
                   onSubmitEditing={() => emailInputRef.current?.focus()}
                 />
                 <FormInput
+                  autoCapitalize="none"
                   control={control as unknown as Control<FieldValues>}
-                  name="email"
-                  placeholder="请输入邮箱"
+                  enterKeyHint="next"
                   icon="mail-outline"
                   keyboardType="email-address"
-                  autoCapitalize="none"
-                  enterKeyHint="next"
+                  name="email"
+                  placeholder="请输入邮箱"
                   ref={emailInputRef}
                   onSubmitEditing={proceedToStep2}
                 />
@@ -225,35 +241,35 @@ const RegisterPage = () => {
               </>
             )}
 
-            {currentStep === 1 && (
+            {state.currentStep === 1 && (
               <>
                 <FormInput
+                  secureTextEntry
                   control={control as unknown as Control<FieldValues>}
+                  enterKeyHint="next"
+                  icon="lock-closed-outline"
                   name="password"
                   placeholder="请输入密码"
-                  icon="lock-closed-outline"
-                  secureTextEntry
-                  enterKeyHint="next"
                   onSubmitEditing={() =>
                     confirmPasswordInputRef.current?.focus()
                   }
                 />
                 <FormInput
+                  secureTextEntry
                   control={control as unknown as Control<FieldValues>}
+                  enterKeyHint="done"
+                  icon="lock-closed-outline"
                   name="confirmPassword"
                   placeholder="请再次输入密码"
-                  icon="lock-closed-outline"
-                  secureTextEntry
-                  enterKeyHint="done"
                   ref={confirmPasswordInputRef}
                   onSubmitEditing={proceedToStep3}
                 />
                 <View style={styles.buttonGroup}>
-                  <Pressable onPress={goBack} style={styles.backButton}>
+                  <Pressable style={styles.backButton} onPress={goBack}>
                     <Ionicons
+                      color={colors.subtitle}
                       name="arrow-back"
                       size={24}
-                      color={colors.subtitle}
                     />
                     <Text
                       style={[
@@ -284,42 +300,42 @@ const RegisterPage = () => {
               </>
             )}
 
-            {currentStep === 2 && (
+            {state.currentStep === 2 && (
               <>
                 <BottomSheetSelector
+                  icon="school-outline"
+                  isLoading={universitiesLoading}
                   items={
                     universities?.map((u) => ({ id: u.id, name: u.name })) || []
                   }
+                  label="大学"
+                  placeholder="请选择大学"
                   selectedId={watchUniversityId}
                   onSelect={(item) => {
                     setValue("universityId", item.id);
                     setValue("campusId", "");
                   }}
-                  placeholder="请选择大学"
-                  label="大学"
-                  icon="school-outline"
-                  isLoading={universitiesLoading}
                 />
                 <BottomSheetSelector
+                  disabled={!watchUniversityId}
+                  icon="location-outline"
+                  isLoading={campusesLoading}
                   items={
                     campuses?.map((c) => ({ id: c.id, name: c.name })) || []
                   }
-                  selectedId={watchCampusId}
-                  onSelect={(item) => setValue("campusId", item.id)}
+                  label="校区"
                   placeholder={
                     watchUniversityId ? "请选择校区" : "请先选择大学"
                   }
-                  label="校区"
-                  icon="location-outline"
-                  disabled={!watchUniversityId}
-                  isLoading={campusesLoading}
+                  selectedId={watchCampusId}
+                  onSelect={(item) => setValue("campusId", item.id)}
                 />
                 <View style={styles.buttonGroup}>
-                  <Pressable onPress={goBack} style={styles.backButton}>
+                  <Pressable style={styles.backButton} onPress={goBack}>
                     <Ionicons
+                      color={colors.subtitle}
                       name="arrow-back"
                       size={24}
-                      color={colors.subtitle}
                     />
                     <Text
                       style={[
@@ -364,7 +380,7 @@ const RegisterPage = () => {
             <Text style={[styles.footerText, { color: colors.subtitle }]}>
               已有账号？
             </Text>
-            <Link href="/(auth)/login" asChild>
+            <Link asChild href="/(auth)/login">
               <Pressable>
                 <Text style={[styles.switchText, { color: colors.switchText }]}>
                   {" "}
@@ -380,70 +396,38 @@ const RegisterPage = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: 40,
-    paddingHorizontal: 32,
-    paddingTop: 60,
-  },
-  header: {
+  backButton: {
     alignItems: "center",
-    marginBottom: 24,
-    gap: 16,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  stepIndicator: {
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 32,
-  },
-  stepDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  stepText: {
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  form: {
-    width: "100%",
-  },
-  button: {
-    alignItems: "center",
-    borderRadius: 16,
-    borderCurve: "continuous",
+    flexDirection: "row",
+    gap: 4,
     height: 52,
     justifyContent: "center",
     marginTop: 10,
+    paddingHorizontal: 12,
+  },
+  backButtonText: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  button: {
+    alignItems: "center",
+    borderCurve: "continuous",
+    borderRadius: 16,
+    height: 52,
+    justifyContent: "center",
+    marginTop: 10,
+  },
+  buttonGroup: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 16,
   },
   buttonText: {
     fontSize: 16,
     fontWeight: "700",
   },
-  buttonGroup: {
-    flexDirection: "row",
-    gap: 16,
-    alignItems: "center",
-  },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    height: 52,
-    marginTop: 10,
-    paddingHorizontal: 12,
-    gap: 4,
-  },
-  backButtonText: {
-    fontSize: 15,
-    fontWeight: "600",
+  container: {
+    flex: 1,
   },
   footer: {
     flexDirection: "row",
@@ -452,6 +436,38 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 14,
+  },
+  form: {
+    width: "100%",
+  },
+  header: {
+    alignItems: "center",
+    gap: 16,
+    marginBottom: 24,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+    paddingHorizontal: 32,
+    paddingTop: 60,
+  },
+  stepDot: {
+    borderRadius: 5,
+    height: 10,
+    width: 10,
+  },
+  stepIndicator: {
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 32,
+  },
+  stepText: {
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  subtitle: {
+    fontSize: 15,
+    fontWeight: "500",
   },
   switchText: {
     fontSize: 14,

@@ -8,18 +8,19 @@ import {
   useColorScheme,
   Pressable,
 } from "react-native";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useForm, Control, FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import Animated, { FadeInUp } from "react-native-reanimated";
 import { useMessage, Logo } from "@/components/ui";
 import { AUTH_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
 import { useLogin } from "@/hooks/auth";
 import { FormInput } from "@/components/ui/form-input";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import Animated, { FadeInUp } from "react-native-reanimated";
 
 const LoginPage = () => {
+  const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
   const passwordInputRef = useRef<TextInput>(null);
@@ -36,6 +37,7 @@ const LoginPage = () => {
     login(data, {
       onSuccess: () => {
         message.success("欢迎回来！");
+        setTimeout(() => router.replace("/(tabs)/home"), 1500);
       },
       onError: (error) => {
         let errorMessage = error.message;
@@ -54,9 +56,9 @@ const LoginPage = () => {
   return (
     <View style={[styles.container, { backgroundColor: colors.container }]}>
       <KeyboardAwareScrollView
+        bottomOffset={62}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
-        bottomOffset={62}
       >
         {/* 顶部品牌区 */}
         <View style={styles.header}>
@@ -81,28 +83,28 @@ const LoginPage = () => {
         <View style={styles.form}>
           <Animated.View entering={FadeInUp.delay(200).springify()}>
             <FormInput
-              control={control as unknown as Control<FieldValues>}
-              name="email"
-              label="邮箱地址"
-              icon="mail-outline"
-              placeholder="请输入邮箱"
-              enterKeyHint="next"
               autoCapitalize="none"
+              control={control as unknown as Control<FieldValues>}
+              enterKeyHint="next"
+              icon="mail-outline"
               keyboardType="email-address"
+              label="邮箱地址"
+              name="email"
+              placeholder="请输入邮箱"
               onSubmitEditing={() => passwordInputRef.current?.focus()}
             />
           </Animated.View>
 
           <Animated.View entering={FadeInUp.delay(250).springify()}>
             <FormInput
-              ref={passwordInputRef}
-              control={control as unknown as Control<FieldValues>}
-              name="password"
-              label="登录密码"
-              icon="lock-closed-outline"
-              placeholder="请输入密码"
               secureTextEntry
+              control={control as unknown as Control<FieldValues>}
               enterKeyHint="done"
+              icon="lock-closed-outline"
+              label="登录密码"
+              name="password"
+              placeholder="请输入密码"
+              ref={passwordInputRef}
               onSubmitEditing={handleSubmit(onSubmit)}
             />
           </Animated.View>
@@ -137,7 +139,7 @@ const LoginPage = () => {
             <Text style={[styles.footerText, { color: colors.subtitle }]}>
               还没有账号？
             </Text>
-            <Link href="/(auth)/register" asChild>
+            <Link asChild href="/(auth)/register">
               <Pressable>
                 <Text
                   style={[styles.registerText, { color: colors.switchText }]}
@@ -171,8 +173,8 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    margin: 40,
     gap: 16,
+    margin: 40,
   },
   loginButton: {
     alignItems: "center",

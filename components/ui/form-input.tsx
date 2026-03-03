@@ -1,5 +1,4 @@
-import * as React from "react";
-import { useState } from "react";
+import { Ref, useState } from "react";
 import {
   View,
   Text,
@@ -24,98 +23,92 @@ type FormInputProps = {
   autoCapitalize?: TextInputProps["autoCapitalize"];
   keyboardType?: TextInputProps["keyboardType"];
   editable?: boolean;
+  ref?: Ref<TextInput>;
 };
 
-const FormInput = React.forwardRef<TextInput, FormInputProps>(
-  (
-    {
-      control,
-      name,
-      label,
-      placeholder,
-      icon,
-      secureTextEntry,
-      enterKeyHint,
-      onSubmitEditing,
-      autoCapitalize,
-      keyboardType,
-      editable,
-    },
-    ref,
-  ) => {
-    const colorScheme = useColorScheme();
-    const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
-    const [isFocused, setIsFocused] = useState(false);
+const FormInput = ({
+  control,
+  name,
+  label,
+  placeholder,
+  icon,
+  secureTextEntry,
+  enterKeyHint,
+  onSubmitEditing,
+  autoCapitalize,
+  keyboardType,
+  editable,
+  ref,
+}: FormInputProps) => {
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const [isFocused, setIsFocused] = useState(false);
 
-    return (
-      <View style={styles.inputWrapper}>
-        {label && (
-          <Text style={[styles.label, { color: colors.subtitle }]}>
-            {label}
-          </Text>
+  return (
+    <View style={styles.inputWrapper}>
+      {label && (
+        <Text style={[styles.label, { color: colors.subtitle }]}>{label}</Text>
+      )}
+      <Controller
+        control={control}
+        name={name}
+        render={({
+          field: { onChange, onBlur, value },
+          fieldState: { error },
+        }) => (
+          <>
+            <View
+              style={[
+                styles.inputContainer,
+                {
+                  backgroundColor: colors.input,
+                  borderColor: error
+                    ? colors.error
+                    : isFocused
+                      ? colors.focusedInputBorder
+                      : colors.inputBorder,
+                  borderWidth: 1,
+                },
+              ]}
+            >
+              <Ionicons
+                color={colors.subtitle}
+                name={icon}
+                size={20}
+                style={styles.inputIcon}
+              />
+
+              <TextInput
+                autoCapitalize={autoCapitalize}
+                editable={editable}
+                enterKeyHint={enterKeyHint}
+                keyboardType={keyboardType}
+                placeholder={placeholder}
+                placeholderTextColor={colors.subtitle + "80"}
+                ref={ref}
+                secureTextEntry={secureTextEntry}
+                style={[styles.input, { color: colors.text }]}
+                value={value}
+                onBlur={() => {
+                  setIsFocused(false);
+                  onBlur();
+                }}
+                onChangeText={onChange}
+                onFocus={() => setIsFocused(true)}
+                onSubmitEditing={onSubmitEditing}
+              />
+            </View>
+            {error && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {error.message}
+              </Text>
+            )}
+          </>
         )}
-        <Controller
-          control={control}
-          name={name}
-          render={({
-            field: { onChange, onBlur, value },
-            fieldState: { error },
-          }) => (
-            <>
-              <View
-                style={[
-                  styles.inputContainer,
-                  {
-                    backgroundColor: colors.input,
-                    borderColor: error
-                      ? colors.error
-                      : isFocused
-                        ? "#F7A8B8"
-                        : colors.inputBorder,
-                    borderWidth: 1,
-                  },
-                ]}
-              >
-                <Ionicons
-                  color={colors.subtitle}
-                  name={icon}
-                  size={20}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  autoCapitalize={autoCapitalize}
-                  editable={editable}
-                  enterKeyHint={enterKeyHint}
-                  keyboardType={keyboardType}
-                  placeholder={placeholder}
-                  placeholderTextColor={colors.subtitle + "80"}
-                  ref={ref}
-                  secureTextEntry={secureTextEntry}
-                  style={[styles.input, { color: colors.text }]}
-                  value={value}
-                  onBlur={() => {
-                    setIsFocused(false);
-                    onBlur();
-                  }}
-                  onChangeText={onChange}
-                  onFocus={() => setIsFocused(true)}
-                  onSubmitEditing={onSubmitEditing}
-                />
-              </View>
-              {error && (
-                <Text style={[styles.errorText, { color: colors.error }]}>
-                  {error.message}
-                </Text>
-              )}
-            </>
-          )}
-        />
-      </View>
-    );
-  },
-);
-
-FormInput.displayName = "FormInput";
+      />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   errorText: {

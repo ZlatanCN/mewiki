@@ -1,0 +1,60 @@
+TASK 1: Merge LOGIN_THEME and REGISTER_THEME into AUTH_THEME
+Status: ✅ COMPLETED
+
+COMMIT INFORMATION:
+- Branch: feat/auth-pages-refactor
+- Commit: aa29480
+- Message: refactor(theme): merge LOGIN_THEME and REGISTER_THEME into AUTH_THEME
+- Files Changed: 3
+  - constants/theme.ts (41 deletions, 6 insertions = net -35 lines)
+  - app/(auth)/login.tsx
+  - app/(auth)/register.tsx
+
+MODIFICATIONS:
+1. ✅ DELETED: LOGIN_THEME (lines 1-32) from constants/theme.ts
+2. ✅ DELETED: REGISTER_THEME (lines 34-65) from constants/theme.ts
+3. ✅ CREATED: AUTH_THEME with identical values to original LOGIN_THEME/REGISTER_THEME
+4. ✅ UPDATED: Export statement - removed LOGIN_THEME and REGISTER_THEME, added AUTH_THEME
+5. ✅ UPDATED: app/(auth)/login.tsx import from LOGIN_THEME → AUTH_THEME
+6. ✅ UPDATED: app/(auth)/login.tsx usage from LOGIN_THEME.dark/light → AUTH_THEME.dark/light
+7. ✅ UPDATED: app/(auth)/register.tsx import from REGISTER_THEME → AUTH_THEME
+8. ✅ UPDATED: app/(auth)/register.tsx usage from REGISTER_THEME.dark/light → AUTH_THEME.dark/light
+
+VERIFICATION CHECKS:
+
+1. No old theme names remain:
+   Command: grep -r "LOGIN_THEME\|REGISTER_THEME" /home/zhujiayou/mewiki-worktrees/auth-pages-refactor --include="*.ts" --include="*.tsx"
+   Result: (empty - 0 matches)
+   Status: ✅ PASS
+
+2. AUTH_THEME present in all required locations:
+   - constants/theme.ts: const AUTH_THEME = { ✅
+   - constants/theme.ts: AUTH_THEME, (export) ✅
+   - app/(auth)/login.tsx: import { AUTH_THEME } ✅
+   - app/(auth)/login.tsx: AUTH_THEME.dark / AUTH_THEME.light ✅
+   - app/(auth)/register.tsx: import { AUTH_THEME } ✅
+   - app/(auth)/register.tsx: AUTH_THEME.dark / AUTH_THEME.light ✅
+   Total Occurrences: 6 ✅ PASS
+
+3. AUTH_THEME values integrity:
+   - All colors and properties preserved from original LOGIN_THEME
+   - Both light and dark modes intact
+   - Comments preserved
+   - Type annotation (as const) preserved
+   Status: ✅ PASS
+
+4. No unintended changes:
+   - Only modified: constants/theme.ts, app/(auth)/login.tsx, app/(auth)/register.tsx
+   - No other theme constants affected
+   - No changes to HOME_THEME, CAT_CARD_THEME, etc.
+   Status: ✅ PASS
+
+ACCEPTANCE CRITERIA MET:
+✅ LOGIN_THEME deleted from theme.ts (0 occurrences)
+✅ REGISTER_THEME deleted from theme.ts (0 occurrences)
+✅ AUTH_THEME created with identical values
+✅ All references updated in login.tsx and register.tsx
+✅ Export statement updated correctly
+✅ Code committed with proper message
+
+TASK OUTCOME: SUCCESS

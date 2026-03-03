@@ -1,28 +1,29 @@
-import React, { useCallback, useMemo, useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
-  ActivityIndicator,
   StyleSheet,
   Text,
   TouchableOpacity,
-  useColorScheme,
   View,
+  useColorScheme,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   BottomSheetBackdrop,
-  BottomSheetBackdropProps,
-  BottomSheetFlatList,
+  BottomSheetFooter,
   BottomSheetModal,
+  BottomSheetTextInput,
+  useBottomSheetScrollableCreator,
 } from "@gorhom/bottom-sheet";
+import { FlashList } from "@shopify/flash-list";
 
 import { AUTH_THEME } from "@/constants/theme";
 
-export type SelectorItem = {
+type SelectorItem = {
   id: string;
   name: string;
 };
 
-export type BottomSheetSelectorProps = {
+type BottomSheetSelectorProps = {
   items: SelectorItem[];
   selectedId: string | null;
   onSelect: (item: SelectorItem) => void;
@@ -45,80 +46,24 @@ const BottomSheetSelector = ({
 }: BottomSheetSelectorProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const colorScheme = useColorScheme();
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const [searchQuery, setSearchQuery] = useState("");
+  const BottomSheetScrollable = useBottomSheetScrollableCreator();
 
-  const handlePresentModalPress = useCallback(() => {
+  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const selectedItem = items.find((item) => item.id === selectedId);
+  const filteredItems = items.filter((item) =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+
+  const handlePresentModalPress = () => {
     if (!disabled && !isLoading) {
       bottomSheetRef.current?.present();
     }
-  }, [disabled, isLoading]);
+  };
 
-  const handleCloseModalPress = useCallback(() => {
+  const handleClose = () => {
     bottomSheetRef.current?.dismiss();
-  }, []);
-
-  const selectedItem = useMemo(
-    () => items.find((item: SelectorItem) => item.id === selectedId),
-    [items, selectedId],
-  );
-
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-      />
-    ),
-    [],
-  );
-
-  const renderItem = useCallback(
-    ({ item }: { item: SelectorItem }) => {
-      const isSelected = item.id === selectedId;
-      return (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[styles.listItem, { borderBottomColor: colors.inputBorder }]}
-          onPress={() => {
-            onSelect(item);
-            handleCloseModalPress();
-          }}
-        >
-          <Text
-            style={[
-              styles.listItemText,
-              { color: isSelected ? colors.button : colors.text },
-              isSelected && styles.listItemSelectedText,
-            ]}
-          >
-            {item.name}
-          </Text>
-          {isSelected && (
-            <Ionicons name="checkmark-circle" size={24} color={colors.button} />
-          )}
-        </TouchableOpacity>
-      );
-    },
-    [selectedId, colors, onSelect, handleCloseModalPress],
-  );
-
-  const ListEmptyComponent = useCallback(() => {
-    if (isLoading) {
-      return (
-        <View style={styles.emptyContainer}>
-          <ActivityIndicator size="small" color={colors.button} />
-        </View>
-      );
-    }
-    return (
-      <View style={styles.emptyContainer}>
-        <Text style={[styles.emptyText, { color: colors.subtitle }]}>
-          暂无数据
-        </Text>
-      </View>
-    );
-  }, [isLoading, colors]);
+  };
 
   return (
     <>
@@ -136,59 +81,220 @@ const BottomSheetSelector = ({
         onPress={handlePresentModalPress}
       >
         <Ionicons
+          color={colors.subtitle}
           name={icon}
           size={20}
-          color={colors.subtitle}
           style={styles.triggerIcon}
         />
         <Text
+          numberOfLines={1}
           style={[
             styles.triggerText,
             { color: selectedItem ? colors.text : colors.subtitle },
           ]}
-          numberOfLines={1}
         >
           {selectedItem ? selectedItem.name : placeholder}
         </Text>
-        <Ionicons name="chevron-down" size={20} color={colors.subtitle} />
+        <Ionicons color={colors.subtitle} name="chevron-down" size={20} />
       </TouchableOpacity>
 
       <BottomSheetModal
-        ref={bottomSheetRef}
-        index={0}
-        snapPoints={["50%"]}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={[
-          styles.modalBackground,
-          { backgroundColor: colors.card },
-        ]}
+        backdropComponent={(props) => (
+          <BottomSheetBackdrop
+            {...props}
+            appearsOnIndex={0}
+            disappearsOnIndex={-1}
+          />
+        )}
+        backgroundStyle={[styles.background, { backgroundColor: colors.card }]}
+        enableDynamicSizing={false}
         enablePanDownToClose={true}
+        footerComponent={(props) => (
+          <BottomSheetFooter {...props}>
+            <View style={[styles.footer, { backgroundColor: colors.card }]}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={[
+                  styles.cancelBtn,
+                  { backgroundColor: colors.cancelBtnBg },
+                ]}
+                onPress={handleClose}
+              >
+                <Text style={[styles.cancelText, { color: colors.subtitle }]}>
+                  取消
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </BottomSheetFooter>
+        )}
+        handleIndicatorStyle={{ backgroundColor: colors.indicator }}
+        index={0}
+        keyboardBehavior="interactive"
+        keyboardBlurBehavior="restore"
+        ref={bottomSheetRef}
+        snapPoints={["52%"]}
+        onDismiss={() => {
+          setSearchQuery("");
+        }}
       >
-        <View style={styles.modalHeader}>
-          <Text style={[styles.modalTitle, { color: colors.title }]}>
-            {label}
-          </Text>
+        <View style={styles.modalContent}>
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: colors.text }]}>{label}</Text>
+            <View
+              style={[styles.searchBox, { backgroundColor: colors.searchBg }]}
+            >
+              <Ionicons color={colors.subtitle} name="search" size={18} />
+              <BottomSheetTextInput
+                placeholder="搜索选项..."
+                placeholderTextColor={colors.subtitle}
+                style={[styles.searchInput, { color: colors.text }]}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+            </View>
+          </View>
+
+          <FlashList
+            contentContainerStyle={styles.listContent}
+            data={filteredItems}
+            keyExtractor={(item) => item.id}
+            ListEmptyComponent={() => (
+              <View style={styles.emptyState}>
+                <Text style={{ color: colors.subtitle }}>无结果</Text>
+              </View>
+            )}
+            numColumns={2}
+            renderItem={({ item }: { item: SelectorItem }) => {
+              const isSelected = item.id === selectedId;
+
+              return (
+                <View style={styles.itemWrapper}>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={[
+                      styles.item,
+                      {
+                        backgroundColor: isSelected
+                          ? colors.selectedItemBg
+                          : colors.itemBg,
+                        borderColor: isSelected ? colors.button : "transparent",
+                      },
+                    ]}
+                    onPress={() => {
+                      onSelect(item);
+                      handleClose();
+                    }}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.itemText,
+                        {
+                          color: colors.text,
+                          fontWeight: isSelected ? "700" : "500",
+                        },
+                      ]}
+                    >
+                      {item.name}
+                    </Text>
+
+                    {isSelected && (
+                      <Ionicons
+                        color={colors.button}
+                        name="checkmark-circle"
+                        size={18}
+                      />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              );
+            }}
+            renderScrollComponent={BottomSheetScrollable}
+          />
         </View>
-        <BottomSheetFlatList
-          data={items}
-          keyExtractor={(item: SelectorItem) => item.id}
-          renderItem={renderItem}
-          ListEmptyComponent={ListEmptyComponent}
-          contentContainerStyle={styles.listContent}
-        />
       </BottomSheetModal>
     </>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+  },
+  cancelBtn: {
+    alignItems: "center",
+    borderRadius: 18,
+    paddingVertical: 16,
+  },
+  cancelText: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  emptyState: {
+    alignItems: "center",
+    paddingTop: 40,
+  },
+  footer: {
+    paddingBottom: 24,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  header: {
+    paddingBottom: 16,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+  },
+  item: {
+    alignItems: "center",
+    borderRadius: 18,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    height: 56,
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+  },
+  itemText: {
+    flex: 1,
+    fontSize: 14,
+  },
+  itemWrapper: {
+    flex: 1,
+    padding: 5,
+  },
+  listContent: {
+    paddingBottom: 120,
+    paddingHorizontal: 15,
+  },
+  modalContent: {
+    flex: 1,
+  },
+  searchBox: {
+    alignItems: "center",
+    borderRadius: 14,
+    flexDirection: "row",
+    gap: 10,
+    height: 48,
+    paddingHorizontal: 14,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    height: "100%",
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 16,
+    textAlign: "center",
+  },
   trigger: {
-    height: 52,
-    borderRadius: 16,
+    alignItems: "center",
     borderCurve: "continuous",
+    borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
-    alignItems: "center",
+    height: 52,
     paddingHorizontal: 16,
   },
   triggerIcon: {
@@ -198,44 +304,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
   },
-  modalBackground: {
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-  },
-  modalHeader: {
-    paddingVertical: 16,
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "transparent",
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  listContent: {
-    paddingBottom: 24,
-  },
-  listItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  listItemText: {
-    fontSize: 16,
-  },
-  listItemSelectedText: {
-    fontWeight: "600",
-  },
-  emptyContainer: {
-    padding: 32,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyText: {
-    fontSize: 14,
-  },
 });
 
+export type { SelectorItem, BottomSheetSelectorProps };
 export { BottomSheetSelector };

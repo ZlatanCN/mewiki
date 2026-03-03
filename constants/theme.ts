@@ -4,6 +4,7 @@ const AUTH_THEME = {
     card: "#ffffff",
     input: "#ffffff",
     inputBorder: "#F2F4F7",
+    focusedInputBorder: "#F7A8B8",
     inputBorderError: "#FF6B6B",
     title: "#1A2B48", // 使用深蓝黑
     subtitle: "#636E72",
@@ -13,12 +14,18 @@ const AUTH_THEME = {
     buttonDisabled: "#FADADD",
     switchText: "#F7A8B8",
     buttonText: "#FFFFFF",
+    indicator: "#DDDDDD",
+    itemBg: "rgba(26,43,72,0.02)",
+    selectedItemBg: "#F2F4F7",
+    searchBg: "#F2F4F7",
+    cancelBtnBg: "#F2F4F7",
   },
   dark: {
     container: "#121C2E", // 基于深蓝黑加深的背景
     card: "#1A2B48",
     input: "#253552",
     inputBorder: "#2D3E5E",
+    focusedInputBorder: "#F7A8B8",
     inputBorderError: "#FF6B6B",
     title: "#F2F4F7", // 云白色文字
     subtitle: "#A0A0A0",
@@ -28,6 +35,11 @@ const AUTH_THEME = {
     buttonDisabled: "#8B3A3A",
     switchText: "#F7A8B8",
     buttonText: "#FFFFFF",
+    indicator: "#555555",
+    itemBg: "rgba(255,255,255,0.02)",
+    selectedItemBg: "rgba(255,255,255,0.05)",
+    searchBg: "#253552",
+    cancelBtnBg: "#253552",
   },
 } as const;
 

@@ -24,7 +24,7 @@ const AppRoot = () => {
   return (
     <>
       <LogicHandlers />
-      <StatusBar />
+      <StatusBar animated={true} />
       <Stack
         screenOptions={{
           headerShown: false,
