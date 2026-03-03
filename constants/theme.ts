@@ -311,6 +311,7 @@ const SEARCH_BAR_THEME = {
     text: "#1A2B48",
     border: "#F1E1D5",
     clearIcon: "#B2BEC3",
+    indicator: "#F7A8B8",
   },
   dark: {
     background: "#121C2E",
@@ -319,6 +320,7 @@ const SEARCH_BAR_THEME = {
     text: "#F2F4F7",
     border: "#2D3E5E",
     clearIcon: "#A0A0A0",
+    indicator: "#F7A8B8",
   },
 } as const;
 

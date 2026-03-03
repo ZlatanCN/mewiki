@@ -73,7 +73,7 @@ const SearchBar = ({
             onPress={handleClear}
           >
             {isSearching ? (
-              <ActivityIndicator />
+              <ActivityIndicator color={theme.indicator} />
             ) : (
               <Ionicons color={theme.clearIcon} name="close-circle" size={20} />
             )}
