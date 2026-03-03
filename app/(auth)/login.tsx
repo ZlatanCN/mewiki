@@ -2,32 +2,28 @@ import { useRef } from "react";
 import {
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   View,
   useColorScheme,
-  ScrollView,
+  Pressable,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { useForm, Controller } from "react-hook-form";
+import { Link } from "expo-router";
+import { useForm, Control, FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Ionicons } from "@expo/vector-icons";
 import { useMessage, Logo } from "@/components/ui";
 import { AUTH_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
 import { useLogin } from "@/hooks/auth";
+import { FormInput } from "@/components/ui/form-input";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import Animated, { FadeInUp } from "react-native-reanimated";
 
 const LoginPage = () => {
-  const router = useRouter();
   const message = useMessage();
   const colorScheme = useColorScheme();
   const passwordInputRef = useRef<TextInput>(null);
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginForm>({
+  const { control, handleSubmit } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
     defaultValues: { email: "", password: "" },
@@ -40,12 +36,6 @@ const LoginPage = () => {
     login(data, {
       onSuccess: () => {
         message.success("欢迎回来！");
-
-        const timer = setTimeout(() => {
-          router.replace("/");
-        }, 800);
-
-        return () => clearTimeout(timer);
       },
       onError: (error) => {
         let errorMessage = error.message;
@@ -63,154 +53,103 @@ const LoginPage = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.container }]}>
-      <ScrollView
+      <KeyboardAwareScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        bottomOffset={62}
       >
         {/* 顶部品牌区 */}
         <View style={styles.header}>
-          <Logo rounded={"lg"} size={150} />
-          <Text style={[styles.subtitle, { color: colors.subtitle }]}>
+          <Animated.View entering={FadeInUp.delay(0).springify()}>
+            <Logo rounded="lg" size={150} />
+          </Animated.View>
+          <Animated.Text
+            entering={FadeInUp.delay(100).springify()}
+            style={[styles.title, { color: colors.text }]}
+          >
+            欢迎回来
+          </Animated.Text>
+          <Animated.Text
+            entering={FadeInUp.delay(150).springify()}
+            style={[styles.subtitle, { color: colors.subtitle }]}
+          >
             探索校园里的每一只小精灵
-          </Text>
+          </Animated.Text>
         </View>
 
         {/* 表单区 */}
         <View style={styles.form}>
-          <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: colors.subtitle }]}>
-              邮箱地址
-            </Text>
-            <Controller
-              control={control}
+          <Animated.View entering={FadeInUp.delay(200).springify()}>
+            <FormInput
+              control={control as unknown as Control<FieldValues>}
               name="email"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View
-                  style={[
-                    styles.inputContainer,
-                    {
-                      backgroundColor: colors.input,
-                      borderColor: errors.email
-                        ? colors.error
-                        : colors.inputBorder,
-                      borderWidth: 1,
-                    },
-                  ]}
-                >
-                  <Ionicons
-                    color={colors.subtitle}
-                    name="mail-outline"
-                    size={20}
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    autoCapitalize="none"
-                    enterKeyHint="next"
-                    placeholder="example@edu.com"
-                    placeholderTextColor={colors.subtitle + "80"}
-                    returnKeyType="next"
-                    style={[styles.input, { color: colors.text }]}
-                    value={value}
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    onSubmitEditing={() => passwordInputRef.current?.focus()}
-                  />
-                </View>
-              )}
+              label="邮箱地址"
+              icon="mail-outline"
+              placeholder="请输入邮箱"
+              enterKeyHint="next"
+              autoCapitalize="none"
+              keyboardType="email-address"
+              onSubmitEditing={() => passwordInputRef.current?.focus()}
             />
-            {errors.email && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {errors.email.message}
-              </Text>
-            )}
-          </View>
+          </Animated.View>
 
-          <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: colors.subtitle }]}>
-              登录密码
-            </Text>
-            <Controller
-              control={control}
+          <Animated.View entering={FadeInUp.delay(250).springify()}>
+            <FormInput
+              ref={passwordInputRef}
+              control={control as unknown as Control<FieldValues>}
               name="password"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View
-                  style={[
-                    styles.inputContainer,
-                    {
-                      backgroundColor: colors.input,
-                      borderColor: errors.password
-                        ? colors.error
-                        : colors.inputBorder,
-                      borderWidth: 1,
-                    },
-                  ]}
-                >
-                  <Ionicons
-                    color={colors.subtitle}
-                    name="lock-closed-outline"
-                    size={20}
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    secureTextEntry
-                    enterKeyHint="done"
-                    placeholder="请输入您的密码"
-                    placeholderTextColor={colors.subtitle + "80"}
-                    ref={passwordInputRef}
-                    returnKeyType="done"
-                    style={[styles.input, { color: colors.text }]}
-                    value={value}
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    onSubmitEditing={handleSubmit(onSubmit)}
-                  />
-                </View>
-              )}
+              label="登录密码"
+              icon="lock-closed-outline"
+              placeholder="请输入密码"
+              secureTextEntry
+              enterKeyHint="done"
+              onSubmitEditing={handleSubmit(onSubmit)}
             />
-            {errors.password && (
-              <Text style={[styles.errorText, { color: colors.error }]}>
-                {errors.password.message}
-              </Text>
-            )}
-          </View>
+          </Animated.View>
 
-          <TouchableOpacity
-            activeOpacity={0.9}
-            disabled={isPending}
-            style={[
-              styles.loginButton,
-              {
-                backgroundColor: isPending
-                  ? colors.buttonDisabled
-                  : colors.button,
-              },
-            ]}
-            onPress={handleSubmit(onSubmit)}
+          <Animated.View entering={FadeInUp.delay(300).springify()}>
+            <Pressable
+              disabled={isPending}
+              style={[
+                styles.loginButton,
+                {
+                  backgroundColor: isPending
+                    ? colors.buttonDisabled
+                    : colors.button,
+                },
+              ]}
+              onPress={handleSubmit(onSubmit)}
+            >
+              {isPending ? (
+                <ActivityIndicator color={colors.card} />
+              ) : (
+                <Text style={[styles.loginButtonText, { color: colors.card }]}>
+                  立即登录
+                </Text>
+              )}
+            </Pressable>
+          </Animated.View>
+
+          <Animated.View
+            entering={FadeInUp.delay(350).springify()}
+            style={styles.footer}
           >
-            {isPending ? (
-              <ActivityIndicator color={colors.card} />
-            ) : (
-              <Text style={[styles.loginButtonText, { color: colors.card }]}>
-                立即登录
-              </Text>
-            )}
-          </TouchableOpacity>
-
-          <View style={styles.footer}>
             <Text style={[styles.footerText, { color: colors.subtitle }]}>
               还没有账号？
             </Text>
-            <TouchableOpacity
-              onPress={() => router.replace("/(auth)/register")}
-            >
-              <Text style={[styles.registerText, { color: colors.switchText }]}>
-                {" "}
-                开启探索之旅
-              </Text>
-            </TouchableOpacity>
-          </View>
+            <Link href="/(auth)/register" asChild>
+              <Pressable>
+                <Text
+                  style={[styles.registerText, { color: colors.switchText }]}
+                >
+                  {" "}
+                  开启探索之旅
+                </Text>
+              </Pressable>
+            </Link>
+          </Animated.View>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
   );
 };
@@ -218,13 +157,6 @@ const LoginPage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  errorText: {
-    bottom: -18,
-    fontSize: 12,
-    fontWeight: "500",
-    left: 8,
-    position: "absolute",
   },
   footer: {
     flexDirection: "row",
@@ -240,37 +172,13 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     margin: 40,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "500",
-  },
-  inputContainer: {
-    alignItems: "center",
-    borderRadius: 16,
-    flexDirection: "row",
-    height: 56,
-    paddingHorizontal: 16,
-  },
-  inputIcon: {
-    marginRight: 12,
-  },
-  inputWrapper: {
-    marginBottom: 24,
-    position: "relative",
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "700",
-    letterSpacing: 0.5,
-    marginBottom: 10,
-    marginLeft: 4,
+    gap: 16,
   },
   loginButton: {
     alignItems: "center",
+    borderCurve: "continuous",
     borderRadius: 16,
-    height: 56,
+    height: 52,
     justifyContent: "center",
     marginTop: 10,
   },
@@ -291,7 +199,11 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 15,
     fontWeight: "500",
-    marginTop: 16,
+    textAlign: "center",
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
     textAlign: "center",
   },
 });
