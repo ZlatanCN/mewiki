@@ -156,7 +156,7 @@ const RegisterPage = () => {
       >
         <View style={styles.header}>
           <Animated.View entering={FadeInUp.delay(0).springify()}>
-            <Logo rounded={"lg"} size={100} />
+            <Logo rounded={"lg"} size={150} />
           </Animated.View>
           <Animated.Text
             entering={FadeInUp.delay(100).springify()}
@@ -447,9 +447,9 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    justifyContent: "center",
     paddingBottom: 40,
     paddingHorizontal: 32,
-    paddingTop: 60,
   },
   stepDot: {
     borderRadius: 5,
