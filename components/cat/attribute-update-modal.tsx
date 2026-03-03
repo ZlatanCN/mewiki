@@ -17,7 +17,6 @@ import {
 } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
-
 import { useMessage } from "../ui";
 import { EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 import {
