@@ -14,7 +14,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage, Logo } from "@/components/ui";
-import { LOGIN_THEME } from "@/constants/theme";
+import { AUTH_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
 import { useLogin } from "@/hooks/auth";
 
@@ -34,7 +34,7 @@ const LoginPage = () => {
   });
   const { mutate: login, isPending } = useLogin();
 
-  const colors = colorScheme === "dark" ? LOGIN_THEME.dark : LOGIN_THEME.light;
+  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
 
   const onSubmit = async (data: LoginForm) => {
     login(data, {

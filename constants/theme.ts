@@ -1,4 +1,4 @@
-const LOGIN_THEME = {
+const AUTH_THEME = {
   light: {
     container: "#FFF8F3",
     card: "#ffffff",
@@ -21,39 +21,6 @@ const LOGIN_THEME = {
     inputBorder: "#2D3E5E",
     inputBorderError: "#FF6B6B",
     title: "#F2F4F7", // 云白色文字
-    subtitle: "#A0A0A0",
-    text: "#F2F4F7",
-    error: "#FF6B6B",
-    button: "#F7A8B8",
-    buttonDisabled: "#8B3A3A",
-    switchText: "#F7A8B8",
-    buttonText: "#FFFFFF",
-  },
-} as const;
-
-const REGISTER_THEME = {
-  light: {
-    container: "#FFF8F3",
-    card: "#ffffff",
-    input: "#ffffff",
-    inputBorder: "#F2F4F7",
-    inputBorderError: "#FF6B6B",
-    title: "#1A2B48",
-    subtitle: "#636E72",
-    text: "#1A2B48",
-    error: "#FF6B6B",
-    button: "#F7A8B8",
-    buttonDisabled: "#FADADD",
-    switchText: "#F7A8B8",
-    buttonText: "#FFFFFF",
-  },
-  dark: {
-    container: "#121C2E",
-    card: "#1A2B48",
-    input: "#253552",
-    inputBorder: "#2D3E5E",
-    inputBorderError: "#FF6B6B",
-    title: "#F2F4F7",
     subtitle: "#A0A0A0",
     text: "#F2F4F7",
     error: "#FF6B6B",
@@ -826,8 +793,7 @@ const CAT_AUDIT_SECTION_THEME = {
 } as const;
 
 export {
-  LOGIN_THEME,
-  REGISTER_THEME,
+  AUTH_THEME,
   HOME_THEME,
   CAT_CARD_THEME,
   TABS_THEME,

@@ -19,7 +19,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage, Logo } from "@/components/ui";
-import { REGISTER_THEME } from "@/constants/theme";
+import { AUTH_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
 import { useRegister } from "@/hooks/auth";
 import { useCampuses, useUniversities } from "@/hooks/location";
@@ -58,8 +58,7 @@ const RegisterPage = () => {
   const { data: universities } = useUniversities();
   const { data: campuses } = useCampuses(watchUniversityId);
 
-  const colors =
-    colorScheme === "dark" ? REGISTER_THEME.dark : REGISTER_THEME.light;
+  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
 
   const onUniversityChange = (value: string) => {
     setValue("universityId", value);
