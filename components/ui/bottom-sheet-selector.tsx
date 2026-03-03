@@ -6,6 +6,7 @@ import {
   View,
   useColorScheme,
 } from "react-native";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   BottomSheetBackdrop,
@@ -31,7 +32,10 @@ type BottomSheetSelectorProps = {
   label: string;
   isLoading?: boolean;
   disabled?: boolean;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Ionicons.glyphMap;
+  triggerStyle?: StyleProp<ViewStyle>;
+  triggerTextStyle?: StyleProp<TextStyle>;
+  placeholderColor?: string;
 };
 
 const BottomSheetSelector = ({
@@ -43,6 +47,9 @@ const BottomSheetSelector = ({
   isLoading = false,
   disabled = false,
   icon,
+  triggerStyle,
+  triggerTextStyle,
+  placeholderColor,
 }: BottomSheetSelectorProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const colorScheme = useColorScheme();
@@ -77,25 +84,38 @@ const BottomSheetSelector = ({
             borderColor: colors.inputBorder,
             opacity: disabled ? 0.6 : 1,
           },
+          triggerStyle,
         ]}
         onPress={handlePresentModalPress}
       >
-        <Ionicons
-          color={colors.subtitle}
-          name={icon}
-          size={20}
-          style={styles.triggerIcon}
-        />
+        {icon != null && (
+          <Ionicons
+            color={placeholderColor ?? colors.subtitle}
+            name={icon}
+            size={20}
+            style={styles.triggerIcon}
+          />
+        )}
+
         <Text
           numberOfLines={1}
           style={[
             styles.triggerText,
-            { color: selectedItem ? colors.text : colors.subtitle },
+            {
+              color: selectedItem
+                ? colors.text
+                : (placeholderColor ?? colors.subtitle),
+            },
+            selectedItem ? triggerTextStyle : undefined,
           ]}
         >
           {selectedItem ? selectedItem.name : placeholder}
         </Text>
-        <Ionicons color={colors.subtitle} name="chevron-down" size={20} />
+        <Ionicons
+          color={placeholderColor ?? colors.subtitle}
+          name="chevron-down"
+          size={20}
+        />
       </TouchableOpacity>
 
       <BottomSheetModal
@@ -133,6 +153,7 @@ const BottomSheetSelector = ({
         keyboardBlurBehavior="restore"
         ref={bottomSheetRef}
         snapPoints={["52%"]}
+        stackBehavior={"push"}
         onDismiss={() => {
           setSearchQuery("");
         }}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   StyleSheet,
   Text,
@@ -19,11 +19,9 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useQueryClient } from "@tanstack/react-query";
-import DropDownPicker from "react-native-dropdown-picker";
-
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { scheduleOnRN } from "react-native-worklets";
-import { useMessage, ImagePicker } from "@/components/ui";
+import { useMessage, ImagePicker, BottomSheetSelector } from "@/components/ui";
 import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
 import { useUser } from "@/hooks/user";
@@ -43,7 +41,6 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
   const createCatMutation = useCreateCat();
   const { data: user } = useUser();
 
-  const [state, setState] = useState({ showBreedDropdown: false });
   const theme =
     colorScheme === "dark" ? ADD_CAT_THEME.dark : ADD_CAT_THEME.light;
 
@@ -110,10 +107,6 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
     } else {
       bottomSheetRef.current?.dismiss();
       reset();
-      setState((prevState) => ({
-        ...prevState,
-        showBreedDropdown: false,
-      }));
     }
   }, [visible, reset]);
 
@@ -228,50 +221,29 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
             <Controller
               control={control}
               name="breed"
-              render={({ field: { onChange, value, onBlur } }) => (
-                <DropDownPicker
-                  dropDownContainerStyle={{
-                    backgroundColor: theme.inputBackground,
-                    borderColor: theme.inputPlaceholder + "20",
-                  }}
+              render={({ field: { onChange, value } }) => (
+                <BottomSheetSelector
                   items={BREEDS.map((b) => ({
-                    label: b.label,
-                    value: b.value,
+                    id: b.value,
+                    name: b.label,
                   }))}
-                  listMode="SCROLLVIEW"
-                  open={state.showBreedDropdown}
+                  label="选择品种"
                   placeholder="选择品种"
-                  placeholderStyle={{ color: theme.inputPlaceholder }}
-                  scrollViewProps={{
-                    nestedScrollEnabled: true, // 允许嵌套滚动
+                  placeholderColor={theme.inputPlaceholder}
+                  selectedId={value}
+                  triggerStyle={{
+                    backgroundColor: theme.inputBackground,
+                    borderColor: errors.breed
+                      ? theme.inputBorderError
+                      : "transparent",
+                    borderWidth: 1,
+                    borderRadius: 16,
+                    padding: 18,
+                    height: undefined,
+                    paddingHorizontal: undefined,
                   }}
-                  setOpen={(val) =>
-                    setState((prev) => ({
-                      ...prev,
-                      showBreedDropdown:
-                        typeof val === "function"
-                          ? val(prev.showBreedDropdown)
-                          : val,
-                    }))
-                  }
-                  setValue={(callback) =>
-                    onChange(
-                      typeof callback === "function"
-                        ? callback(value)
-                        : callback,
-                    )
-                  }
-                  style={[
-                    styles.dropdown,
-                    {
-                      backgroundColor: theme.inputBackground,
-                      borderColor: errors.breed
-                        ? theme.inputBorderError
-                        : "transparent",
-                    },
-                  ]}
-                  textStyle={{ color: theme.inputText, fontSize: 16 }}
-                  value={value}
+                  triggerTextStyle={{ color: theme.inputText }}
+                  onSelect={(item) => onChange(item.id)}
                 />
               )}
             />
@@ -496,7 +468,6 @@ const styles = StyleSheet.create({
     flex: 2,
     paddingVertical: 16,
   },
-  dropdown: { borderRadius: 16, borderWidth: 0, height: 58 },
   errorText: {
     bottom: -18,
     fontSize: 12,
