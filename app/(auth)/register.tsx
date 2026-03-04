@@ -13,7 +13,10 @@ import { Link, useRouter } from "expo-router";
 import { useForm, Control, FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import {
+  KeyboardAwareScrollView,
+  KeyboardController,
+} from "react-native-keyboard-controller";
 import Animated, {
   FadeInUp,
   SlideInRight,
@@ -76,6 +79,7 @@ const RegisterPage = () => {
   const proceedToStep2 = async () => {
     const valid = await trigger(["name", "email"]);
     if (valid) {
+      await KeyboardController.dismiss();
       setState((prevState) => ({
         ...prevState,
         direction: "forward",
@@ -97,6 +101,7 @@ const RegisterPage = () => {
       return false;
     }
 
+    await KeyboardController.dismiss();
     setState((prevState) => ({
       ...prevState,
       direction: "forward",
@@ -105,8 +110,9 @@ const RegisterPage = () => {
     return true;
   };
 
-  const goBack = () => {
+  const goBack = async () => {
     if (state.currentStep > 0) {
+      await KeyboardController.dismiss();
       setState((prevState) => ({
         ...prevState,
         direction: "backward",
