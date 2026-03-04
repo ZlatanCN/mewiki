@@ -4,7 +4,7 @@
     "slug": "mewiki",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.webp",
+    "icon": "./assets/images/icon.png",
     "scheme": "mewiki",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#FFF8F3",
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.webp",
+        "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#FFF8F3"
       },
       "package": "com.zhujiayou.mewiki",
@@ -28,7 +28,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.webp"
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -37,7 +37,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.webp",
+          "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#FFF8F3",
