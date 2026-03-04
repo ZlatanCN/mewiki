@@ -1,4 +1,6 @@
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { File } from "expo-file-system";
+import { fetch } from "expo/fetch";
 import { supabase } from "./supabase";
 
 type SignedUrlResponse = {
@@ -33,19 +35,22 @@ const uploadToR2 = async (
   fileUri: string,
   fileType: string,
 ): Promise<void> => {
-  const response = await fetch(fileUri);
-  const blob = await response.blob();
+  const file = new File(fileUri);
 
-  const uploadResponse = await fetch(signedUrl, {
+  if (!file.exists) {
+    throw new Error("文件不存在");
+  }
+
+  const resp = await fetch(signedUrl, {
     method: "PUT",
-    body: blob,
     headers: {
       "Content-Type": fileType,
     },
+    body: file, // 内部就是流式传输
   });
 
-  if (!uploadResponse.ok) {
-    throw new Error("上传文件到服务器失败");
+  if (!resp.ok) {
+    throw new Error(`上传失败: ${resp.status}`);
   }
 };
 
