@@ -4,7 +4,7 @@
     "slug": "mewiki",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/icon.webp",
     "scheme": "mewiki",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#FFF8F3",
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/adaptive-icon.webp",
         "backgroundColor": "#FFF8F3"
       },
       "package": "com.zhujiayou.mewiki",
@@ -28,7 +28,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.webp"
     },
     "plugins": [
       "expo-router",
@@ -37,7 +37,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splash-icon.webp",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#FFF8F3",
@@ -58,7 +58,14 @@
         "expo-build-properties",
         {
           "buildReactNativeFromSource": true,
-          "useHermesV1": true
+          "useHermesV1": true,
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useLegacyPackaging": true,
+            "buildArchs": ["arm64-v8a"],
+            "networkInspector": false
+          }
         }
       ]
     ],

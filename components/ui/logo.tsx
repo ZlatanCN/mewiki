@@ -7,7 +7,7 @@ type LogoProps = {
   rounded?: keyof typeof RADIUS_MAP;
 };
 
-const LOGO_ICON = require("../../assets/images/adaptive-icon.png");
+const LOGO_ICON = require("../../assets/images/adaptive-icon.webp");
 
 const RADIUS_MAP = {
   xs: 4,
