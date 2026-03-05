@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getReplies } from "@/services/comments";
 
-const REPLIES_PAGE_SIZE = 20;
+const REPLIES_PAGE_SIZE = 10;
 
 const useReplies = (rootCommentId: string | null) => {
   return useInfiniteQuery({

@@ -14,13 +14,17 @@ import { useThemeListener } from "@/hooks/user";
 preventAutoHideAsync();
 
 const LogicHandlers = () => {
-  useTanstackQueryManager();
-  useAuthListener();
-  useThemeListener();
+  // useTanstackQueryManager();
+  // useAuthListener();
+  // useThemeListener();
   return null;
 };
 
 const AppRoot = () => {
+  useTanstackQueryManager();
+  useAuthListener();
+  useThemeListener();
+
   return (
     <>
       <LogicHandlers />

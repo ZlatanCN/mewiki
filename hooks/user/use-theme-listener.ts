@@ -3,7 +3,7 @@ import { Appearance } from "react-native";
 import { Theme, useThemeStore } from "@/stores";
 
 const syncTheme = (theme: Theme) => {
-  Appearance.setColorScheme(theme === "system" ? "light" : theme);
+  Appearance.setColorScheme(theme === "system" ? "unspecified" : theme);
 };
 
 const useThemeListener = () => {

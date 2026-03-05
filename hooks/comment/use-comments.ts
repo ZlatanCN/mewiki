@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { CommentWithStats } from "@/types/comment";
 import { getComments } from "@/services/comments";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 const useComments = (catId: string | null) => {
   return useInfiniteQuery<CommentWithStats[]>({
