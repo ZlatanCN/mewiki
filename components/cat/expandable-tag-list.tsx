@@ -2,14 +2,13 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import {
   Animated,
   LayoutChangeEvent,
-  useColorScheme,
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { EXPANDABLE_TAG_LIST_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type ExpandableTagListProps = {
   children: ReactNode;
@@ -27,15 +26,11 @@ const ExpandableTagList = ({
     contentHeight: 0,
     shouldCollapse: false,
   });
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const listTheme = theme.expandableTagList;
   const animatedHeight = useRef(
     new Animated.Value(ESTIMATED_ROW_HEIGHT),
   ).current;
-
-  const theme =
-    colorScheme === "dark"
-      ? EXPANDABLE_TAG_LIST_THEME.dark
-      : EXPANDABLE_TAG_LIST_THEME.light;
   const maxHeight = maxRows * ESTIMATED_ROW_HEIGHT;
 
   const onContentLayout = (e: LayoutChangeEvent) => {
@@ -90,11 +85,11 @@ const ExpandableTagList = ({
             }))
           }
         >
-          <Text style={[styles.toggleText, { color: theme.subtitle }]}>
+          <Text style={[styles.toggleText, { color: listTheme.subtitle }]}>
             {state.expanded ? "收起" : "更多"}
           </Text>
           <Ionicons
-            color={theme.subtitle}
+            color={listTheme.subtitle}
             name={state.expanded ? "chevron-up" : "chevron-down"}
             size={14}
           />

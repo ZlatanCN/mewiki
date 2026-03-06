@@ -806,6 +806,213 @@ const CAT_AUDIT_SECTION_THEME = {
   },
 } as const;
 
+type ThemeColors = {
+  container?: string;
+  card?: string;
+  background?: string;
+  input?: string;
+  inputBorder?: string;
+  focusedInputBorder?: string;
+  inputBorderError?: string;
+  title?: string;
+  subtitle?: string;
+  text?: string;
+  error?: string;
+  button?: string;
+  buttonDisabled?: string;
+  switchText?: string;
+  buttonText?: string;
+  indicator?: string;
+  itemBg?: string;
+  selectedItemBg?: string;
+  searchBg?: string;
+  cancelBtnBg?: string;
+  placeholder?: string;
+  shadow?: string;
+  fabBackground?: string;
+  confirmButton?: string;
+  border?: string;
+  icon?: string;
+  name?: string;
+  location?: string;
+  active?: string;
+  inactive?: string;
+  campus?: { background: string; text: string };
+  reserved?: { background: string; text: string };
+  graduated?: { background: string; text: string };
+  deceased?: { background: string; text: string };
+  heart?: string;
+  indicatorActive?: string;
+  indexTextBackground?: string;
+  indexTextColor?: string;
+  repliesBackground?: string;
+  replyUserName?: string;
+  time?: string;
+  actionText?: string;
+  likeInactive?: string;
+  likeActive?: string;
+  content?: string;
+  iconHighlight?: string;
+  atMention?: string;
+  inputBackground?: string;
+  sendButton?: string;
+  sendButtonDisabled?: string;
+  sendIcon?: string;
+  loadingIndicator?: string;
+  locationIcon?: string;
+  loading?: string;
+  addTag?: string;
+  photoBorder?: string;
+  multilineBg?: string;
+  opacity?: string;
+  deleteIcon?: string;
+  deleteIconBackground?: string;
+  deleteIconShadow?: string;
+  overlay?: string;
+  inputText?: string;
+  inputPlaceholder?: string;
+  errorText?: string;
+  cancelButton?: string;
+  cancelText?: string;
+  confirmText?: string;
+  clearIcon?: string;
+  maleBg?: string;
+  maleText?: string;
+  femaleBg?: string;
+  femaleText?: string;
+  neuteredBg?: string;
+  neuteredText?: string;
+  unneuteredBg?: string;
+  unneuteredText?: string;
+  neutralBg?: string;
+  neutralText?: string;
+  campusBg?: string;
+  campusText?: string;
+  reservedBg?: string;
+  reservedText?: string;
+  graduatedBg?: string;
+  graduatedText?: string;
+  dragonLiBg?: string;
+  dragonLiText?: string;
+  gingerTabbyBg?: string;
+  gingerTabbyText?: string;
+  tuxedoCatBg?: string;
+  tuxedoCatText?: string;
+  calicoCatBg?: string;
+  calicoCatText?: string;
+  tortoiseshellCatBg?: string;
+  tortoiseshellCatText?: string;
+  pureWhiteBg?: string;
+  pureWhiteText?: string;
+  pureBlackBg?: string;
+  pureBlackText?: string;
+  shandongLionBg?: string;
+  shandongLionText?: string;
+  auspiciousBlackBg?: string;
+  auspiciousBlackText?: string;
+  jianzhouQuadEarBg?: string;
+  jianzhouQuadEarText?: string;
+  yellowTabbyBg?: string;
+  yellowTabbyText?: string;
+  mixedBreedBg?: string;
+  mixedBreedText?: string;
+  headerBg?: string;
+  avatarBg?: string;
+  iconDefault?: string;
+  logout?: string;
+  cameraIcon?: string;
+  versionText?: string;
+  badgeBackground?: string;
+  switchThumbActive?: string;
+  switchThumbInactive?: string;
+  switchTrackInactive?: string;
+  thumbBackground?: string;
+  textActive?: string;
+  line?: string;
+  dot?: string;
+  iconBg?: string;
+  dotCreate?: string;
+  dotUpdate?: string;
+  dotDelete?: string;
+  emptyText?: string;
+  divider?: string;
+};
+
+type Theme = {
+  light: ThemeColors;
+  dark: ThemeColors;
+};
+
+const LIGHT_THEME: ThemeColors = {
+  ...AUTH_THEME.light,
+  ...HOME_THEME.light,
+  ...CAT_CARD_THEME.light,
+  ...TABS_THEME.light,
+  ...STATUS_BADGE_THEME.light,
+  ...LIKE_BUTTON_THEME.light,
+  ...CAT_IMAGE_CAROUSEL_THEME.light,
+  ...COMMENT_ITEM_THEME.light,
+  ...REPLY_ITEM_THEME.light,
+  ...COMMENT_INPUT_THEME.light,
+  ...CAT_DETAIL_THEME.light,
+  ...EDITABLE_TEXT_THEME.light,
+  ...TAG_ITEM_THEME.light,
+  ...ADD_TAG_MODAL_THEME.light,
+  ...EXPANDABLE_TAG_LIST_THEME.light,
+  ...SEARCH_BAR_THEME.light,
+  ...EDITABLE_ATTRIBUTE_THEME.light,
+  ...PROFILE_THEME.light,
+  ...MENU_ITEM_THEME.light,
+  ...CAT_IMAGE_UPLOAD_MODAL_THEME.light,
+  ...ADD_CAT_THEME.light,
+  ...IMAGE_PICKER_THEME.light,
+  ...INDEX_THEME.light,
+  ...SKELETON_THEME.light,
+  ...CAT_DETAIL_SKELETON_THEME.light,
+  ...UPLOAD_AVATAR_MODAL_THEME.light,
+  ...THEME_PICKER_MODAL_THEME.light,
+  ...LOGOUT_CONFIRM_MODAL_THEME.light,
+  ...ANIMATED_SEGMENTED_CONTROL_THEME.light,
+  ...AUDIT_LOG_ITEM_THEME.light,
+  ...CAT_COMMENTS_SECTION_THEME.light,
+  ...CAT_AUDIT_SECTION_THEME.light,
+};
+
+const DARK_THEME: ThemeColors = {
+  ...AUTH_THEME.dark,
+  ...HOME_THEME.dark,
+  ...CAT_CARD_THEME.dark,
+  ...TABS_THEME.dark,
+  ...STATUS_BADGE_THEME.dark,
+  ...LIKE_BUTTON_THEME.dark,
+  ...CAT_IMAGE_CAROUSEL_THEME.dark,
+  ...COMMENT_ITEM_THEME.dark,
+  ...REPLY_ITEM_THEME.dark,
+  ...COMMENT_INPUT_THEME.dark,
+  ...CAT_DETAIL_THEME.dark,
+  ...EDITABLE_TEXT_THEME.dark,
+  ...TAG_ITEM_THEME.dark,
+  ...ADD_TAG_MODAL_THEME.dark,
+  ...EXPANDABLE_TAG_LIST_THEME.dark,
+  ...SEARCH_BAR_THEME.dark,
+  ...EDITABLE_ATTRIBUTE_THEME.dark,
+  ...PROFILE_THEME.dark,
+  ...MENU_ITEM_THEME.dark,
+  ...CAT_IMAGE_UPLOAD_MODAL_THEME.dark,
+  ...ADD_CAT_THEME.dark,
+  ...IMAGE_PICKER_THEME.dark,
+  ...INDEX_THEME.dark,
+  ...SKELETON_THEME.dark,
+  ...CAT_DETAIL_SKELETON_THEME.dark,
+  ...UPLOAD_AVATAR_MODAL_THEME.dark,
+  ...THEME_PICKER_MODAL_THEME.dark,
+  ...LOGOUT_CONFIRM_MODAL_THEME.dark,
+  ...ANIMATED_SEGMENTED_CONTROL_THEME.dark,
+  ...AUDIT_LOG_ITEM_THEME.dark,
+  ...CAT_COMMENTS_SECTION_THEME.dark,
+  ...CAT_AUDIT_SECTION_THEME.dark,
+};
+
 export {
   AUTH_THEME,
   HOME_THEME,
@@ -839,4 +1046,8 @@ export {
   AUDIT_LOG_ITEM_THEME,
   CAT_COMMENTS_SECTION_THEME,
   CAT_AUDIT_SECTION_THEME,
+  ThemeColors,
+  Theme,
+  LIGHT_THEME,
+  DARK_THEME,
 };

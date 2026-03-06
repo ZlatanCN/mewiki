@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  useColorScheme,
   View,
 } from "react-native";
 import Animated, {
@@ -23,7 +22,7 @@ import { ReplyItem } from "./reply-item";
 import type { UserWithStats } from "@/types/user";
 import type { CommentWithStats } from "@/types/comment";
 import { useCommentLike, useReplies } from "@/hooks/comment";
-import { COMMENT_ITEM_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type CommentItemProps = {
   catId: string;
@@ -32,7 +31,8 @@ type CommentItemProps = {
 };
 
 const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const commentTheme = theme.commentItem;
   const toggleCommentLikeMutation = useCommentLike(catId);
   const message = useMessage();
   const [state, setState] = useState({
@@ -49,8 +49,6 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
   const replies = data?.pages.flatMap((page) => page.data) ?? [];
   const loadedCount = replies.length;
   const remainingCount = Math.max(0, comment.reply_count - loadedCount);
-  const theme =
-    colorScheme === "dark" ? COMMENT_ITEM_THEME.dark : COMMENT_ITEM_THEME.light;
   const user = comment.user_info as UserWithStats;
   const hasReplies = comment.reply_count > 0 || loadedCount > 0;
 
@@ -78,7 +76,7 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
         />
       ) : (
         <Ionicons
-          color={theme.iconHighlight}
+          color={commentTheme.iconHighlight}
           name="paw"
           size={36}
           style={styles.avatar}
@@ -86,15 +84,15 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
       )}
       <View style={styles.contentContainer}>
         <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(comment)}>
-          <Text style={[styles.userName, { color: theme.content }]}>
+          <Text style={[styles.userName, { color: commentTheme.content }]}>
             {user?.name ?? "匿名用户"}
           </Text>
-          <Text style={[styles.content, { color: theme.content }]}>
+          <Text style={[styles.content, { color: commentTheme.content }]}>
             {comment.content}
           </Text>
         </TouchableOpacity>
         <View style={styles.metaRow}>
-          <Text style={[styles.time, { color: theme.time }]}>
+          <Text style={[styles.time, { color: commentTheme.time }]}>
             {formatDistanceToNow(new Date(comment.created_at), {
               addSuffix: true,
               locale: zhCN,
@@ -109,10 +107,15 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
                 }))
               }
             >
-              <Text style={[styles.actionText, { color: theme.actionText }]}>
+              <Text
+                style={[styles.actionText, { color: commentTheme.actionText }]}
+              >
                 {state.isExpanded ? (
                   isLoading ? (
-                    <ActivityIndicator color={theme.likeActive} size="small" />
+                    <ActivityIndicator
+                      color={commentTheme.likeActive}
+                      size="small"
+                    />
                   ) : (
                     "收起回复"
                   )
@@ -137,7 +140,7 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
             style={[
               styles.repliesContainer,
               repliesContainerStyle,
-              { backgroundColor: theme.repliesBackground },
+              { backgroundColor: commentTheme.repliesBackground },
             ]}
           >
             <>
@@ -156,10 +159,16 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
                   onPress={() => fetchNextPage()}
                 >
                   {isFetchingNextPage ? (
-                    <ActivityIndicator color={theme.likeActive} size="small" />
+                    <ActivityIndicator
+                      color={commentTheme.likeActive}
+                      size="small"
+                    />
                   ) : (
                     <Text
-                      style={[styles.loadMoreText, { color: theme.actionText }]}
+                      style={[
+                        styles.loadMoreText,
+                        { color: commentTheme.actionText },
+                      ]}
                     >
                       还有 {remainingCount} 条回复，点击加载更多
                     </Text>

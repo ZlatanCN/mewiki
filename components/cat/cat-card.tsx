@@ -1,17 +1,11 @@
 import { Link } from "expo-router";
-import {
-  TouchableOpacity,
-  StyleSheet,
-  View,
-  Text,
-  useColorScheme,
-} from "react-native";
+import { TouchableOpacity, StyleSheet, View, Text } from "react-native";
 import { Image } from "expo-image";
 import { LikeButton } from "../ui";
 import { CatImage, CatWithStats } from "@/types/cat";
-import { CAT_CARD_THEME, EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 import { useCatLike } from "@/hooks/cat";
 import { CAT_ATTRIBUTES_CONFIG } from "@/constants/cat-attributes";
+import { useTheme } from "@/contexts";
 
 const DEFAULT_IMAGE = "adaptive-icon";
 
@@ -20,15 +14,11 @@ type CatCardProps = {
 };
 
 const CatCard = ({ cat }: CatCardProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
   const toggleLikeMutation = useCatLike(cat.id);
 
-  const theme =
-    colorScheme === "dark" ? CAT_CARD_THEME.dark : CAT_CARD_THEME.light;
-  const attrTheme =
-    colorScheme === "dark"
-      ? EDITABLE_ATTRIBUTE_THEME.dark
-      : EDITABLE_ATTRIBUTE_THEME.light;
+  const cardTheme = theme.catCard;
+  const attrTheme = theme.editableAttribute;
   const coverImage = (cat.cover_images as unknown as CatImage[])?.[0];
   const aspectRatio =
     coverImage && coverImage.width && coverImage.height
@@ -49,7 +39,7 @@ const CatCard = ({ cat }: CatCardProps) => {
         pathname: "/cat/[id]",
         params: { id: cat.id },
       }}
-      style={[styles.card, { backgroundColor: theme.card }]}
+      style={[styles.card, { backgroundColor: cardTheme.card }]}
     >
       <TouchableOpacity activeOpacity={0.7}>
         <Image
@@ -64,7 +54,7 @@ const CatCard = ({ cat }: CatCardProps) => {
           <View style={styles.nameRow}>
             <Text
               numberOfLines={1}
-              style={[styles.name, { color: theme.name }]}
+              style={[styles.name, { color: cardTheme.name }]}
             >
               {cat.name}
             </Text>
@@ -78,7 +68,7 @@ const CatCard = ({ cat }: CatCardProps) => {
           <View style={styles.metaRow}>
             <Text
               numberOfLines={1}
-              style={[styles.metaText, { color: theme.location }]}
+              style={[styles.metaText, { color: cardTheme.location }]}
             >
               {statusLabel} · {cat.location_name || "未知地点"}
             </Text>

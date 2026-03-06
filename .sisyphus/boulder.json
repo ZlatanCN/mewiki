@@ -1,8 +1,8 @@
 {
-  "active_plan": "/home/zhujiayou/mewiki/.sisyphus/plans/auth-pages-refactor.md",
-  "started_at": "2026-03-03T03:14:25.388Z",
-  "session_ids": ["ses_34e675f22ffeS1q73WFWad5dUe"],
-  "plan_name": "auth-pages-refactor",
-  "agent": "atlas",
-  "worktree_path": "/home/zhujiayou/mewiki-worktrees/auth-pages-refactor"
+  "active_plan": "/home/zhujiayou/projects/mewiki/.sisyphus/plans/theme-refactor.md",
+  "started_at": "2026-03-06T12:15:03.784Z",
+  "session_ids": [
+    "ses_34167a1a0ffeE7lm6VOtluqxvb"
+  ],
+  "plan_name": "theme-refactor"
 }

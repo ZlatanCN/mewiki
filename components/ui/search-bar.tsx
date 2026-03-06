@@ -4,12 +4,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   Animated,
-  useColorScheme,
   Pressable,
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SEARCH_BAR_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type SearchBarProps = {
   value: string;
@@ -24,14 +23,12 @@ const SearchBar = ({
   placeholder = "搜索猫咪名字、位置或描述...",
   isSearching,
 }: SearchBarProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const t = theme.searchBar;
   const [state, setState] = useState({
     searchValue: value,
   });
   const inputRef = useRef<TextInput>(null);
-
-  const theme =
-    colorScheme === "dark" ? SEARCH_BAR_THEME.dark : SEARCH_BAR_THEME.light;
 
   const handleChangeText = (text: string) => {
     setState((prevState) => ({
@@ -52,16 +49,16 @@ const SearchBar = ({
   return (
     <Animated.View pointerEvents={"box-none"} style={[styles.container]}>
       <Pressable
-        style={[styles.expandedContainer, { borderColor: theme.border }]}
+        style={[styles.expandedContainer, { borderColor: t.border }]}
         onPress={() => inputRef.current?.focus()}
       >
-        <Ionicons color={theme.icon} name="search" size={20} />
+        <Ionicons color={t.icon} name="search" size={20} />
         <TextInput
           importantForAutofill={"no"}
           placeholder={placeholder}
-          placeholderTextColor={theme.placeholder}
+          placeholderTextColor={t.placeholder}
           ref={inputRef}
-          style={[styles.input, { color: theme.text }]}
+          style={[styles.input, { color: t.text }]}
           textAlignVertical="center"
           value={state.searchValue}
           onChangeText={handleChangeText}
@@ -73,9 +70,9 @@ const SearchBar = ({
             onPress={handleClear}
           >
             {isSearching ? (
-              <ActivityIndicator color={theme.indicator} />
+              <ActivityIndicator color={t.indicator} />
             ) : (
-              <Ionicons color={theme.clearIcon} name="close-circle" size={20} />
+              <Ionicons color={t.clearIcon} name="close-circle" size={20} />
             )}
           </TouchableOpacity>
         )}

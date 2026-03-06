@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   View,
   Text,
-  useColorScheme,
 } from "react-native";
 import {
   launchImageLibraryAsync,
@@ -13,7 +12,7 @@ import {
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessage } from "./message/message-provider";
-import { IMAGE_PICKER_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type SelectedImage = {
   uri: string;
@@ -63,10 +62,8 @@ const ImagePicker = ({
   borderRadius = 24,
 }: ImagePickerProps) => {
   const message = useMessage();
-  const colorScheme = useColorScheme();
-
-  const theme =
-    colorScheme === "dark" ? IMAGE_PICKER_THEME.dark : IMAGE_PICKER_THEME.light;
+  const { theme } = useTheme();
+  const t = theme.imagePicker;
 
   const pickImage = async () => {
     try {
@@ -123,16 +120,16 @@ const ImagePicker = ({
         styles.container,
         {
           height,
-          backgroundColor: theme.inputBackground,
+          backgroundColor: t.inputBackground,
           borderRadius,
         },
         !value && {
           borderStyle: "dashed",
           borderWidth: 2,
-          borderColor: theme.inputPlaceholder + "40",
+          borderColor: t.inputPlaceholder + "40",
         },
         hasError && {
-          borderColor: theme.inputBorderError,
+          borderColor: t.inputBorderError,
           borderWidth: 2,
         },
       ]}
@@ -151,11 +148,11 @@ const ImagePicker = ({
             <View
               style={[
                 styles.rePickBadge,
-                { backgroundColor: theme.badgeBackground },
+                { backgroundColor: t.badgeBackground },
               ]}
             >
-              <Ionicons color={theme.confirmText} name="pencil" size={14} />
-              <Text style={[styles.rePickText, { color: theme.confirmText }]}>
+              <Ionicons color={t.confirmText} name="pencil" size={14} />
+              <Text style={[styles.rePickText, { color: t.confirmText }]}>
                 {rePickText}
               </Text>
             </View>
@@ -166,19 +163,16 @@ const ImagePicker = ({
           <View
             style={[
               styles.iconCircle,
-              { backgroundColor: theme.confirmButton + "15" },
+              { backgroundColor: t.confirmButton + "15" },
             ]}
           >
-            <Ionicons color={theme.confirmButton} name="camera" size={32} />
+            <Ionicons color={t.confirmButton} name="camera" size={32} />
           </View>
-          <Text style={[styles.placeholderText, { color: theme.title }]}>
+          <Text style={[styles.placeholderText, { color: t.title }]}>
             {placeholderTitle}
           </Text>
           <Text
-            style={[
-              styles.placeholderSubtext,
-              { color: theme.inputPlaceholder },
-            ]}
+            style={[styles.placeholderSubtext, { color: t.inputPlaceholder }]}
           >
             {placeholderSubtitle}
           </Text>

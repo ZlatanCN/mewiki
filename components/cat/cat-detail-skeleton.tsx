@@ -1,30 +1,24 @@
-import {
-  View,
-  StyleSheet,
-  Dimensions,
-  useColorScheme,
-  ScrollView,
-} from "react-native";
+import { View, StyleSheet, Dimensions, ScrollView } from "react-native";
 import { Skeleton } from "@/components/ui";
-import { CAT_DETAIL_SKELETON_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const CAROUSEL_HEIGHT = SCREEN_WIDTH * 1.33;
 
 const CatDetailSkeleton = () => {
-  const colorScheme = useColorScheme();
-
-  const colors =
-    colorScheme === "dark"
-      ? CAT_DETAIL_SKELETON_THEME.dark
-      : CAT_DETAIL_SKELETON_THEME.light;
+  const { theme } = useTheme();
+  const skeletonTheme = theme.catDetailSkeleton;
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View
+      style={[styles.container, { backgroundColor: skeletonTheme.background }]}
+    >
       <ScrollView showsVerticalScrollIndicator={false}>
         <Skeleton borderRadius={0} height={CAROUSEL_HEIGHT} width="100%" />
 
-        <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
+        <View
+          style={[styles.infoSection, { backgroundColor: skeletonTheme.card }]}
+        >
           <View style={styles.nameRow}>
             <Skeleton borderRadius={4} height={24} width="40%" />
             <Skeleton borderRadius={18} height={36} width={36} />

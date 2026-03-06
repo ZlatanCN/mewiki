@@ -1,11 +1,5 @@
 import React, { useRef, useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  useColorScheme,
-} from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -17,7 +11,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
 
-import { AUTH_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type SelectorItem = {
   id: string;
@@ -52,11 +46,11 @@ const BottomSheetSelector = ({
   placeholderColor,
 }: BottomSheetSelectorProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const colors = theme.auth;
   const [searchQuery, setSearchQuery] = useState("");
   const BottomSheetScrollable = useBottomSheetScrollableCreator();
 
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
   const selectedItem = items.find((item) => item.id === selectedId);
   const filteredItems = items.filter((item) =>
     item.name.toLowerCase().includes(searchQuery.toLowerCase()),

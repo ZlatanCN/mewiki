@@ -3,7 +3,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  useColorScheme,
   TouchableOpacity,
 } from "react-native";
 import { useState } from "react";
@@ -15,14 +14,14 @@ import {
   ThemePickerModal,
 } from "@/components/user";
 import { useThemeStore } from "@/stores";
-import { PROFILE_THEME } from "@/constants/theme";
 import { MenuItem } from "@/components/ui";
 import { useUser } from "@/hooks/user";
+import { useTheme } from "@/contexts";
 
 const ProfilePage = () => {
   const { data: user } = useUser();
-  const colorScheme = useColorScheme();
-  const theme = useThemeStore((state) => state.theme);
+  const themePreference = useThemeStore((state) => state.theme);
+  const { theme } = useTheme();
   const [state, setState] = useState({
     isAvatarModalVisible: false,
     isThemeModalVisible: false,
@@ -30,8 +29,7 @@ const ProfilePage = () => {
   });
 
   const themeLabelMap = { system: "系统", light: "浅色", dark: "深色" };
-  const colors =
-    colorScheme === "dark" ? PROFILE_THEME.dark : PROFILE_THEME.light;
+  const colors = theme.profile;
 
   return (
     <ScrollView
@@ -99,7 +97,7 @@ const ProfilePage = () => {
       <View style={styles.section}>
         <MenuItem
           icon="color-palette"
-          subtitle={themeLabelMap[theme]}
+          subtitle={themeLabelMap[themePreference]}
           title="外观"
           onPress={() =>
             setState((prevState) => ({

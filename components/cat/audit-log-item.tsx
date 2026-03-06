@@ -2,12 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
 import { Image } from "expo-image";
-import { useColorScheme, View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import type { AuditLog } from "@/types/audit";
 
-import { AUDIT_LOG_ITEM_THEME } from "@/constants/theme";
 import { AUDIT_CONFIG } from "@/constants/audit-log";
 import { formatAuditSummary } from "@/lib/audit-formatter";
+import { useTheme } from "@/contexts";
 
 type AuditLogItemProps = {
   log: AuditLog;
@@ -20,21 +20,18 @@ const AuditLogItem = ({
   isFirst = false,
   isLast = false,
 }: AuditLogItemProps) => {
-  const colorScheme = useColorScheme();
-  const theme =
-    colorScheme === "dark"
-      ? AUDIT_LOG_ITEM_THEME.dark
-      : AUDIT_LOG_ITEM_THEME.light;
+  const { theme } = useTheme();
+  const logTheme = theme.auditLogItem;
 
   const actionConfig = AUDIT_CONFIG.action.mapping[log.action];
   const actionColor = actionConfig?.colorKey
-    ? theme[
+    ? logTheme[
         `dot${actionConfig.colorKey.charAt(0).toUpperCase()}${actionConfig.colorKey.slice(1)}` as
           | "dotCreate"
           | "dotUpdate"
           | "dotDelete"
       ]
-    : theme.dot;
+    : logTheme.dot;
 
   return (
     <View style={styles.container}>
@@ -52,7 +49,7 @@ const AuditLogItem = ({
       >
         {/* 上半段线条：第一项时不渲染 */}
         {!isFirst && (
-          <View style={[styles.line, { backgroundColor: theme.line }]} />
+          <View style={[styles.line, { backgroundColor: logTheme.line }]} />
         )}
 
         {/* 核心足迹点 */}
@@ -60,8 +57,8 @@ const AuditLogItem = ({
           style={[
             styles.dotContainer,
             {
-              backgroundColor: `${actionColor || theme.dot}15`,
-              borderColor: `${actionColor || theme.dot}30`,
+              backgroundColor: `${actionColor || logTheme.dot}15`,
+              borderColor: `${actionColor || logTheme.dot}30`,
               borderWidth: 1,
               // 第一项和最后一项增加一点边距，避免紧贴边缘
               marginTop: isFirst ? 12 : 4,
@@ -70,7 +67,7 @@ const AuditLogItem = ({
           ]}
         >
           <Ionicons
-            color={actionColor || theme.dot}
+            color={actionColor || logTheme.dot}
             name={actionConfig?.icon || "ellipse"}
             size={12}
           />
@@ -78,12 +75,12 @@ const AuditLogItem = ({
 
         {/* 下半段线条：最后一项时不渲染 */}
         {!isLast && (
-          <View style={[styles.line, { backgroundColor: theme.line }]} />
+          <View style={[styles.line, { backgroundColor: logTheme.line }]} />
         )}
       </View>
 
       {/* 右侧内容卡片 */}
-      <View style={[styles.content, { backgroundColor: theme.card }]}>
+      <View style={[styles.content, { backgroundColor: logTheme.card }]}>
         <View style={styles.userRow}>
           {log.user_avatar ? (
             <Image
@@ -95,10 +92,10 @@ const AuditLogItem = ({
             <View
               style={[
                 styles.avatarPlaceholder,
-                { backgroundColor: theme.line },
+                { backgroundColor: logTheme.line },
               ]}
             >
-              <Ionicons color={theme.icon} name="paw" size={16} />
+              <Ionicons color={logTheme.icon} name="paw" size={16} />
             </View>
           )}
 
@@ -106,7 +103,7 @@ const AuditLogItem = ({
             <View style={styles.nameRow}>
               <Text
                 numberOfLines={1}
-                style={[styles.userName, { color: theme.title }]}
+                style={[styles.userName, { color: logTheme.title }]}
               >
                 {log.user_name ?? "匿名用户"}
               </Text>
@@ -121,7 +118,7 @@ const AuditLogItem = ({
                 </Text>
               </View>
             </View>
-            <Text style={[styles.time, { color: theme.time }]}>
+            <Text style={[styles.time, { color: logTheme.time }]}>
               {formatDistanceToNow(new Date(log.created_at), {
                 addSuffix: true,
                 locale: zhCN,
@@ -130,7 +127,7 @@ const AuditLogItem = ({
           </View>
         </View>
 
-        <Text style={[styles.summary, { color: theme.subtitle }]}>
+        <Text style={[styles.summary, { color: logTheme.subtitle }]}>
           {formatAuditSummary(log)}
         </Text>
       </View>

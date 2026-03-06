@@ -4,31 +4,33 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import {
+  NavigationContainer,
+  DefaultTheme,
+  DarkTheme,
+} from "@react-navigation/native";
 import { preventAutoHideAsync } from "expo-splash-screen";
+import { ReactNode } from "react";
 import { MessageProvider } from "@/components/ui";
 import { queryClient } from "@/lib/react-query";
 import { useTanstackQueryManager } from "@/hooks";
 import { useAuthListener } from "@/hooks/auth";
-import { useThemeListener } from "@/hooks/user";
+import { ThemeProvider, useTheme } from "@/contexts";
 
 preventAutoHideAsync();
-
-const LogicHandlers = () => {
-  // useTanstackQueryManager();
-  // useAuthListener();
-  // useThemeListener();
-  return null;
-};
 
 const AppRoot = () => {
   useTanstackQueryManager();
   useAuthListener();
-  useThemeListener();
+
+  const { colorScheme } = useTheme();
 
   return (
     <>
-      <LogicHandlers />
-      <StatusBar animated={true} />
+      <StatusBar
+        animated={true}
+        style={colorScheme === "dark" ? "light" : "dark"}
+      />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -43,19 +45,35 @@ const AppRoot = () => {
   );
 };
 
+const NavigationThemeWrapper = ({ children }: { children: ReactNode }) => {
+  const { colorScheme } = useTheme();
+
+  const navigationTheme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+
+  return (
+    <NavigationContainer theme={navigationTheme}>
+      {children}
+    </NavigationContainer>
+  );
+};
+
 const RootLayout = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <MessageProvider>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <KeyboardProvider>
-            <BottomSheetModalProvider>
-              <AppRoot />
-            </BottomSheetModalProvider>
-          </KeyboardProvider>
-        </GestureHandlerRootView>
-      </MessageProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <NavigationThemeWrapper>
+        <QueryClientProvider client={queryClient}>
+          <MessageProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <KeyboardProvider>
+                <BottomSheetModalProvider>
+                  <AppRoot />
+                </BottomSheetModalProvider>
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </MessageProvider>
+        </QueryClientProvider>
+      </NavigationThemeWrapper>
+    </ThemeProvider>
   );
 };
 

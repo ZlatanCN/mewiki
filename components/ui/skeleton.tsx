@@ -1,4 +1,3 @@
-import { useColorScheme } from "react-native";
 import type { ViewStyle } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -6,7 +5,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { SKELETON_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type SkeletonProps = {
   width?: ViewStyle["width"];
@@ -21,7 +20,8 @@ const Skeleton = ({
   borderRadius = 8,
   style,
 }: SkeletonProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const t = theme.skeleton;
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: withRepeat(
       withSequence(
@@ -33,9 +33,6 @@ const Skeleton = ({
     ),
   }));
 
-  const theme =
-    colorScheme === "dark" ? SKELETON_THEME.dark : SKELETON_THEME.light;
-
   return (
     <Animated.View
       style={[
@@ -43,7 +40,7 @@ const Skeleton = ({
           width: width,
           height: height,
           borderRadius,
-          backgroundColor: theme.background,
+          backgroundColor: t.background,
         },
         animatedStyle,
         style,

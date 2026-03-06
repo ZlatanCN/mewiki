@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  useColorScheme,
   BackHandler,
 } from "react-native";
 import {
@@ -16,7 +15,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useThemeStore, Theme } from "@/stores";
-import { THEME_PICKER_MODAL_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 const THEME_OPTIONS: {
   value: Theme;
@@ -35,14 +34,10 @@ type ThemePickerModalProps = {
 
 const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
   const sheetRef = useRef<BottomSheetModal>(null);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const pickerTheme = theme.themePickerModal;
   const themePreference = useThemeStore((state) => state.theme);
   const setTheme = useThemeStore((state) => state.setTheme);
-
-  const theme =
-    colorScheme === "dark"
-      ? THEME_PICKER_MODAL_THEME.dark
-      : THEME_PICKER_MODAL_THEME.light;
 
   const handleConfirm = async () => {
     await notificationAsync(NotificationFeedbackType.Success);
@@ -87,21 +82,26 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
       )}
       backgroundStyle={[
         styles.background,
-        { backgroundColor: theme.background },
+        { backgroundColor: pickerTheme.background },
       ]}
       enablePanDownToClose={true}
       footerComponent={(footerProps) => (
         <BottomSheetFooter {...footerProps}>
-          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+          <View
+            style={[styles.footer, { backgroundColor: pickerTheme.background }]}
+          >
             <TouchableOpacity
               style={[
                 styles.doneButton,
-                { backgroundColor: theme.confirmButton },
+                { backgroundColor: pickerTheme.confirmButton },
               ]}
               onPress={handleConfirm}
             >
               <Text
-                style={[styles.doneButtonText, { color: theme.confirmText }]}
+                style={[
+                  styles.doneButtonText,
+                  { color: pickerTheme.confirmText },
+                ]}
               >
                 完成
               </Text>
@@ -110,14 +110,14 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
         </BottomSheetFooter>
       )}
       handleIndicatorStyle={{
-        backgroundColor: theme.inputPlaceholder + "4D",
+        backgroundColor: pickerTheme.inputPlaceholder + "4D",
       }}
       keyboardBlurBehavior="restore"
       ref={sheetRef}
       onDismiss={onClose}
     >
       <BottomSheetView style={styles.content}>
-        <Text style={[styles.title, { color: theme.title }]}>外观</Text>
+        <Text style={[styles.title, { color: pickerTheme.title }]}>外观</Text>
 
         <View style={styles.optionsContainer}>
           {THEME_OPTIONS.map((option, index) => {
@@ -130,21 +130,23 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
                   styles.optionRow,
                   index !== THEME_OPTIONS.length - 1 && {
                     borderBottomWidth: StyleSheet.hairlineWidth,
-                    borderBottomColor: theme.inputPlaceholder + "33",
+                    borderBottomColor: pickerTheme.inputPlaceholder + "33",
                   },
                 ]}
                 onPress={() => setTheme(option.value)}
               >
                 <View style={styles.optionLeft}>
                   <Ionicons
-                    color={isSelected ? theme.confirmButton : theme.title}
+                    color={
+                      isSelected ? pickerTheme.confirmButton : pickerTheme.title
+                    }
                     name={option.icon}
                     size={22}
                   />
                   <Text
                     style={[
                       styles.optionLabel,
-                      { color: theme.title },
+                      { color: pickerTheme.title },
                       isSelected && { fontWeight: "700" },
                     ]}
                   >
@@ -154,7 +156,7 @@ const ThemePickerModal = ({ visible, onClose }: ThemePickerModalProps) => {
 
                 {isSelected && (
                   <Ionicons
-                    color={theme.confirmButton}
+                    color={pickerTheme.confirmButton}
                     name="checkmark"
                     size={22}
                   />

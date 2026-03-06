@@ -5,7 +5,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  useColorScheme,
 } from "react-native";
 import {
   BottomSheetModal,
@@ -16,8 +15,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useEffect, useRef } from "react";
-import { LOGOUT_CONFIRM_MODAL_THEME } from "@/constants/theme";
 import { useLogout } from "@/hooks/auth";
+import { useTheme } from "@/contexts";
 
 type LogoutConfirmModalProps = {
   visible: boolean;
@@ -27,12 +26,8 @@ type LogoutConfirmModalProps = {
 const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
   const sheetRef = useRef<BottomSheetModal>(null);
   const logoutMutation = useLogout();
-  const colorScheme = useColorScheme();
-
-  const theme =
-    colorScheme === "dark"
-      ? LOGOUT_CONFIRM_MODAL_THEME.dark
-      : LOGOUT_CONFIRM_MODAL_THEME.light;
+  const { theme } = useTheme();
+  const modalTheme = theme.logoutConfirmModal;
 
   const handleClose = () => {
     if (logoutMutation.isPending) return;
@@ -90,18 +85,20 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
       )}
       backgroundStyle={[
         styles.background,
-        { backgroundColor: theme.background },
+        { backgroundColor: modalTheme.background },
       ]}
       enablePanDownToClose={!logoutMutation.isPending}
       footerComponent={(footerProps) => (
         <BottomSheetFooter {...footerProps}>
-          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+          <View
+            style={[styles.footer, { backgroundColor: modalTheme.background }]}
+          >
             <TouchableOpacity
               disabled={logoutMutation.isPending}
-              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              style={[styles.btn, { backgroundColor: modalTheme.cancelButton }]}
               onPress={handleClose}
             >
-              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+              <Text style={[styles.btnText, { color: modalTheme.cancelText }]}>
                 取消
               </Text>
             </TouchableOpacity>
@@ -113,16 +110,18 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
                 styles.confirmBtn,
                 {
                   backgroundColor: logoutMutation.isPending
-                    ? theme.buttonDisabled
-                    : theme.confirmButton,
+                    ? modalTheme.buttonDisabled
+                    : modalTheme.confirmButton,
                 },
               ]}
               onPress={handleConfirm}
             >
               {logoutMutation.isPending ? (
-                <ActivityIndicator color={theme.confirmText} />
+                <ActivityIndicator color={modalTheme.confirmText} />
               ) : (
-                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                <Text
+                  style={[styles.btnText, { color: modalTheme.confirmText }]}
+                >
                   确定退出
                 </Text>
               )}
@@ -131,7 +130,7 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
         </BottomSheetFooter>
       )}
       handleIndicatorStyle={{
-        backgroundColor: theme.inputPlaceholder + "4D",
+        backgroundColor: modalTheme.inputPlaceholder + "4D",
       }}
       ref={sheetRef}
       onDismiss={onClose}
@@ -139,15 +138,19 @@ const LogoutConfirmModal = ({ visible, onClose }: LogoutConfirmModalProps) => {
       <BottomSheetView style={styles.content}>
         <View style={styles.iconContainer}>
           <Ionicons
-            color={theme.confirmButton}
+            color={modalTheme.confirmButton}
             name="log-out-outline"
             size={48}
           />
         </View>
 
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.title }]}>退出登录</Text>
-          <Text style={[styles.subtitle, { color: theme.inputPlaceholder }]}>
+          <Text style={[styles.title, { color: modalTheme.title }]}>
+            退出登录
+          </Text>
+          <Text
+            style={[styles.subtitle, { color: modalTheme.inputPlaceholder }]}
+          >
             确定要退出登录吗？
           </Text>
         </View>

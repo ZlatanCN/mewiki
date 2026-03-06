@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   Text,
   View,
-  useColorScheme,
   ActivityIndicator,
   BackHandler,
 } from "react-native";
@@ -18,9 +17,9 @@ import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePicker, useMessage } from "../ui";
-import { CAT_IMAGE_UPLOAD_MODAL_THEME } from "@/constants/theme";
 import { useUploadCatImage } from "@/hooks/cat";
 import { UploadImageForm, uploadImageSchema } from "@/lib/validations";
+import { useTheme } from "@/contexts";
 
 type CatImageUploadModalProps = {
   catId: string;
@@ -36,7 +35,8 @@ const CatImageUploadModal = ({
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const message = useMessage();
   const uploadMutation = useUploadCatImage(catId);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const modalTheme = theme.catImageUploadModal;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     control,
@@ -46,11 +46,6 @@ const CatImageUploadModal = ({
   } = useForm<UploadImageForm>({
     resolver: zodResolver(uploadImageSchema),
   });
-
-  const theme =
-    colorScheme === "dark"
-      ? CAT_IMAGE_UPLOAD_MODAL_THEME.dark
-      : CAT_IMAGE_UPLOAD_MODAL_THEME.light;
 
   const handleClose = () => {
     if (isSubmitting || uploadMutation.isPending) return;
@@ -124,18 +119,20 @@ const CatImageUploadModal = ({
       )}
       backgroundStyle={[
         styles.background,
-        { backgroundColor: theme.background },
+        { backgroundColor: modalTheme.background },
       ]}
       enablePanDownToClose={!isSubmitting}
       footerComponent={(footerProps) => (
         <BottomSheetFooter {...footerProps} bottomInset={0}>
-          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+          <View
+            style={[styles.footer, { backgroundColor: modalTheme.background }]}
+          >
             <TouchableOpacity
               disabled={isSubmitting}
-              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              style={[styles.btn, { backgroundColor: modalTheme.cancelButton }]}
               onPress={handleClose}
             >
-              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+              <Text style={[styles.btnText, { color: modalTheme.cancelText }]}>
                 取消
               </Text>
             </TouchableOpacity>
@@ -147,16 +144,18 @@ const CatImageUploadModal = ({
                 styles.confirmBtn,
                 {
                   backgroundColor: isSubmitting
-                    ? theme.buttonDisabled
-                    : theme.confirmButton,
+                    ? modalTheme.buttonDisabled
+                    : modalTheme.confirmButton,
                 },
               ]}
               onPress={handleSubmit(onConfirm)}
             >
               {isSubmitting ? (
-                <ActivityIndicator color={theme.confirmText} />
+                <ActivityIndicator color={modalTheme.confirmText} />
               ) : (
-                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                <Text
+                  style={[styles.btnText, { color: modalTheme.confirmText }]}
+                >
                   立即上传
                 </Text>
               )}
@@ -165,7 +164,7 @@ const CatImageUploadModal = ({
         </BottomSheetFooter>
       )}
       handleIndicatorStyle={{
-        backgroundColor: theme.inputPlaceholder + "4D",
+        backgroundColor: modalTheme.inputPlaceholder + "4D",
       }}
       keyboardBlurBehavior="restore"
       ref={bottomSheetRef}
@@ -173,10 +172,12 @@ const CatImageUploadModal = ({
     >
       <BottomSheetView style={styles.content}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.title }]}>
+          <Text style={[styles.title, { color: modalTheme.title }]}>
             上传猫咪照片
           </Text>
-          <Text style={[styles.subtitle, { color: theme.inputPlaceholder }]}>
+          <Text
+            style={[styles.subtitle, { color: modalTheme.inputPlaceholder }]}
+          >
             记录猫咪的每一个可爱瞬间
           </Text>
         </View>
@@ -198,7 +199,10 @@ const CatImageUploadModal = ({
               />
               {errors.image && (
                 <Text
-                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                  style={[
+                    styles.errorText,
+                    { color: modalTheme.inputBorderError },
+                  ]}
                 >
                   {errors.image.message}
                 </Text>

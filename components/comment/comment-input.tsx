@@ -1,5 +1,4 @@
 import {
-  useColorScheme,
   StyleSheet,
   TextInput,
   View,
@@ -22,11 +21,11 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMessage } from "../ui";
-import { COMMENT_INPUT_THEME } from "@/constants/theme";
 import { CreateCommentForm, createCommentSchema } from "@/lib/validations";
 import { useAddComment } from "@/hooks/comment";
 import { CommentWithStats } from "@/types/comment";
 import { UserWithStats } from "@/types/user";
+import { useTheme } from "@/contexts";
 
 type CommentInputProps = {
   catId: string;
@@ -41,7 +40,8 @@ const CommentInput = ({
   onSuccess,
   onCancel,
 }: CommentInputProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const inputTheme = theme.commentInput;
   const message = useMessage();
   const localRef = useRef<TextInput>(null);
   const isFocused = useSharedValue(false);
@@ -71,10 +71,6 @@ const CommentInput = ({
   const replyingToName =
     replyingTo == null ? "" : (replyingTo.user_info as UserWithStats).name;
   const contentValue = watch("content");
-  const theme =
-    colorScheme === "dark"
-      ? COMMENT_INPUT_THEME.dark
-      : COMMENT_INPUT_THEME.light;
 
   const handleCancelReply = async () => {
     reset({ content: "" });
@@ -119,7 +115,10 @@ const CommentInput = ({
     <Animated.View
       style={[
         styles.container,
-        { backgroundColor: theme.container, borderTopColor: theme.inputBorder },
+        {
+          backgroundColor: inputTheme.container,
+          borderTopColor: inputTheme.inputBorder,
+        },
         animatedStyle,
       ]}
     >
@@ -134,14 +133,14 @@ const CommentInput = ({
               placeholder={
                 replyingToName ? `回复@${replyingToName}` : "说点什么..."
               }
-              placeholderTextColor={theme.subtitle}
+              placeholderTextColor={inputTheme.subtitle}
               ref={localRef}
               returnKeyType="send"
               style={[
                 styles.textInput,
                 {
-                  color: theme.text,
-                  backgroundColor: theme.inputBackground,
+                  color: inputTheme.text,
+                  backgroundColor: inputTheme.inputBackground,
                 },
               ]}
               submitBehavior="submit"
@@ -164,16 +163,19 @@ const CommentInput = ({
             styles.sendButton,
             {
               backgroundColor: contentValue?.trim()
-                ? theme.sendButton
-                : theme.sendButtonDisabled,
+                ? inputTheme.sendButton
+                : inputTheme.sendButtonDisabled,
             },
           ]}
           onPress={handleSubmit(onSubmit)}
         >
           {addCommentMutation.isPending ? (
-            <ActivityIndicator color={theme.loadingIndicator} size="small" />
+            <ActivityIndicator
+              color={inputTheme.loadingIndicator}
+              size="small"
+            />
           ) : (
-            <Ionicons color={theme.sendIcon} name="send" size={18} />
+            <Ionicons color={inputTheme.sendIcon} name="send" size={18} />
           )}
         </TouchableOpacity>
       </View>

@@ -2,7 +2,6 @@ import {
   View,
   StyleSheet,
   Text,
-  useColorScheme,
   TouchableOpacity,
   Animated,
 } from "react-native";
@@ -10,8 +9,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
 import { KeyboardController } from "react-native-keyboard-controller";
-import { TAG_ITEM_THEME } from "@/constants/theme";
 import { Tag } from "@/types/tag";
+import { useTheme } from "@/contexts";
 
 const ADD_TAG_BUTTON_ID = "添加标签";
 
@@ -30,11 +29,9 @@ const TagItem = ({
   onLongPress,
   onPress,
 }: TagItemProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const tagTheme = theme.tagItem;
   const shakeAnimation = useRef(new Animated.Value(0)).current;
-
-  const theme =
-    colorScheme === "dark" ? TAG_ITEM_THEME.dark : TAG_ITEM_THEME.light;
   const isAddTagButton = tag.id === ADD_TAG_BUTTON_ID;
   const shakeInterpolate = shakeAnimation.interpolate({
     inputRange: [-1, 1],
@@ -98,7 +95,10 @@ const TagItem = ({
         }}
       >
         <View
-          style={[styles.tag, { backgroundColor: tag.color + theme.opacity }]}
+          style={[
+            styles.tag,
+            { backgroundColor: tag.color + tagTheme.opacity },
+          ]}
         >
           <Text style={[styles.tagText, { color: tag.color }]}>{tag.name}</Text>
           {isEditing && !isAddTagButton && (
@@ -111,12 +111,12 @@ const TagItem = ({
                 style={[
                   styles.deleteIconContainer,
                   {
-                    backgroundColor: theme.deleteIconBackground,
-                    shadowColor: theme.deleteIconShadow,
+                    backgroundColor: tagTheme.deleteIconBackground,
+                    shadowColor: tagTheme.deleteIconShadow,
                   },
                 ]}
               >
-                <Ionicons color={theme.deleteIcon} name="close" size={10} />
+                <Ionicons color={tagTheme.deleteIcon} name="close" size={10} />
               </View>
             </TouchableOpacity>
           )}

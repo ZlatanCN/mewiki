@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  useColorScheme,
   RefreshControl,
   TouchableOpacity,
 } from "react-native";
@@ -12,12 +11,12 @@ import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { selectionAsync } from "expo-haptics";
-import { HOME_THEME } from "@/constants/theme";
 import { AddCatModal, CatCard, CatCardSkeleton } from "@/components/cat";
 import { useCats } from "@/hooks/cat";
 import { useDebounce } from "@/hooks";
 import { CatWithStats } from "@/types/cat";
 import { SearchBar } from "@/components/ui";
+import { useTheme } from "@/contexts";
 
 type HomePageState = {
   searchInput: string;
@@ -25,7 +24,7 @@ type HomePageState = {
 };
 
 const HomePage = () => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
   const listRef = useRef<FlashListRef<CatWithStats>>(null);
   const [state, setState] = useState<HomePageState>({
     searchInput: "",
@@ -42,7 +41,6 @@ const HomePage = () => {
     refetch,
   } = useCats(debouncedSearch);
 
-  const theme = colorScheme === "dark" ? HOME_THEME.dark : HOME_THEME.light;
   const cats = data?.pages.flat() ?? [];
   const isRefreshing = isFetching && !isLoading;
 
@@ -56,7 +54,7 @@ const HomePage = () => {
   if (isError) {
     return (
       <View style={[styles.errorContainer]}>
-        <Text style={[styles.errorText, { color: theme.error }]}>
+        <Text style={[styles.errorText, { color: theme.home.error }]}>
           加载失败，请检查网络
         </Text>
       </View>
@@ -66,7 +64,7 @@ const HomePage = () => {
   return (
     <SafeAreaView
       edges={["top"]}
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={[styles.container, { backgroundColor: theme.home.background }]}
     >
       <FlashList
         contentContainerStyle={[
@@ -97,10 +95,12 @@ const HomePage = () => {
             return (
               <View style={styles.emptyWrapper}>
                 <Text style={styles.emptyEmoji}>🐾</Text>
-                <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                <Text style={[styles.emptyTitle, { color: theme.home.text }]}>
                   喵？竟然没有找到...
                 </Text>
-                <Text style={[styles.emptySub, { color: theme.placeholder }]}>
+                <Text
+                  style={[styles.emptySub, { color: theme.home.placeholder }]}
+                >
                   猫咪可能正躲在某个纸箱里睡觉呢，{"\n"}换个名字再呼唤它们吧。
                 </Text>
               </View>
@@ -123,7 +123,7 @@ const HomePage = () => {
               style={[
                 styles.addButton,
                 {
-                  borderColor: theme.border,
+                  borderColor: theme.home.border,
                 },
               ]}
               onPress={async () => {
@@ -136,7 +136,7 @@ const HomePage = () => {
               }}
             >
               <Ionicons
-                color={theme.icon} // 使用搜索栏同色图标
+                color={theme.home.icon} // 使用搜索栏同色图标
                 name="add" // 使用更细、更简洁的加号
                 size={24}
               />
@@ -149,7 +149,7 @@ const HomePage = () => {
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
-            tintColor={theme.confirmButton}
+            tintColor={theme.home.confirmButton}
             onRefresh={refetch}
           />
         }

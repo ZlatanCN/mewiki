@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   Text,
   View,
-  useColorScheme,
   ActivityIndicator,
   Dimensions,
   BackHandler,
@@ -20,9 +19,9 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { ImagePicker, useMessage } from "@/components/ui";
-import { UPLOAD_AVATAR_MODAL_THEME } from "@/constants/theme";
 import { useUpdateUserAvatar } from "@/hooks/user";
 import { UploadImageForm, uploadImageSchema } from "@/lib/validations";
+import { useTheme } from "@/contexts";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 
@@ -40,7 +39,8 @@ const AvatarUploadModal = ({
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const message = useMessage();
   const uploadMutation = useUpdateUserAvatar();
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const modalTheme = theme.uploadAvatarModal;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     control,
@@ -61,11 +61,6 @@ const AvatarUploadModal = ({
         }
       : undefined,
   });
-
-  const theme =
-    colorScheme === "dark"
-      ? UPLOAD_AVATAR_MODAL_THEME.dark
-      : UPLOAD_AVATAR_MODAL_THEME.light;
 
   const handleClose = () => {
     if (isSubmitting || uploadMutation.isPending) return;
@@ -145,18 +140,20 @@ const AvatarUploadModal = ({
       )}
       backgroundStyle={[
         styles.background,
-        { backgroundColor: theme.background },
+        { backgroundColor: modalTheme.background },
       ]}
       enablePanDownToClose={true}
       footerComponent={(footerProps) => (
         <BottomSheetFooter {...footerProps}>
-          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+          <View
+            style={[styles.footer, { backgroundColor: modalTheme.background }]}
+          >
             <TouchableOpacity
               disabled={isSubmitting}
-              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              style={[styles.btn, { backgroundColor: modalTheme.cancelButton }]}
               onPress={handleClose}
             >
-              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+              <Text style={[styles.btnText, { color: modalTheme.cancelText }]}>
                 取消
               </Text>
             </TouchableOpacity>
@@ -168,16 +165,18 @@ const AvatarUploadModal = ({
                 styles.confirmBtn,
                 {
                   backgroundColor: isSubmitting
-                    ? theme.buttonDisabled
-                    : theme.confirmButton,
+                    ? modalTheme.buttonDisabled
+                    : modalTheme.confirmButton,
                 },
               ]}
               onPress={handleSubmit(onConfirm)}
             >
               {isSubmitting ? (
-                <ActivityIndicator color={theme.confirmText} />
+                <ActivityIndicator color={modalTheme.confirmText} />
               ) : (
-                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                <Text
+                  style={[styles.btnText, { color: modalTheme.confirmText }]}
+                >
                   立即上传
                 </Text>
               )}
@@ -186,7 +185,7 @@ const AvatarUploadModal = ({
         </BottomSheetFooter>
       )}
       handleIndicatorStyle={{
-        backgroundColor: theme.inputPlaceholder + "4D",
+        backgroundColor: modalTheme.inputPlaceholder + "4D",
       }}
       keyboardBlurBehavior="restore"
       ref={bottomSheetRef}
@@ -194,8 +193,12 @@ const AvatarUploadModal = ({
     >
       <BottomSheetView style={styles.content}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.title }]}>更换头像</Text>
-          <Text style={[styles.subtitle, { color: theme.inputPlaceholder }]}>
+          <Text style={[styles.title, { color: modalTheme.title }]}>
+            更换头像
+          </Text>
+          <Text
+            style={[styles.subtitle, { color: modalTheme.inputPlaceholder }]}
+          >
             选择一张新照片作为头像
           </Text>
         </View>
@@ -219,7 +222,10 @@ const AvatarUploadModal = ({
               />
               {errors.image && (
                 <Text
-                  style={[styles.errorText, { color: theme.inputBorderError }]}
+                  style={[
+                    styles.errorText,
+                    { color: modalTheme.inputBorderError },
+                  ]}
                 >
                   {errors.image.message}
                 </Text>

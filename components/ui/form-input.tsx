@@ -4,12 +4,11 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  useColorScheme,
   TextInputProps,
 } from "react-native";
 import { Control, Controller, FieldValues } from "react-hook-form";
 import { Ionicons } from "@expo/vector-icons";
-import { AUTH_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type FormInputProps = {
   control: Control<FieldValues>;
@@ -40,8 +39,8 @@ const FormInput = ({
   editable,
   ref,
 }: FormInputProps) => {
-  const colorScheme = useColorScheme();
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const { theme } = useTheme();
+  const colors = theme.auth;
   const [isFocused, setIsFocused] = useState(false);
 
   return (

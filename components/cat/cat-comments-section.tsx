@@ -1,16 +1,10 @@
 import { FlashList } from "@shopify/flash-list";
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { CommentItem } from "../comment/comment-item";
 import { CommentsSkeleton } from "../comment";
 import type { CommentWithStats } from "@/types/comment";
-import { CAT_COMMENTS_SECTION_THEME } from "@/constants/theme";
 import { useComments } from "@/hooks/comment";
+import { useTheme } from "@/contexts";
 
 type CatCommentsSectionProps = {
   catId: string;
@@ -25,13 +19,10 @@ const CatCommentsSection = ({ catId, onReply }: CatCommentsSectionProps) => {
     hasNextPage,
     isLoading,
   } = useComments(catId);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const commentsTheme = theme.catCommentsSection;
 
   const comments = commentsData?.pages?.flat() ?? [];
-  const theme =
-    colorScheme === "dark"
-      ? CAT_COMMENTS_SECTION_THEME.dark
-      : CAT_COMMENTS_SECTION_THEME.light;
 
   if (isLoading) {
     return <CommentsSkeleton />;
@@ -40,7 +31,7 @@ const CatCommentsSection = ({ catId, onReply }: CatCommentsSectionProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: theme.title }]}>
+        <Text style={[styles.sectionTitle, { color: commentsTheme.title }]}>
           评论 ({comments.length})
         </Text>
       </View>
@@ -50,7 +41,9 @@ const CatCommentsSection = ({ catId, onReply }: CatCommentsSectionProps) => {
         keyExtractor={(item) => item.id}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={[styles.emptyText, { color: theme.emptyText }]}>
+            <Text
+              style={[styles.emptyText, { color: commentsTheme.emptyText }]}
+            >
               暂无评论，快来抢沙发~
             </Text>
           </View>

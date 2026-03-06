@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  useColorScheme,
   View,
 } from "react-native";
 import {
@@ -20,8 +19,8 @@ import {
 } from "@gorhom/bottom-sheet";
 import { useMessage } from "../ui";
 import { createTagSchema, CreateTagForm } from "@/lib/validations";
-import { ADD_TAG_MODAL_THEME } from "@/constants/theme";
 import { useAddTag } from "@/hooks/cat";
+import { useTheme } from "@/contexts";
 
 type AddTagModalProps = {
   catId: string;
@@ -33,7 +32,8 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
   const sheetRef = useRef<BottomSheetModal>(null);
   const message = useMessage();
   const addTagMutation = useAddTag(catId);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const modalTheme = theme.addTagModal;
   const {
     control,
     handleSubmit,
@@ -44,11 +44,6 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
     defaultValues: { name: "" },
     mode: "onChange",
   });
-
-  const theme =
-    colorScheme === "dark"
-      ? ADD_TAG_MODAL_THEME.dark
-      : ADD_TAG_MODAL_THEME.light;
 
   const handleClose = () => {
     sheetRef.current?.dismiss();
@@ -107,18 +102,20 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
       )}
       backgroundStyle={[
         styles.background,
-        { backgroundColor: theme.background },
+        { backgroundColor: modalTheme.background },
       ]}
       enablePanDownToClose={true}
       footerComponent={(footerProps) => (
         <BottomSheetFooter {...footerProps}>
-          <View style={[styles.footer, { backgroundColor: theme.background }]}>
+          <View
+            style={[styles.footer, { backgroundColor: modalTheme.background }]}
+          >
             <TouchableOpacity
               disabled={addTagMutation.isPending}
-              style={[styles.btn, { backgroundColor: theme.cancelButton }]}
+              style={[styles.btn, { backgroundColor: modalTheme.cancelButton }]}
               onPress={handleClose}
             >
-              <Text style={[styles.btnText, { color: theme.cancelText }]}>
+              <Text style={[styles.btnText, { color: modalTheme.cancelText }]}>
                 取消
               </Text>
             </TouchableOpacity>
@@ -130,16 +127,18 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
                 styles.confirmBtn,
                 {
                   backgroundColor: addTagMutation.isPending
-                    ? theme.buttonDisabled
-                    : theme.confirmButton,
+                    ? modalTheme.buttonDisabled
+                    : modalTheme.confirmButton,
                 },
               ]}
               onPress={handleSubmit(onConfirm)}
             >
               {addTagMutation.isPending ? (
-                <ActivityIndicator color={theme.confirmText} />
+                <ActivityIndicator color={modalTheme.confirmText} />
               ) : (
-                <Text style={[styles.btnText, { color: theme.confirmText }]}>
+                <Text
+                  style={[styles.btnText, { color: modalTheme.confirmText }]}
+                >
                   确定
                 </Text>
               )}
@@ -148,14 +147,16 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
         </BottomSheetFooter>
       )}
       handleIndicatorStyle={{
-        backgroundColor: theme.inputPlaceholder + "4D",
+        backgroundColor: modalTheme.inputPlaceholder + "4D",
       }}
       keyboardBlurBehavior="restore"
       ref={sheetRef}
       onDismiss={onClose}
     >
       <BottomSheetView style={styles.content}>
-        <Text style={[styles.title, { color: theme.title }]}>新增标签</Text>
+        <Text style={[styles.title, { color: modalTheme.title }]}>
+          新增标签
+        </Text>
 
         <Controller
           control={control}
@@ -166,16 +167,16 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
                 editable={!addTagMutation.isPending}
                 maxLength={10}
                 placeholder="例如：话唠、亲人、干饭王"
-                placeholderTextColor={theme.inputPlaceholder}
+                placeholderTextColor={modalTheme.inputPlaceholder}
                 returnKeyType="done"
                 style={[
                   styles.input,
                   {
-                    backgroundColor: theme.inputBackground,
-                    color: theme.inputText,
+                    backgroundColor: modalTheme.inputBackground,
+                    color: modalTheme.inputText,
                   },
                   errors.name && {
-                    borderColor: theme.inputBorderError,
+                    borderColor: modalTheme.inputBorderError,
                     borderWidth: 1,
                   },
                 ]}
@@ -186,7 +187,9 @@ const AddTagModal = ({ visible, onClose, catId }: AddTagModalProps) => {
               />
 
               {errors.name && (
-                <Text style={[styles.errorText, { color: theme.errorText }]}>
+                <Text
+                  style={[styles.errorText, { color: modalTheme.errorText }]}
+                >
                   {errors.name.message}
                 </Text>
               )}

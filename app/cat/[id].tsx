@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  useColorScheme,
   View,
 } from "react-native";
 import { useState } from "react";
@@ -14,7 +13,6 @@ import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { KeyboardController } from "react-native-keyboard-controller";
 import { AnimatedSegmentedControl } from "@/components/ui/animated-segmented-control";
 import { AttributeChip, LikeButton, useMessage } from "@/components/ui";
-import { CAT_DETAIL_THEME } from "@/constants/theme";
 import type { CommentWithStats } from "@/types/comment";
 import type { CatImage } from "@/types/cat";
 import type { Tag } from "@/types/tag";
@@ -33,6 +31,7 @@ import {
 import { CommentInput } from "@/components/comment";
 import { useCat, useCatLike, useDeleteCatTag, useUpdateCat } from "@/hooks/cat";
 import { AttributeField } from "@/constants/cat-attributes";
+import { useTheme } from "@/contexts";
 
 type CatDetailPageState = {
   replyingTo: CommentWithStats | null;
@@ -50,7 +49,7 @@ const TABS = [
 const CatDetailPage = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const message = useMessage();
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<"comments" | "audit">("comments");
   const [state, setState] = useState<CatDetailPageState>({
     replyingTo: null,
@@ -64,8 +63,7 @@ const CatDetailPage = () => {
   const toggleLikeMutation = useCatLike(id);
   const updateCatMutation = useUpdateCat(id);
 
-  const colors =
-    colorScheme === "dark" ? CAT_DETAIL_THEME.dark : CAT_DETAIL_THEME.light;
+  const colors = theme.catDetail;
 
   if (catLoading) {
     return <CatDetailSkeleton />;

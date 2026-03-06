@@ -1,12 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  useColorScheme,
-} from "react-native";
-import { MENU_ITEM_THEME, PROFILE_THEME } from "@/constants/theme";
+import { Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { useTheme } from "@/contexts";
 
 type MenuItemProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -25,10 +19,8 @@ const MenuItem = ({
   title,
   subtitle,
 }: MenuItemProps) => {
-  const colorScheme = useColorScheme();
-
-  const colors =
-    colorScheme === "dark" ? MENU_ITEM_THEME.dark : PROFILE_THEME.light;
+  const { theme } = useTheme();
+  const colors = theme.menuItem;
 
   return (
     <TouchableOpacity

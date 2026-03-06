@@ -1,30 +1,21 @@
 import { FlashList } from "@shopify/flash-list";
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { AuditLogItem } from "./audit-log-item";
 import { AuditLogsSkeleton } from "./audit-logs-skeleton";
-import { CAT_AUDIT_SECTION_THEME } from "@/constants/theme";
 import { useCatAuditLogs } from "@/hooks/cat/use-cat-audit-logs";
+import { useTheme } from "@/contexts";
 
 type CatAuditSectionProps = {
   catId: string;
 };
 
 const CatAuditSection = ({ catId }: CatAuditSectionProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const sectionTheme = theme.catAuditSection;
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useCatAuditLogs(catId);
 
-  const theme =
-    colorScheme === "dark"
-      ? CAT_AUDIT_SECTION_THEME.dark
-      : CAT_AUDIT_SECTION_THEME.light;
   const auditLogs = data?.pages.flat() ?? [];
 
   if (isLoading) {
@@ -34,7 +25,7 @@ const CatAuditSection = ({ catId }: CatAuditSectionProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: theme.title }]}>
+        <Text style={[styles.sectionTitle, { color: sectionTheme.title }]}>
           足迹 ({auditLogs.length})
         </Text>
       </View>
@@ -44,7 +35,7 @@ const CatAuditSection = ({ catId }: CatAuditSectionProps) => {
         keyExtractor={(item, index) => `${item.id}-${index}`}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={[styles.emptyText, { color: theme.emptyText }]}>
+            <Text style={[styles.emptyText, { color: sectionTheme.emptyText }]}>
               暂无足迹，快去记录吧~
             </Text>
           </View>

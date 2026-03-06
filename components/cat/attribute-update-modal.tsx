@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   View,
   StyleSheet,
-  useColorScheme,
   BackHandler,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -18,12 +17,12 @@ import {
 import { FlashList } from "@shopify/flash-list";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { useMessage } from "../ui";
-import { EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
 import {
   AttributeField,
   CAT_ATTRIBUTES_CONFIG,
 } from "@/constants/cat-attributes";
 import { useUpdateCat } from "@/hooks/cat";
+import { useTheme } from "@/contexts";
 
 type AttributeUpdateModalProps = {
   catId: string;
@@ -41,16 +40,13 @@ const AttributeUpdateModal = ({
   catId,
 }: AttributeUpdateModalProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const colors = theme.editableAttribute;
   const [searchQuery, setSearchQuery] = useState("");
   const updateCatMutation = useUpdateCat(catId);
   const message = useMessage();
   const BottomSheetScrollable = useBottomSheetScrollableCreator();
 
-  const colors =
-    colorScheme === "dark"
-      ? EDITABLE_ATTRIBUTE_THEME.dark
-      : EDITABLE_ATTRIBUTE_THEME.light;
   const config = CAT_ATTRIBUTES_CONFIG[field];
   const filteredOptions =
     config?.options?.filter((opt) =>

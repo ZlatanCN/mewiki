@@ -1,10 +1,4 @@
-import {
-  Dimensions,
-  StyleSheet,
-  View,
-  Text,
-  useColorScheme,
-} from "react-native";
+import { Dimensions, StyleSheet, View, Text } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { NativeSyntheticEvent } from "react-native/Libraries/Types/CoreEventTypes";
 import { NativeScrollEvent } from "react-native/Libraries/Components/ScrollView/ScrollView";
@@ -17,7 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { CatImage } from "@/types/cat";
-import { CAT_IMAGE_CAROUSEL_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type CatImageCarouselProps = {
   images: CatImage[];
@@ -27,7 +21,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const HIDE_DELAY = 3000;
 
 const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const carouselTheme = theme.catImageCarousel;
   const flashListRef = useRef<FlashListRef<CatImage>>(null);
   const opacity = useSharedValue(1);
   const insets = useSafeAreaInsets();
@@ -41,11 +36,6 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
       opacity: opacity.value,
     };
   });
-
-  const theme =
-    colorScheme === "dark"
-      ? CAT_IMAGE_CAROUSEL_THEME.dark
-      : CAT_IMAGE_CAROUSEL_THEME.light;
 
   const handleScrollBeginDrag = () => {
     // 手指按下开始拖拽时，立即显示并中断隐藏计时
@@ -130,8 +120,8 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
                     {
                       backgroundColor:
                         index === state.currentIndex
-                          ? theme.indicatorActive
-                          : theme.indicator,
+                          ? carouselTheme.indicatorActive
+                          : carouselTheme.indicator,
                     },
                   ]}
                 />
@@ -141,12 +131,17 @@ const CatImageCarousel = ({ images }: CatImageCarouselProps) => {
               style={[
                 styles.indexTextContainer,
                 {
-                  backgroundColor: theme.indexTextBackground,
+                  backgroundColor: carouselTheme.indexTextBackground,
                   top: Math.max(insets.top, 16),
                 },
               ]}
             >
-              <Text style={[styles.indexText, { color: theme.indexTextColor }]}>
+              <Text
+                style={[
+                  styles.indexText,
+                  { color: carouselTheme.indexTextColor },
+                ]}
+              >
                 {state.currentIndex + 1} / {images.length}
               </Text>
             </View>

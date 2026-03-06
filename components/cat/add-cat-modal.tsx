@@ -3,7 +3,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  useColorScheme,
   View,
   Switch,
   ActivityIndicator,
@@ -25,8 +24,8 @@ import { useMessage, ImagePicker, BottomSheetSelector } from "@/components/ui";
 import { createCatSchema, CreateCatForm } from "@/lib/validations";
 import { useCreateCat } from "@/hooks/cat";
 import { useUser } from "@/hooks/user";
-import { ADD_CAT_THEME } from "@/constants/theme";
 import { BREEDS, GENDERS } from "@/constants/cat-attributes";
+import { useTheme } from "@/contexts";
 
 type AddCatModalProps = {
   visible: boolean;
@@ -35,14 +34,12 @@ type AddCatModalProps = {
 
 const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const t = theme.addCat;
   const message = useMessage();
   const queryClient = useQueryClient();
   const createCatMutation = useCreateCat();
   const { data: user } = useUser();
-
-  const theme =
-    colorScheme === "dark" ? ADD_CAT_THEME.dark : ADD_CAT_THEME.light;
 
   const {
     control,
@@ -138,21 +135,18 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
           disappearsOnIndex={-1}
         />
       )}
-      backgroundStyle={[
-        styles.background,
-        { backgroundColor: theme.background },
-      ]}
+      backgroundStyle={[styles.background, { backgroundColor: t.background }]}
       enableContentPanningGesture={false}
       enableDynamicSizing={false}
       enablePanDownToClose={true}
-      handleIndicatorStyle={{ backgroundColor: theme.title + "40" }}
+      handleIndicatorStyle={{ backgroundColor: t.title + "40" }}
       // keyboardBlurBehavior="none"
       ref={bottomSheetRef}
       snapPoints={["80%"]}
       onDismiss={onClose}
     >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.title }]}>新增猫咪</Text>
+        <Text style={[styles.title, { color: t.title }]}>新增猫咪</Text>
       </View>
       <BottomSheetScrollView
         contentContainerStyle={styles.scrollContent}
@@ -178,7 +172,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
         <View style={styles.formGroup}>
           {/* 名字 */}
           <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: theme.title }]}>名字 *</Text>
+            <Text style={[styles.label, { color: t.title }]}>名字 *</Text>
             <Controller
               control={control}
               name="name"
@@ -187,15 +181,15 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                   autoCapitalize="none"
                   enterKeyHint="next"
                   placeholder="起个名字"
-                  placeholderTextColor={theme.inputPlaceholder}
+                  placeholderTextColor={t.inputPlaceholder}
                   returnKeyType="next"
                   style={[
                     styles.input,
                     {
-                      backgroundColor: theme.inputBackground,
-                      color: theme.inputText,
+                      backgroundColor: t.inputBackground,
+                      color: t.inputText,
                       borderColor: errors.name
-                        ? theme.inputBorderError
+                        ? t.inputBorderError
                         : "transparent",
                       borderWidth: 1,
                     },
@@ -207,9 +201,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
               )}
             />
             {errors.name && (
-              <Text
-                style={[styles.errorText, { color: theme.inputBorderError }]}
-              >
+              <Text style={[styles.errorText, { color: t.inputBorderError }]}>
                 {errors.name.message}
               </Text>
             )}
@@ -217,7 +209,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
 
           {/* 品种 */}
           <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: theme.title }]}>品种 *</Text>
+            <Text style={[styles.label, { color: t.title }]}>品种 *</Text>
             <Controller
               control={control}
               name="breed"
@@ -229,12 +221,12 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                   }))}
                   label="选择品种"
                   placeholder="选择品种"
-                  placeholderColor={theme.inputPlaceholder}
+                  placeholderColor={t.inputPlaceholder}
                   selectedId={value}
                   triggerStyle={{
-                    backgroundColor: theme.inputBackground,
+                    backgroundColor: t.inputBackground,
                     borderColor: errors.breed
-                      ? theme.inputBorderError
+                      ? t.inputBorderError
                       : "transparent",
                     borderWidth: 1,
                     borderRadius: 16,
@@ -242,15 +234,13 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                     height: undefined,
                     paddingHorizontal: undefined,
                   }}
-                  triggerTextStyle={{ color: theme.inputText }}
+                  triggerTextStyle={{ color: t.inputText }}
                   onSelect={(item) => onChange(item.id)}
                 />
               )}
             />
             {errors.breed && (
-              <Text
-                style={[styles.errorText, { color: theme.inputBorderError }]}
-              >
+              <Text style={[styles.errorText, { color: t.inputBorderError }]}>
                 {errors.breed.message}
               </Text>
             )}
@@ -258,7 +248,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
 
           {/* 性别 */}
           <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: theme.title }]}>性别 *</Text>
+            <Text style={[styles.label, { color: t.title }]}>性别 *</Text>
             <Controller
               control={control}
               name="gender"
@@ -272,10 +262,10 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                         {
                           backgroundColor:
                             value === g.value
-                              ? theme.confirmButton
-                              : theme.inputBackground,
+                              ? t.confirmButton
+                              : t.inputBackground,
                           borderColor: errors.gender
-                            ? theme.inputBorderError
+                            ? t.inputBorderError
                             : "transparent",
                           borderWidth: 1,
                         },
@@ -287,9 +277,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                           styles.genderButtonText,
                           {
                             color:
-                              value === g.value
-                                ? theme.confirmText
-                                : theme.inputText,
+                              value === g.value ? t.confirmText : t.inputText,
                           },
                         ]}
                       >
@@ -301,9 +289,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
               )}
             />
             {errors.gender && (
-              <Text
-                style={[styles.errorText, { color: theme.inputBorderError }]}
-              >
+              <Text style={[styles.errorText, { color: t.inputBorderError }]}>
                 {errors.gender.message}
               </Text>
             )}
@@ -315,17 +301,17 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
             name="is_neutered"
             render={({ field: { onChange, value } }) => (
               <View style={styles.switchRow}>
-                <Text style={[styles.label, { color: theme.title }]}>
+                <Text style={[styles.label, { color: t.title }]}>
                   是否已绝育
                 </Text>
                 <Switch
-                  ios_backgroundColor={theme.switchTrackInactive}
+                  ios_backgroundColor={t.switchTrackInactive}
                   thumbColor={
-                    value ? theme.switchThumbActive : theme.switchThumbInactive
+                    value ? t.switchThumbActive : t.switchThumbInactive
                   }
                   trackColor={{
-                    false: theme.switchTrackInactive,
-                    true: theme.confirmButton,
+                    false: t.switchTrackInactive,
+                    true: t.confirmButton,
                   }}
                   value={value}
                   onValueChange={onChange}
@@ -336,9 +322,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
 
           {/* 位置 */}
           <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: theme.title }]}>
-              常驻位置 *
-            </Text>
+            <Text style={[styles.label, { color: t.title }]}>常驻位置 *</Text>
             <Controller
               control={control}
               name="location_name"
@@ -346,15 +330,15 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                 <BottomSheetTextInput
                   enterKeyHint="next"
                   placeholder="例如：教学楼A区草坪"
-                  placeholderTextColor={theme.inputPlaceholder}
+                  placeholderTextColor={t.inputPlaceholder}
                   returnKeyType="next"
                   style={[
                     styles.input,
                     {
-                      backgroundColor: theme.inputBackground,
-                      color: theme.inputText,
+                      backgroundColor: t.inputBackground,
+                      color: t.inputText,
                       borderColor: errors.location_name
-                        ? theme.inputBorderError
+                        ? t.inputBorderError
                         : "transparent",
                       borderWidth: 1,
                     },
@@ -366,9 +350,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
               )}
             />
             {errors.location_name && (
-              <Text
-                style={[styles.errorText, { color: theme.inputBorderError }]}
-              >
+              <Text style={[styles.errorText, { color: t.inputBorderError }]}>
                 {errors.location_name.message}
               </Text>
             )}
@@ -376,7 +358,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
 
           {/* 描述 */}
           <View style={styles.inputWrapper}>
-            <Text style={[styles.label, { color: theme.title }]}>描述 *</Text>
+            <Text style={[styles.label, { color: t.title }]}>描述 *</Text>
             <Controller
               control={control}
               name="description"
@@ -385,14 +367,14 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
                   multiline
                   numberOfLines={4}
                   placeholder="性格或特征..."
-                  placeholderTextColor={theme.inputPlaceholder}
+                  placeholderTextColor={t.inputPlaceholder}
                   style={[
                     styles.textArea,
                     {
-                      backgroundColor: theme.inputBackground,
-                      color: theme.inputText,
+                      backgroundColor: t.inputBackground,
+                      color: t.inputText,
                       borderColor: errors.description
-                        ? theme.inputBorderError
+                        ? t.inputBorderError
                         : "transparent",
                       borderWidth: 1,
                     },
@@ -405,9 +387,7 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
               )}
             />
             {errors.description && (
-              <Text
-                style={[styles.errorText, { color: theme.inputBorderError }]}
-              >
+              <Text style={[styles.errorText, { color: t.inputBorderError }]}>
                 {errors.description.message}
               </Text>
             )}
@@ -415,14 +395,12 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
         </View>
 
         {/* 操作按钮 */}
-        <View style={[styles.footer, { backgroundColor: theme.background }]}>
+        <View style={[styles.footer, { backgroundColor: t.background }]}>
           <TouchableOpacity
-            style={[styles.cancelBtn, { backgroundColor: theme.cancelButton }]}
+            style={[styles.cancelBtn, { backgroundColor: t.cancelButton }]}
             onPress={onClose}
           >
-            <Text style={[styles.btnText, { color: theme.cancelText }]}>
-              放弃
-            </Text>
+            <Text style={[styles.btnText, { color: t.cancelText }]}>放弃</Text>
           </TouchableOpacity>
           <TouchableOpacity
             disabled={createCatMutation.isPending}
@@ -430,15 +408,15 @@ const AddCatModal = ({ visible, onClose }: AddCatModalProps) => {
               styles.confirmBtn,
               {
                 backgroundColor: createCatMutation.isPending
-                  ? theme.buttonDisabled
-                  : theme.confirmButton,
+                  ? t.buttonDisabled
+                  : t.confirmButton,
               },
             ]}
             onPress={handleSubmit(onConfirm)}
           >
-            <Text style={[styles.btnText, { color: theme.confirmText }]}>
+            <Text style={[styles.btnText, { color: t.confirmText }]}>
               {createCatMutation.isPending ? (
-                <ActivityIndicator color={theme.confirmText} />
+                <ActivityIndicator color={t.confirmText} />
               ) : (
                 "发布喵咪"
               )}

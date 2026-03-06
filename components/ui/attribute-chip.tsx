@@ -1,17 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import {
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  useColorScheme,
-} from "react-native";
+import { Text, TouchableOpacity, StyleSheet } from "react-native";
 import { selectionAsync } from "expo-haptics";
 import { KeyboardController } from "react-native-keyboard-controller";
 import {
   AttributeField,
   CAT_ATTRIBUTES_CONFIG,
 } from "@/constants/cat-attributes";
-import { EDITABLE_ATTRIBUTE_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type AttributeChipProps = {
   field: AttributeField;
@@ -20,12 +15,8 @@ type AttributeChipProps = {
 };
 
 const AttributeChip = ({ field, value, onPress }: AttributeChipProps) => {
-  const colorScheme = useColorScheme();
-
-  const colors =
-    colorScheme === "dark"
-      ? EDITABLE_ATTRIBUTE_THEME.dark
-      : EDITABLE_ATTRIBUTE_THEME.light;
+  const { theme } = useTheme();
+  const colors = theme.editableAttribute;
   const config = CAT_ATTRIBUTES_CONFIG[field];
   const displayInfo = config.mapping[value];
 

@@ -1,18 +1,12 @@
 import { useState } from "react";
-import {
-  Pressable,
-  Text,
-  StyleSheet,
-  useColorScheme,
-  View,
-} from "react-native";
+import { Pressable, Text, StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   withTiming,
   useSharedValue,
 } from "react-native-reanimated";
 import { selectionAsync } from "expo-haptics";
-import { ANIMATED_SEGMENTED_CONTROL_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type Tab = {
   key: string;
@@ -32,11 +26,8 @@ const AnimatedSegmentedControl = ({
   onChange,
   disabled = false,
 }: AnimatedSegmentedControlProps) => {
-  const colorScheme = useColorScheme();
-  const theme =
-    colorScheme === "dark"
-      ? ANIMATED_SEGMENTED_CONTROL_THEME.dark
-      : ANIMATED_SEGMENTED_CONTROL_THEME.light;
+  const { theme } = useTheme();
+  const controlTheme = theme.animatedSegmentedControl;
 
   const activeIndex = tabs.findIndex((tab) => tab.key === activeKey);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -61,8 +52,8 @@ const AnimatedSegmentedControl = ({
       style={[
         styles.container,
         {
-          backgroundColor: theme.background,
-          borderColor: theme.border,
+          backgroundColor: controlTheme.background,
+          borderColor: controlTheme.border,
         },
       ]}
       onLayout={handleContainerLayout}
@@ -71,7 +62,7 @@ const AnimatedSegmentedControl = ({
         <AnimatedThumb
           activeIndex={activeIndex}
           tabWidth={tabWidth}
-          theme={theme}
+          theme={controlTheme}
         />
       )}
       {tabs.map((tab, index) => (
@@ -82,7 +73,7 @@ const AnimatedSegmentedControl = ({
           isActive={tab.key === activeKey}
           key={tab.key}
           label={tab.label}
-          theme={theme}
+          theme={controlTheme}
           onPress={() => handleTabPress(tab.key)}
         />
       ))}
@@ -94,7 +85,14 @@ type TabContentProps = {
   label: string;
   isActive: boolean;
   disabled: boolean;
-  theme: (typeof ANIMATED_SEGMENTED_CONTROL_THEME)[keyof typeof ANIMATED_SEGMENTED_CONTROL_THEME];
+  theme: {
+    background: string;
+    border: string;
+    thumbBackground: string;
+    text: string;
+    textActive: string;
+    shadow: string;
+  };
   index: number;
   activeIndex: number;
   onPress: () => void;
@@ -139,7 +137,14 @@ const TabContent = ({
 };
 
 type AnimatedThumbProps = {
-  theme: (typeof ANIMATED_SEGMENTED_CONTROL_THEME)[keyof typeof ANIMATED_SEGMENTED_CONTROL_THEME];
+  theme: {
+    background: string;
+    border: string;
+    thumbBackground: string;
+    text: string;
+    textActive: string;
+    shadow: string;
+  };
   tabWidth: number;
   activeIndex: number;
 };

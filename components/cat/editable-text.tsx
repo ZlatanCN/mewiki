@@ -4,15 +4,14 @@ import {
   TextInput,
   StyleSheet,
   TouchableOpacity,
-  useColorScheme,
   View,
-  TextStyle,
 } from "react-native";
+import type { TextStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { selectionAsync } from "expo-haptics";
 import { KeyboardController } from "react-native-keyboard-controller";
 import { useMessage } from "../ui";
-import { EDITABLE_TEXT_THEME } from "@/constants/theme";
+import { useTheme } from "@/contexts";
 
 type EditableTextProps = {
   value: string;
@@ -39,7 +38,8 @@ const EditableText = ({
   },
 }: EditableTextProps) => {
   const message = useMessage();
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const colors = theme.editableText;
   const [state, setState] = useState({
     isEditing: false,
     tempValue: value,
@@ -47,11 +47,6 @@ const EditableText = ({
   const inputRef = useRef<TextInput>(null);
   const lastTapRef = useRef<number>(0);
   const isSubmittingRef = useRef(false);
-
-  const colors =
-    colorScheme === "dark"
-      ? EDITABLE_TEXT_THEME.dark
-      : EDITABLE_TEXT_THEME.light;
 
   const handleTap = async () => {
     const now = Date.now();

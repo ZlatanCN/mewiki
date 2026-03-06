@@ -1,19 +1,13 @@
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-} from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
 import { LikeButton, useMessage } from "../ui";
 import { CommentWithStats } from "@/types/comment";
-import { REPLY_ITEM_THEME } from "@/constants/theme";
 import { useReplyLike } from "@/hooks/comment";
 import { User } from "@/types/user";
+import { useTheme } from "@/contexts";
 
 type ReplyItemProps = {
   reply: CommentWithStats;
@@ -22,12 +16,10 @@ type ReplyItemProps = {
 };
 
 const ReplyItem = ({ reply, rootCommentId, onReply }: ReplyItemProps) => {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
+  const replyTheme = theme.replyItem;
   const replyLikeMutation = useReplyLike();
   const message = useMessage();
-
-  const theme =
-    colorScheme === "dark" ? REPLY_ITEM_THEME.dark : REPLY_ITEM_THEME.light;
   const user = reply.user_info as User;
   const replyTo = reply.reply_to_user as User;
 
@@ -53,7 +45,7 @@ const ReplyItem = ({ reply, rootCommentId, onReply }: ReplyItemProps) => {
         />
       ) : (
         <Ionicons
-          color={theme.iconHighlight}
+          color={replyTheme.iconHighlight}
           name="paw"
           size={28}
           style={styles.avatar}
@@ -61,15 +53,17 @@ const ReplyItem = ({ reply, rootCommentId, onReply }: ReplyItemProps) => {
       )}
       <View style={styles.contentContainer}>
         <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(reply)}>
-          <Text style={[styles.userName, { color: theme.content }]}>
+          <Text style={[styles.userName, { color: replyTheme.content }]}>
             {user.name ?? "匿名用户"}
           </Text>
-          <Text style={[styles.content, { color: theme.content }]}>
+          <Text style={[styles.content, { color: replyTheme.content }]}>
             {/* 直接根据 reply_to_user 是否存在来渲染前缀 */}
             {replyTo && (
               <>
-                <Text style={{ color: theme.time }}>回复 </Text>
-                <Text style={[styles.atMention, { color: theme.atMention }]}>
+                <Text style={{ color: replyTheme.time }}>回复 </Text>
+                <Text
+                  style={[styles.atMention, { color: replyTheme.atMention }]}
+                >
                   @{replyTo.name}
                 </Text>
                 <Text>：</Text>
@@ -79,7 +73,7 @@ const ReplyItem = ({ reply, rootCommentId, onReply }: ReplyItemProps) => {
           </Text>
         </TouchableOpacity>
         <View style={styles.metaRow}>
-          <Text style={[styles.time, { color: theme.time }]}>
+          <Text style={[styles.time, { color: replyTheme.time }]}>
             {formatDistanceToNow(new Date(reply.created_at), {
               addSuffix: true,
               locale: zhCN,
