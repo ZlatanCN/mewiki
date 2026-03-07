@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ActivityIndicator,
   View,
-  useColorScheme,
   Pressable,
 } from "react-native";
 import { Link, useRouter } from "expo-router";
@@ -14,15 +13,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { useMessage, Logo } from "@/components/ui";
-import { AUTH_THEME } from "@/constants/theme";
 import { loginSchema, LoginForm } from "@/lib/validations";
 import { useLogin } from "@/hooks/auth";
 import { FormInput } from "@/components/ui/form-input";
+import { useTheme } from "@/contexts";
 
 const LoginPage = () => {
   const router = useRouter();
   const message = useMessage();
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
   const passwordInputRef = useRef<TextInput>(null);
   const { control, handleSubmit } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -31,7 +30,7 @@ const LoginPage = () => {
   });
   const { mutate: login, isPending } = useLogin();
 
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const colors = theme.auth;
 
   const onSubmit = async (data: LoginForm) => {
     login(data, {

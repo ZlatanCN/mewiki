@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ActivityIndicator,
   View,
-  useColorScheme,
   Pressable,
   BackHandler,
 } from "react-native";
@@ -25,17 +24,17 @@ import Animated, {
   SlideOutRight,
 } from "react-native-reanimated";
 import { useMessage, Logo } from "@/components/ui";
-import { AUTH_THEME } from "@/constants/theme";
 import { registerSchema, RegisterForm } from "@/lib/validations";
 import { useRegister } from "@/hooks/auth";
 import { useCampuses, useUniversities } from "@/hooks/location";
 import { FormInput } from "@/components/ui/form-input";
 import { BottomSheetSelector } from "@/components/ui/bottom-sheet-selector";
+import { useTheme } from "@/contexts";
 
 const RegisterPage = () => {
   const router = useRouter();
   const message = useMessage();
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
   const [state, setState] = useState<{
     currentStep: 0 | 1 | 2;
     direction: "forward" | "backward";
@@ -74,7 +73,7 @@ const RegisterPage = () => {
 
   const watchUniversityId = watch("universityId");
   const watchCampusId = watch("campusId");
-  const colors = colorScheme === "dark" ? AUTH_THEME.dark : AUTH_THEME.light;
+  const colors = theme.auth;
 
   const proceedToStep2 = async () => {
     const valid = await trigger(["name", "email"]);
