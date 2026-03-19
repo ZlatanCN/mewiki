@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { FlashList } from "@shopify/flash-list";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale/zh-CN";
 import { Image } from "expo-image";
@@ -14,8 +15,6 @@ import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
-  useAnimatedStyle,
-  withTiming,
 } from "react-native-reanimated";
 import { LikeButton, useMessage } from "../ui";
 import { ReplyItem } from "./reply-item";
@@ -37,18 +36,15 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
   const message = useMessage();
   const [state, setState] = useState({
     isExpanded: false,
+    repliesListHeight: 1,
   });
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useReplies(state.isExpanded ? comment.id : null);
-  const repliesContainerStyle = useAnimatedStyle(() => ({
-    opacity: withTiming(state.isExpanded ? 1 : 0, { duration: 200 }),
-    maxHeight: withTiming(state.isExpanded ? 2000 : 0, { duration: 200 }),
-    overflow: "hidden",
-  }));
 
   const replies = data?.pages.flatMap((page) => page.data) ?? [];
   const loadedCount = replies.length;
   const remainingCount = Math.max(0, comment.reply_count - loadedCount);
+  const hasMoreReplies = hasNextPage && remainingCount > 0;
   const user = comment.user_info as UserWithStats;
   const hasReplies = comment.reply_count > 0 || loadedCount > 0;
 
@@ -61,6 +57,19 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
       console.error("toggleCommentLikeMutation", error);
       message.error("操作失败，请重试");
     }
+  };
+
+  const handleToggleExpanded = () => {
+    if (!state.isExpanded) {
+      setState((prevState) => ({
+        ...prevState,
+        repliesListHeight: 1,
+      }));
+    }
+    setState((prevState) => ({
+      ...prevState,
+      isExpanded: !prevState.isExpanded,
+    }));
   };
 
   return (
@@ -99,14 +108,7 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
             })}
           </Text>
           {hasReplies && (
-            <TouchableOpacity
-              onPress={() =>
-                setState((prevState) => ({
-                  ...prevState,
-                  isExpanded: !prevState.isExpanded,
-                }))
-              }
-            >
+            <TouchableOpacity onPress={handleToggleExpanded}>
               <Text
                 style={[styles.actionText, { color: commentTheme.actionText }]}
               >
@@ -133,49 +135,65 @@ const CommentItem = ({ comment, onReply, catId }: CommentItemProps) => {
           />
         </View>
 
-        {replies.length > 0 && (
+        {state.isExpanded && (
           <Animated.View
             entering={FadeIn.duration(200)}
             exiting={FadeOut.duration(200)}
             style={[
               styles.repliesContainer,
-              repliesContainerStyle,
               { backgroundColor: commentTheme.repliesBackground },
             ]}
           >
-            <>
-              {replies.map((reply) => (
-                <ReplyItem
-                  key={reply.id}
-                  reply={reply}
-                  rootCommentId={comment.id}
-                  onReply={onReply}
-                />
-              ))}
-              {hasNextPage && remainingCount > 0 && (
-                <TouchableOpacity
-                  disabled={isFetchingNextPage}
-                  style={styles.loadMoreButton}
-                  onPress={() => fetchNextPage()}
-                >
-                  {isFetchingNextPage ? (
-                    <ActivityIndicator
-                      color={commentTheme.likeActive}
-                      size="small"
-                    />
-                  ) : (
-                    <Text
-                      style={[
-                        styles.loadMoreText,
-                        { color: commentTheme.actionText },
-                      ]}
+            {isLoading && replies.length === 0 ? (
+              <ActivityIndicator color={commentTheme.likeActive} size="small" />
+            ) : (
+              <FlashList
+                nestedScrollEnabled
+                contentContainerStyle={styles.repliesListContent}
+                data={replies}
+                keyExtractor={(item) => item.id}
+                ListFooterComponent={
+                  hasMoreReplies ? (
+                    <TouchableOpacity
+                      disabled={isFetchingNextPage}
+                      style={styles.loadMoreButton}
+                      onPress={() => fetchNextPage()}
                     >
-                      还有 {remainingCount} 条回复，点击加载更多
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              )}
-            </>
+                      {isFetchingNextPage ? (
+                        <ActivityIndicator
+                          color={commentTheme.likeActive}
+                          size="small"
+                        />
+                      ) : (
+                        <Text
+                          style={[
+                            styles.loadMoreText,
+                            { color: commentTheme.actionText },
+                          ]}
+                        >
+                          还有 {remainingCount} 条回复，点击加载更多
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  ) : null
+                }
+                renderItem={({ item }) => (
+                  <ReplyItem
+                    reply={item}
+                    rootCommentId={comment.id}
+                    onReply={onReply}
+                  />
+                )}
+                style={{ height: state.repliesListHeight, width: "100%" }}
+                onContentSizeChange={(_w, h) => {
+                  const nextHeight = Math.max(1, h);
+                  setState((prevState) => ({
+                    ...prevState,
+                    repliesListHeight: nextHeight,
+                  }));
+                }}
+              />
+            )}
           </Animated.View>
         )}
       </View>
@@ -220,9 +238,12 @@ const styles = StyleSheet.create({
   },
   repliesContainer: {
     borderRadius: 8,
-    gap: 6,
     marginTop: 8,
     padding: 8,
+  },
+  repliesListContent: {
+    gap: 6,
+    paddingBottom: 4,
   },
   time: {
     fontSize: 12,
