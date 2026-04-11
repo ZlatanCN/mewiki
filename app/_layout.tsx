@@ -5,9 +5,9 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import {
-  NavigationContainer,
   DefaultTheme,
   DarkTheme,
+  ThemeProvider as NavigationThemeProvider,
 } from "@react-navigation/native";
 import { preventAutoHideAsync } from "expo-splash-screen";
 import { ReactNode } from "react";
@@ -51,9 +51,9 @@ const NavigationThemeWrapper = ({ children }: { children: ReactNode }) => {
   const navigationTheme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationThemeProvider value={navigationTheme}>
       {children}
-    </NavigationContainer>
+    </NavigationThemeProvider>
   );
 };
 
