@@ -61,6 +61,11 @@
       "sourceType": "github",
       "computedHash": "abf015aafed757edaf2a329299fc106abebdc53bc7f089e92e1f762ed3d8f117"
     },
+    "uniwind": {
+      "source": "uni-stack/uniwind",
+      "sourceType": "github",
+      "computedHash": "a978be5e775b789aa94098ac3aaab007a6c4d89fd7fb9f82521184bc31480205"
+    },
     "upgrading-expo": {
       "source": "expo/skills",
       "sourceType": "github",
